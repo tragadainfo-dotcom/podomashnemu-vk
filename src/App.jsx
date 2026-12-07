@@ -24,8 +24,8 @@ const FRESH_COUNT = 5;
 const EXTRA_TOOLS = [
   {
     id: 'sous-vide',
-    title: 'Су-вид и ветчина',
-    description: 'Калькулятор термообработки',
+    title: 'Калькулятор су-вид',
+    description: 'Расчёт термообработки',
     icon: Icon28FireOutline,
     sandbox: 'allow-scripts',
   },

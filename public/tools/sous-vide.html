@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Калькулятор термообработки Су-Вид и Ветчины</title>
+  <title>Калькулятор су-вид</title>
   <style>
     :root {
       --bg-body: #090d16;
@@ -714,7 +714,7 @@
       <div class="brand">
         <div class="brand-icon">SV</div>
         <div>
-          <h1 class="tool-screen-title">Калькулятор Су-Вид и Ветчины</h1>
+          <h1 class="tool-screen-title">Калькулятор су-вид</h1>
           <p>Двухзвенная теплопроводность Фурье + интегратор пастеризации Болдуина</p>
         </div>
       </div>
@@ -763,12 +763,12 @@
             </button>
             <button type="button" class="seg-btn" id="typeRestructBtn">
               <div class="seg-title">Реструктурированное</div>
-              <div class="seg-sub" id="typeRestructSubtitle">Вторая формула</div>
+              <div class="seg-sub" id="typeRestructSubtitle">Ступенчатый нагрев</div>
             </button>
           </div>
         </div>
 
-        <div class="field-group" data-model-only>
+        <div class="field-group">
           <span class="field-label">Геометрия куска</span>
           <div class="grid-2">
             <button type="button" class="seg-btn active-amber" id="shapeSlabBtn">
@@ -801,7 +801,7 @@
           </div>
         </div>
 
-        <div class="grid-2" style="margin-top: 12px;" data-model-only>
+        <div class="grid-2" style="margin-top: 12px;">
           <div>
             <div class="slider-header">
               <label class="slider-label" for="tMeat0Num">Старт продукта</label>
@@ -813,7 +813,7 @@
             <input type="range" id="tMeat0Range" min="0" max="25" step="0.5" value="4">
           </div>
 
-          <div id="targetTempBlock">
+          <div id="targetTempBlock" data-model-only>
             <div class="slider-header">
               <label class="slider-label" for="tTargetNum">Цель в центре</label>
               <div class="num-box">
@@ -951,7 +951,7 @@
     <div>
       <section class="card" id="formulaResults" hidden aria-labelledby="formulaTitle">
         <div class="card-header">
-          <h2 class="card-title" id="formulaTitle">Вторая формула</h2>
+          <h2 class="card-title" id="formulaTitle">Температурные ступени</h2>
         </div>
         <p class="formula-note">Т = Д × 10 мин + 10 мин, где Д — ширина среза или диаметр в сантиметрах.</p>
         <div class="grid-3">
@@ -974,7 +974,6 @@
         </div>
         <div class="bottom-bar">
           <p class="physics-summary">Отсчитывайте выдержку после выхода воды на заданную температуру. Готовность проверяйте термометром в центре изделия.</p>
-          <button type="button" class="copy-btn" id="copyFormulaCardBtn">Скопировать техкарту</button>
         </div>
       </section>
 
@@ -1052,7 +1051,7 @@
       </div>
 
       <!-- Интерактивный график на чистом HTML5 Canvas -->
-      <div class="card" data-model-only>
+      <div class="card">
         <div class="chart-header">
           <div>
             <div style="font-size: 14px; font-weight: 700;">Динамика нагрева: вода, подкорка и центр</div>
@@ -1137,6 +1136,41 @@
         return stages.reduce(function (total, stage) { return total + stage.minutes; }, 0);
       }
 
+      function heatingConstants() {
+        var typeFactor = state.productType === 'restructured' ? 0.87 : 1.00;
+        var geomFactor = state.shape === 'cylinder' ? 0.76 : 1.00;
+        var tau = state.thickness * state.thickness * BASE_TAU_COEFF * geomFactor * typeFactor;
+        return { tau: tau, sub: Math.max(1.0, 0.25 * tau), core: Math.max(1.0, 0.75 * tau) };
+      }
+
+      function heatStep(water, sub, core, dt, heating) {
+        sub += ((water - sub) / heating.sub) * dt;
+        core += ((sub - core) / heating.core) * dt;
+        return [sub, core];
+      }
+
+      function scheduledHeating(stages, heating) {
+        var t = 0;
+        var sub = state.tMeat0;
+        var core = state.tMeat0;
+        var points = [];
+        var stageMarkers = [];
+        // Смена уставки показана без времени разгона ванны, как и сумма выдержек.
+        stages.forEach(function (stage, index) {
+          var water = stage.temperature;
+          if (index > 0) stageMarkers.push({ t: t, label: water + ' °C' });
+          points.push({ t: t, water: water, sub: sub, core: core });
+          var end = t + stage.minutes;
+          while (t < end) {
+            var nextT = Math.min(t + 1, end);
+            [sub, core] = heatStep(water, sub, core, nextT - t, heating);
+            t = nextT;
+            points.push({ t: t, water: water, sub: sub, core: core });
+          }
+        });
+        return { scheduled: true, stageMarkers: stageMarkers, points: points, totalTime: t };
+      }
+
       // D-время пастеризации Болдуина (мин) для 7.0 log10 при температуре T
       function baldwinDTime(T) {
         return 115.0 * Math.pow(10, -(T - 55.0) / 10.5);
@@ -1144,24 +1178,22 @@
 
       // Основной численный симулятор (шаг dt = 1 мин, горизонт до 1440 мин / 24 ч)
       function simulate() {
+        var heating = heatingConstants();
+        hoverPoint = null;
+        $('chartTooltip').style.display = 'none';
         if (usesSecondFormula()) {
-          simResult = null;
-          hoverPoint = null;
           var stages = secondFormula(state.thickness);
           stages.forEach(function (stage, index) {
             $('formulaStep' + (index + 1)).textContent = formatFormulaStage(stage);
           });
           $('formulaTotal').textContent = formatDuration(formulaTotalMinutes(stages));
+          simResult = scheduledHeating(stages, heating);
+          $('physicsSummary').textContent = 'График без разгона воды. Температуры подкорки и центра показаны по расчётной модели.';
+          drawChart();
           return;
         }
 
-        var typeFactor = state.productType === 'restructured' ? 0.87 : 1.00;
-        var geomFactor = state.shape === 'cylinder' ? 0.76 : 1.00;
-        var d = state.thickness;
-
-        var tau = d * d * BASE_TAU_COEFF * geomFactor * typeFactor;
-        var tauSub = Math.max(1.0, 0.25 * tau);
-        var tauCore = Math.max(1.0, 0.75 * tau);
+        var tau = heating.tau;
 
         var dt = 1.0; // шаг симуляции 1 минута
         var t = 0;
@@ -1201,8 +1233,7 @@
               tWater = state.t1;
             }
 
-            tSub += ((tWater - tSub) / tauSub) * dt;
-            tCore += ((tSub - tCore) / tauCore) * dt;
+            [tSub, tCore] = heatStep(tWater, tSub, tCore, dt, heating);
 
             if (!ramp1Recorded && t >= ramp1Dur) {
               coreAfterRamp1 = tCore;
@@ -1261,8 +1292,7 @@
             tWater = state.t2;
           }
 
-          tSub += ((tWater - tSub) / tauSub) * dt;
-          tCore += ((tSub - tCore) / tauCore) * dt;
+          [tSub, tCore] = heatStep(tWater, tSub, tCore, dt, heating);
 
           if (!ramp2Recorded && t2Elapsed >= ramp2Dur) {
             coreAfterRamp2 = tCore;
@@ -1418,9 +1448,9 @@
         if (!wrap || !canvas || !simResult) return;
 
         var dpr = window.devicePixelRatio || 1;
-        var rect = wrap.getBoundingClientRect();
-        var w = Math.max(280, rect.width);
-        var h = Math.max(200, rect.height);
+        var w = wrap.clientWidth;
+        var h = wrap.clientHeight;
+        if (!w || !h) return;
 
         canvas.width = w * dpr;
         canvas.height = h * dpr;
@@ -1436,8 +1466,10 @@
 
         ctx.clearRect(0, 0, w, h);
 
+        var pts = simResult.points;
+        var lastPt = pts[pts.length - 1];
         var totalT = Math.max(10, simResult.totalTime);
-        var maxTemp = Math.ceil(Math.max(state.t2, state.t1, 70) / 5) * 5;
+        var maxTemp = Math.ceil((simResult.scheduled ? lastPt.water : Math.max(state.t2, state.t1, 70)) / 5) * 5;
 
         function xScale(t) {
           return pad.left + (t / totalT) * plotW;
@@ -1494,14 +1526,17 @@
 
         // Подсветка зоны пастеризации >= 54.4°C
         var yPastZone = yScale(54.4);
-        if (yPastZone > pad.top) {
+        if (!simResult.scheduled && yPastZone > pad.top) {
           ctx.fillStyle = 'rgba(16, 185, 129, 0.05)';
           ctx.fillRect(pad.left, pad.top, plotW, yPastZone - pad.top);
         }
 
-        // Маркер старта Этапа 2
-        if (state.stage1Enabled && simResult.stage1Dur > 0 && simResult.stage1Dur < totalT) {
-          var xS2 = xScale(simResult.stage1Dur);
+        var stageMarkers = simResult.stageMarkers || [];
+        if (!simResult.scheduled && state.stage1Enabled && simResult.stage1Dur > 0 && simResult.stage1Dur < totalT) {
+          stageMarkers = [{ t: simResult.stage1Dur, label: 'Старт Этапа 2' }];
+        }
+        stageMarkers.forEach(function (marker) {
+          var xS2 = xScale(marker.t);
           ctx.save();
           ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
           ctx.setLineDash([4, 4]);
@@ -1515,11 +1550,11 @@
           ctx.font = '600 10px sans-serif';
           ctx.textAlign = 'left';
           ctx.textBaseline = 'bottom';
-          ctx.fillText('Старт Этапа 2', xS2 + 5, pad.top + 12);
-        }
+          ctx.fillText(marker.label, xS2 + 5, pad.top + 12);
+        });
 
         // Маркер достижения 100% пастеризации
-        if (simResult.past100Time !== null && simResult.past100Time < totalT * 0.98) {
+        if (!simResult.scheduled && simResult.past100Time !== null && simResult.past100Time < totalT * 0.98) {
           var xP100 = xScale(simResult.past100Time);
           ctx.save();
           ctx.strokeStyle = 'rgba(16, 185, 129, 0.65)';
@@ -1537,7 +1572,6 @@
           ctx.fillText('100% паст.', xP100 - 5, pad.top + 12);
         }
 
-        var pts = simResult.points;
         if (pts.length > 1) {
           // 1. Кривая воды (розовая)
           ctx.beginPath();
@@ -1595,16 +1629,15 @@
         }
 
         // Ключевые точки
-        drawDot(ctx, xScale(0), yScale(state.tMeat0), '#22d3ee', state.tMeat0 + '°', 'left');
-        drawDot(ctx, xScale(0), yScale(state.tWater0), '#f43f5e', 'Вода ' + state.tWater0 + '°', 'left');
+        drawDot(ctx, xScale(0), yScale(pts[0].core), '#22d3ee', pts[0].core + '°', 'left');
+        drawDot(ctx, xScale(0), yScale(pts[0].water), '#f43f5e', 'Вода ' + pts[0].water + '°', 'left');
 
-        if (state.stage1Enabled && simResult.stage1Dur > 0 && simResult.stage1Dur < totalT) {
+        if (!simResult.scheduled && state.stage1Enabled && simResult.stage1Dur > 0 && simResult.stage1Dur < totalT) {
           drawDot(ctx, xScale(simResult.stage1Dur), yScale(simResult.coreEndStage1), '#38bdf8', simResult.coreEndStage1.toFixed(1) + '°', 'center');
         }
 
-        var lastPt = pts[pts.length - 1];
         if (lastPt) {
-          drawDot(ctx, xScale(lastPt.t), yScale(lastPt.core), '#10b981', lastPt.core.toFixed(1) + '°', 'right');
+          drawDot(ctx, xScale(lastPt.t), yScale(lastPt.core), simResult.scheduled ? '#22d3ee' : '#10b981', lastPt.core.toFixed(1) + '°', 'right');
         }
 
         // Вертикальная линия наведения курсора
@@ -1674,7 +1707,7 @@
 
         for (var i = 1; i < pts.length; i++) {
           var diff = Math.abs(pts[i].t - targetT);
-          if (diff < minDiff) {
+          if (diff < minDiff || (simResult.scheduled && pts[i].t === closest.t)) {
             minDiff = diff;
             closest = pts[i];
           }
@@ -1684,13 +1717,15 @@
         drawChart();
 
         var tt = $('chartTooltip');
-        var pastPct = Math.min(100, Math.round(closest.lethality * 100));
         tt.innerHTML =
           '<div style="font-weight:700; color:var(--tool-text); border-bottom:1px solid var(--tool-border); padding-bottom:3px; margin-bottom:4px;">Время: ' + formatDuration(closest.t) + '</div>' +
           '<div class="tt-row"><span style="color:#fda4af;">Вода:</span><strong class="mono">' + closest.water.toFixed(1) + ' °C</strong></div>' +
           '<div class="tt-row"><span style="color:#fcd34d;">Подкорка:</span><strong class="mono">' + closest.sub.toFixed(1) + ' °C</strong></div>' +
-          '<div class="tt-row"><span style="color:#67e8f9;">Центр:</span><strong class="mono">' + closest.core.toFixed(1) + ' °C</strong></div>' +
-          '<div class="tt-row"><span style="color:#6ee7b7;">Пастеризация:</span><strong class="mono">' + (closest.lethality > 1 ? '>100%' : pastPct + '%') + '</strong></div>';
+          '<div class="tt-row"><span style="color:#67e8f9;">Центр:</span><strong class="mono">' + closest.core.toFixed(1) + ' °C</strong></div>';
+        if (!simResult.scheduled) {
+          var pastPct = Math.min(100, Math.round(closest.lethality * 100));
+          tt.innerHTML += '<div class="tt-row"><span style="color:#6ee7b7;">Пастеризация:</span><strong class="mono">' + (closest.lethality > 1 ? '>100%' : pastPct + '%') + '</strong></div>';
+        }
 
         tt.style.display = 'block';
         var ttW = tt.offsetWidth || 170;
@@ -1717,9 +1752,9 @@
       function syncControls() {
         var formulaMode = usesSecondFormula();
         var restructured = state.productType === 'restructured';
-        $('modeTargetTitle').textContent = restructured ? 'Вторая формула' : 'До целевой T° в центре';
+        $('modeTargetTitle').textContent = restructured ? 'Ступенчатый режим' : 'До целевой T° в центре';
         $('modeTargetSubtitle').textContent = restructured ? 'Выдержки при 40, 55 и 72 °C' : 'Варка ветчины / рулета';
-        $('typeRestructSubtitle').textContent = state.calcMode === 'target' ? 'Вторая формула' : 'Коэф. прогрева 0.87';
+        $('typeRestructSubtitle').textContent = state.calcMode === 'target' ? 'Ступенчатый нагрев' : 'Коэф. прогрева 0.87';
         $('formulaResults').hidden = !formulaMode;
         document.querySelectorAll('[data-model-only]').forEach(function (element) {
           element.hidden = formulaMode;
@@ -1862,13 +1897,13 @@
         if (usesSecondFormula()) {
           var stages = secondFormula(state.thickness);
           var schedule = [
-            'СУ-ВИД. ВТОРАЯ ФОРМУЛА',
+            'СУ-ВИД. ТЕМПЕРАТУРНЫЕ СТУПЕНИ',
             'Реструктурированное изделие, ширина или диаметр ' + state.thickness + ' мм'
           ].concat(stages.map(formatFormulaStage), [
             'Сумма выдержек без разгона: ' + formatDuration(formulaTotalMinutes(stages)),
             'Отсчитывайте выдержку после выхода воды на заданную температуру. Готовность проверяйте термометром в центре изделия.'
           ]);
-          copyCardText(schedule.join('\n'), $('copyFormulaCardBtn'));
+          copyCardText(schedule.join('\n'), $('copyCardBtn'));
           return;
         }
         if (!simResult) return;
@@ -2015,7 +2050,6 @@
 
         // Копирование техкарты
         $('copyCardBtn').addEventListener('click', copyTechCard);
-        $('copyFormulaCardBtn').addEventListener('click', copyTechCard);
 
         // Интерактивность графика (мышь и тач)
         var wrap = $('canvasWrap');
