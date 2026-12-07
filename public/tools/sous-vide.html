@@ -703,11 +703,17 @@
   </style>
   <link rel="stylesheet" href="./tool-theme.css">
   <style>
-    [hidden] { display: none !important; }
+    [hidden], .is-lite [data-pro-only] { display: none !important; }
+    .view-switch .seg-btn { min-width: 76px; min-height: 40px; text-align: center; }
+    .lite-stages { list-style: none; display: grid; gap: 8px; padding: 0; margin: 0 0 14px; }
+    .lite-stages .step-box { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    .lite-stages .step-time { margin: 0; }
+    .lite-stages .step-box:last-child .step-time { color: var(--accent-amber); }
+    .lite-note { color: var(--text-muted); font-size: 13px; }
     .formula-note { color: var(--text-muted); font-size: 13px; margin-bottom: 12px; }
   </style>
 </head>
-<body class="tool-page tool-sous-vide">
+<body class="tool-page tool-sous-vide is-lite">
 
   <header>
     <div class="header-inner">
@@ -715,10 +721,14 @@
         <div class="brand-icon">SV</div>
         <div>
           <h1 class="tool-screen-title">Калькулятор су-вид</h1>
-          <p>Двухзвенная теплопроводность Фурье + интегратор пастеризации Болдуина</p>
+          <p data-pro-only>Двухзвенная теплопроводность Фурье + интегратор пастеризации Болдуина</p>
         </div>
       </div>
-      <div class="presets-bar">
+      <div class="grid-2 view-switch" role="group" aria-label="Вид калькулятора">
+        <button type="button" class="seg-btn active-amber" id="liteBtn" aria-pressed="true">Лайт</button>
+        <button type="button" class="seg-btn" id="proBtn" aria-pressed="false">Pro</button>
+      </div>
+      <div class="presets-bar" data-pro-only>
         <span class="presets-label">Быстрые пресеты:</span>
         <button type="button" class="preset-btn" id="presetHam80">Ветчина ЦМ 80 мм (45°→69°C)</button>
         <button type="button" class="preset-btn" id="presetRestruct80">Реструкт. батон 80 мм</button>
@@ -731,7 +741,7 @@
     <!-- ЛЕВАЯ КОЛОНКА: ПАРАМЕТРЫ -->
     <div>
       <!-- 1. Режим расчета -->
-      <div class="card">
+      <div class="card" data-pro-only>
         <div class="card-header">
           <div class="card-title"><span class="dot" style="background: var(--accent-emerald);"></span>1. Режим работы</div>
           <span class="badge mono" id="tauBadge" data-model-only>τ = 54.4 мин</span>
@@ -751,24 +761,24 @@
       <!-- 2. Параметры продукта -->
       <div class="card">
         <div class="card-header">
-          <div class="card-title"><span class="dot" style="background: var(--accent-amber);"></span>2. Параметры продукта</div>
+          <div class="card-title"><span class="dot" style="background: var(--accent-amber);"></span><span id="productTitle">Параметры продукта</span></div>
         </div>
 
         <div class="field-group">
           <span class="field-label">Тип изделия</span>
           <div class="grid-2">
             <button type="button" class="seg-btn active-amber" id="typeWholeBtn">
-              <div class="seg-title">Цельномышечное (ЦМ)</div>
-              <div class="seg-sub">Коэф. прогрева 1.00</div>
+              <div class="seg-title" id="wholeTitle">Цельномышечное изделие</div>
+              <div class="seg-sub" data-pro-only>Коэф. прогрева 1.00</div>
             </button>
             <button type="button" class="seg-btn" id="typeRestructBtn">
-              <div class="seg-title">Реструктурированное</div>
-              <div class="seg-sub" id="typeRestructSubtitle">Ступенчатый нагрев</div>
+              <div class="seg-title" id="restructuredTitle">Колбаса / кусковая ветчина</div>
+              <div class="seg-sub" id="typeRestructSubtitle" data-pro-only>Ступенчатый нагрев</div>
             </button>
           </div>
         </div>
 
-        <div class="field-group">
+        <div class="field-group" data-pro-only>
           <span class="field-label">Геометрия куска</span>
           <div class="grid-2">
             <button type="button" class="seg-btn active-amber" id="shapeSlabBtn">
@@ -801,7 +811,7 @@
           </div>
         </div>
 
-        <div class="grid-2" style="margin-top: 12px;">
+        <div class="grid-2" style="margin-top: 12px;" data-pro-only>
           <div>
             <div class="slider-header">
               <label class="slider-label" for="tMeat0Num">Старт продукта</label>
@@ -825,13 +835,13 @@
           </div>
         </div>
 
-        <div class="alert-box" id="validationAlert" data-model-only>
+        <div class="alert-box" id="validationAlert" data-model-only data-pro-only>
           Центр не может превысить температуру воды. Расчет выполнен до <strong id="alertClampedVal">68.8</strong> °C.
         </div>
       </div>
 
       <!-- 3. Параметры ванны и нагрева -->
-      <div class="card" data-model-only>
+      <div class="card" data-model-only data-pro-only>
         <div class="card-header">
           <div class="card-title"><span class="dot" style="background: var(--accent-cyan);"></span>3. Параметры ванны и нагрева</div>
           <span class="badge mono" id="rampBadge">0.60 °C/мин</span>
@@ -879,7 +889,7 @@
       </div>
 
       <!-- 4. Двухэтапный температурный режим -->
-      <div class="card" data-model-only>
+      <div class="card" data-model-only data-pro-only>
         <div class="card-header">
           <div class="card-title"><span class="dot" style="background: var(--accent-sky);"></span>4. Температурные этапы</div>
           <label class="switch-wrap">
@@ -949,7 +959,17 @@
 
     <!-- ПРАВАЯ КОЛОНКА: РЕЗУЛЬТАТЫ И ГРАФИК -->
     <div>
-      <section class="card" id="formulaResults" hidden aria-labelledby="formulaTitle">
+      <section class="card" id="liteResults" aria-labelledby="liteTitle">
+        <div class="card-header">
+          <h2 class="card-title" id="liteTitle"><span class="dot" style="background: var(--accent-amber);"></span>Температура воды и время выдержки</h2>
+        </div>
+        <div aria-live="polite">
+          <ol class="lite-stages" id="liteStages"></ol>
+          <p class="lite-note" id="liteLimit" hidden>Для этого калибра ступенчатый прогрев слишком медленный. Выберите меньший калибр.</p>
+        </div>
+        <p class="lite-note" id="liteInstructions">Для охлаждённого мяса 0–4 °C. Засекайте выдержку после выхода воды на заданную температуру. Проверьте термометром, что в центре изделия держится не менее 70 °C в течение 2 минут.</p>
+      </section>
+      <section class="card" id="formulaResults" data-pro-only hidden aria-labelledby="formulaTitle">
         <div class="card-header">
           <h2 class="card-title" id="formulaTitle">Температурные ступени</h2>
         </div>
@@ -978,7 +998,7 @@
       </section>
 
       <!-- 4 Крупные карточки итогов -->
-      <div class="kpi-grid" data-model-only>
+      <div class="kpi-grid" data-model-only data-pro-only>
         <div class="kpi-card primary">
           <div class="kpi-title">Время 2-го этапа (варка при <span id="kpiWater2">69.0</span> °C)</div>
           <div class="kpi-value mono" id="kpiStage2Time">3 ч 16 мин</div>
@@ -1022,7 +1042,7 @@
       </div>
 
       <!-- Пошаговая хронология -->
-      <div class="card" data-model-only>
+      <div class="card" data-model-only data-pro-only>
         <div class="card-header">
           <div class="card-title"><span class="dot" style="background: var(--accent-amber);"></span>Пошаговая хронология этапов</div>
         </div>
@@ -1051,7 +1071,7 @@
       </div>
 
       <!-- Интерактивный график на чистом HTML5 Canvas -->
-      <div class="card">
+      <div class="card" data-pro-only>
         <div class="chart-header">
           <div>
             <div style="font-size: 14px; font-weight: 700;">Динамика нагрева: вода, подкорка и центр</div>
@@ -1100,6 +1120,7 @@
         t2: 69.0                  // °C
       };
 
+      var lite = true;
       var simResult = null;
       var chartGeometry = null;
       var hoverPoint = null;
@@ -1136,10 +1157,10 @@
         return stages.reduce(function (total, stage) { return total + stage.minutes; }, 0);
       }
 
-      function heatingConstants() {
-        var typeFactor = state.productType === 'restructured' ? 0.87 : 1.00;
-        var geomFactor = state.shape === 'cylinder' ? 0.76 : 1.00;
-        var tau = state.thickness * state.thickness * BASE_TAU_COEFF * geomFactor * typeFactor;
+      function heatingConstants(thickness, shape, productType) {
+        var typeFactor = productType === 'restructured' ? 0.87 : 1.00;
+        var geomFactor = shape === 'cylinder' ? 0.76 : 1.00;
+        var tau = thickness * thickness * BASE_TAU_COEFF * geomFactor * typeFactor;
         return { tau: tau, sub: Math.max(1.0, 0.25 * tau), core: Math.max(1.0, 0.75 * tau) };
       }
 
@@ -1147,6 +1168,52 @@
         sub += ((water - sub) / heating.sub) * dt;
         core += ((sub - core) / heating.core) * dt;
         return [sub, core];
+      }
+
+      function liteHoldSchedule(thickness, productType) {
+        var stages = productType === 'restructured'
+          ? secondFormula(thickness)
+          : [{ temperature: 45, minutes: 60 }, { temperature: 72, minutes: 0 }];
+        // shortcut: медленный профиль пласта для обоих изделий, уточнять по замеру в центре.
+        var heating = heatingConstants(thickness, 'slab', 'whole');
+        var subFraction = -Math.expm1(-1 / heating.sub);
+        var coreFraction = -Math.expm1(-1 / heating.core);
+        var sub = 0;
+        var core = 0;
+        var elapsed = 0;
+        var finish = stages[stages.length - 1];
+
+        function holdMinute(water) {
+          // Температура подкорки на начало минуты даёт нижнюю оценку прогрева центра.
+          core += (sub - core) * coreFraction;
+          sub += (water - sub) * subFraction;
+          elapsed++;
+        }
+
+        stages.slice(0, -1).forEach(function (stage) {
+          for (var minute = 0; minute < stage.minutes; minute++) holdMinute(stage.temperature);
+        });
+
+        var finalMinutes = 0;
+        while (core < 70) {
+          holdMinute(finish.temperature);
+          finalMinutes++;
+          if (elapsed >= 360 && core < 54.4) return null;
+        }
+        finish.minutes = Math.ceil(Math.max(finish.minutes, finalMinutes + 2) / 5) * 5;
+        return stages;
+      }
+
+      function renderLite() {
+        var stages = liteHoldSchedule(state.thickness, state.productType);
+        $('liteLimit').hidden = Boolean(stages);
+        $('liteInstructions').hidden = !stages;
+        $('liteStages').hidden = !stages;
+        $('liteStages').innerHTML = (stages || []).map(function (stage, index) {
+          return '<li class="step-box"><span>' + (index + 1) + '. <strong class="mono">' +
+            stage.temperature + ' °C</strong></span><strong class="step-time mono">' +
+            formatDuration(stage.minutes) + '</strong></li>';
+        }).join('');
       }
 
       function scheduledHeating(stages, heating) {
@@ -1178,7 +1245,12 @@
 
       // Основной численный симулятор (шаг dt = 1 мин, горизонт до 1440 мин / 24 ч)
       function simulate() {
-        var heating = heatingConstants();
+        if (lite) {
+          renderLite();
+          return;
+        }
+
+        var heating = heatingConstants(state.thickness, state.shape, state.productType);
         hoverPoint = null;
         $('chartTooltip').style.display = 'none';
         if (usesSecondFormula()) {
@@ -1750,6 +1822,11 @@
 
       // Синхронизация кнопок и полей
       function syncControls() {
+        $('productTitle').textContent = lite ? 'Параметры продукта' : '2. Параметры продукта';
+        $('wholeTitle').textContent = lite ? 'Цельномышечное изделие' : 'Цельномышечное (ЦМ)';
+        $('restructuredTitle').textContent = lite ? 'Колбаса / кусковая ветчина' : 'Реструктурированное';
+        $('typeWholeBtn').setAttribute('aria-pressed', state.productType === 'whole');
+        $('typeRestructBtn').setAttribute('aria-pressed', state.productType === 'restructured');
         var formulaMode = usesSecondFormula();
         var restructured = state.productType === 'restructured';
         $('modeTargetTitle').textContent = restructured ? 'Ступенчатый режим' : 'До целевой T° в центре';
@@ -1950,6 +2027,20 @@
       }
 
       function init() {
+        ['liteBtn', 'proBtn'].forEach(function (id) {
+          $(id).addEventListener('click', function () {
+            lite = id === 'liteBtn';
+            document.body.classList.toggle('is-lite', lite);
+            $('liteResults').hidden = !lite;
+            $('liteBtn').classList.toggle('active-amber', lite);
+            $('proBtn').classList.toggle('active-amber', !lite);
+            $('liteBtn').setAttribute('aria-pressed', lite);
+            $('proBtn').setAttribute('aria-pressed', !lite);
+            syncControls();
+            simulate();
+          });
+        });
+
         // Кнопки режимов
         $('modeTargetBtn').addEventListener('click', function () {
           state.calcMode = 'target';
