@@ -705,7 +705,7 @@
   <style>
     [hidden], .is-lite [data-pro-only] { display: none !important; }
     .view-switch .seg-btn { min-width: 76px; min-height: 40px; text-align: center; }
-    .lite-stages { list-style: none; display: grid; gap: 8px; padding: 0; margin: 0 0 14px; }
+    .lite-stages { list-style: none; display: grid; gap: 8px; padding: 0; margin: 0; }
     .lite-stages .step-box { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
     .lite-stages .step-time { margin: 0; }
     .lite-stages .step-box:last-child .step-time { color: var(--accent-amber); }
@@ -967,7 +967,6 @@
           <ol class="lite-stages" id="liteStages"></ol>
           <p class="lite-note" id="liteLimit" hidden>Для этого калибра ступенчатый прогрев слишком медленный. Выберите меньший калибр.</p>
         </div>
-        <p class="lite-note" id="liteInstructions">Для охлаждённого мяса 0–4 °C. Засекайте выдержку после выхода воды на заданную температуру. Проверьте термометром, что в центре изделия держится не менее 70 °C в течение 2 минут.</p>
       </section>
       <section class="card" id="formulaResults" data-pro-only hidden aria-labelledby="formulaTitle">
         <div class="card-header">
@@ -1170,11 +1169,9 @@
         return [sub, core];
       }
 
-      function liteHoldSchedule(thickness, productType) {
-        var stages = productType === 'restructured'
-          ? secondFormula(thickness)
-          : [{ temperature: 45, minutes: 60 }, { temperature: 72, minutes: 0 }];
-        // shortcut: медленный профиль пласта для обоих изделий, уточнять по замеру в центре.
+      function liteWholeSchedule(thickness) {
+        var stages = [{ temperature: 45, minutes: 60 }, { temperature: 72, minutes: 0 }];
+        // shortcut: медленный профиль пласта, уточнять по замеру в центре.
         var heating = heatingConstants(thickness, 'slab', 'whole');
         var subFraction = -Math.expm1(-1 / heating.sub);
         var coreFraction = -Math.expm1(-1 / heating.core);
@@ -1200,14 +1197,15 @@
           finalMinutes++;
           if (elapsed >= 360 && core < 54.4) return null;
         }
-        finish.minutes = Math.ceil(Math.max(finish.minutes, finalMinutes + 2) / 5) * 5;
+        finish.minutes = Math.ceil((finalMinutes + 2) / 5) * 5;
         return stages;
       }
 
       function renderLite() {
-        var stages = liteHoldSchedule(state.thickness, state.productType);
+        var stages = state.productType === 'restructured'
+          ? secondFormula(state.thickness)
+          : liteWholeSchedule(state.thickness);
         $('liteLimit').hidden = Boolean(stages);
-        $('liteInstructions').hidden = !stages;
         $('liteStages').hidden = !stages;
         $('liteStages').innerHTML = (stages || []).map(function (stage, index) {
           return '<li class="step-box"><span>' + (index + 1) + '. <strong class="mono">' +
