@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор термообработки Су-Вид и Ветчины</title>
+  <style>
+    :root {
+      --bg-body: #090d16;
+      --bg-card: #111827;
+      --bg-input: #070a12;
+      --bg-elevated: #1e293b;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.15);
+      --accent-cyan: #22d3ee;
+      --accent-cyan-soft: rgba(34, 211, 238, 0.15);
+      --accent-rose: #f43f5e;
+      --accent-rose-soft: rgba(244, 63, 94, 0.15);
+      --accent-emerald: #10b981;
+      --accent-emerald-soft: rgba(16, 185, 129, 0.15);
+      --accent-sky: #38bdf8;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Header */
+    header {
+      background: rgba(17, 24, 39, 0.9);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #090d16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .presets-label {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .preset-btn {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      background: #273549;
+      border-color: var(--accent-amber);
+    }
+
+    .caliber-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .caliber-btn {
+      flex: 1 1 auto;
+      min-width: 48px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      color: var(--text-muted);
+      padding: 4px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .caliber-btn:hover {
+      border-color: var(--accent-amber);
+      color: var(--text-main);
+    }
+
+    .caliber-btn.active {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+
+    .card:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    /* Segmented Controls / Toggle Buttons */
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .seg-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      text-align: left;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .seg-btn.active-amber {
+      background: var(--accent-amber-soft);
+      border-color: var(--accent-amber);
+      color: var(--text-main);
+    }
+
+    .seg-btn.active-cyan {
+      background: var(--accent-cyan-soft);
+      border-color: var(--accent-cyan);
+      color: var(--text-main);
+    }
+
+    .seg-btn.active-rose {
+      background: var(--accent-rose-soft);
+      border-color: var(--accent-rose);
+      color: var(--text-main);
+    }
+
+    .seg-btn.active-sky {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-sky);
+      color: var(--text-main);
+    }
+
+    .seg-title {
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .seg-sub {
+      font-size: 11px;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+
+    /* Sliders & Number Inputs */
+    .slider-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .slider-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #e2e8f0;
+    }
+
+    .num-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 4px 8px;
+    }
+
+    .num-box:focus-within {
+      border-color: var(--accent-amber);
+    }
+
+    .num-box input[type="number"] {
+      width: 54px;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: right;
+      outline: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .num-unit {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+      border: 2px solid var(--bg-card);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+    }
+
+    .helper-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 5px;
+    }
+
+    /* Switch */
+    .switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-wrap input {
+      display: none;
+    }
+
+    .switch-track {
+      width: 38px;
+      height: 20px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.2s ease;
+      border: 1px solid var(--border-strong);
+    }
+
+    .switch-thumb {
+      width: 14px;
+      height: 14px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s ease;
+    }
+
+    .switch-wrap input:checked + .switch-track {
+      background: var(--accent-sky);
+      border-color: var(--accent-sky);
+    }
+
+    .switch-wrap input:checked + .switch-track .switch-thumb {
+      transform: translateX(18px);
+    }
+
+    .disabled-block {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .info-strip {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+    }
+
+    .alert-box {
+      background: var(--accent-rose-soft);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      color: #fecdd3;
+      font-size: 12px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      margin-top: 10px;
+      display: none;
+    }
+
+    /* Right Column: Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+    }
+
+    .kpi-card.primary {
+      background: linear-gradient(145deg, #162033, #0f172a);
+      border-color: rgba(245, 158, 11, 0.5);
+    }
+
+    .kpi-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-card.primary .kpi-title {
+      color: var(--accent-amber);
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+      margin: 2px 0;
+    }
+
+    .kpi-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(51, 65, 85, 0.5);
+    }
+
+    /* Progress Bar */
+    .progress-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-emerald);
+      border-radius: 999px;
+      transition: width 0.25s ease, background-color 0.25s ease;
+    }
+
+    /* Timeline 4 Steps */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .timeline-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .step-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .step-tag {
+      font-size: 11px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .step-time {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .step-temp {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Chart Container */
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line {
+      width: 16px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    .legend-line.dashed {
+      height: 0;
+      border-top: 2px dashed var(--accent-amber);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: crosshair;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Interactive Tooltip */
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 11px;
+      color: var(--text-main);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      display: none;
+      z-index: 10;
+      min-width: 165px;
+    }
+
+    .tt-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 3px;
+    }
+
+    .bottom-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .physics-summary {
+      font-size: 12px;
+      color: var(--text-muted);
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .copy-btn {
+      background: var(--accent-amber);
+      color: #090d16;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 15px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover {
+      background: #fbbf24;
+    }
+  </style>
+  <link rel="stylesheet" href="./tool-theme.css">
+</head>
+<body class="tool-page tool-sous-vide">
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">SV</div>
+        <div>
+          <h1 class="tool-screen-title">Калькулятор Су-Вид и Ветчины</h1>
+          <p>Двухзвенная теплопроводность Фурье + интегратор пастеризации Болдуина</p>
+        </div>
+      </div>
+      <div class="presets-bar">
+        <span class="presets-label">Быстрые пресеты:</span>
+        <button type="button" class="preset-btn" id="presetHam80">Ветчина ЦМ 80 мм (45°→69°C)</button>
+        <button type="button" class="preset-btn" id="presetRestruct80">Реструкт. батон 80 мм</button>
+        <button type="button" class="preset-btn" id="presetBaldwin57">Болдуин 57°C (30 мм)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ЛЕВАЯ КОЛОНКА: ПАРАМЕТРЫ -->
+    <div>
+      <!-- 1. Режим расчета -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="dot" style="background: var(--accent-emerald);"></span>1. Режим работы</div>
+          <span class="badge mono" id="tauBadge">τ = 54.4 мин</span>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="seg-btn active-amber" id="modeTargetBtn">
+            <div class="seg-title">До целевой T° в центре</div>
+            <div class="seg-sub">Варка ветчины / рулета</div>
+          </button>
+          <button type="button" class="seg-btn" id="modePastBtn">
+            <div class="seg-title">По пастеризации (Болдуин)</div>
+            <div class="seg-sub">Накопление 100% (7.0 log₁₀)</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. Параметры продукта -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="dot" style="background: var(--accent-amber);"></span>2. Параметры продукта</div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Тип изделия</span>
+          <div class="grid-2">
+            <button type="button" class="seg-btn active-amber" id="typeWholeBtn">
+              <div class="seg-title">Цельномышечное (ЦМ)</div>
+              <div class="seg-sub">Коэф. прогрева 1.00</div>
+            </button>
+            <button type="button" class="seg-btn" id="typeRestructBtn">
+              <div class="seg-title">Реструктурированное</div>
+              <div class="seg-sub">Быстрее на 13% (коэф. 0.87)</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Геометрия куска</span>
+          <div class="grid-2">
+            <button type="button" class="seg-btn active-amber" id="shapeSlabBtn">
+              <div class="seg-title">Плоский пласт / кусок</div>
+              <div class="seg-sub">Базовый профиль (1.00)</div>
+            </button>
+            <button type="button" class="seg-btn" id="shapeCylBtn">
+              <div class="seg-title">Цилиндр / батон / рулет</div>
+              <div class="seg-sub">Быстрее на 24% (0.76)</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="slider-header">
+            <label class="slider-label" for="thicknessNum">Толщина / калибр (мм)</label>
+            <div class="num-box">
+              <input type="number" id="thicknessNum" min="5" max="200" step="1" value="80">
+              <span class="num-unit">мм</span>
+            </div>
+          </div>
+          <input type="range" id="thicknessRange" min="5" max="200" step="1" value="80">
+          <div class="caliber-bar" id="caliberPresets">
+            <button type="button" class="caliber-btn mono" data-cal="45">45 мм</button>
+            <button type="button" class="caliber-btn mono" data-cal="65">65 мм</button>
+            <button type="button" class="caliber-btn mono active" data-cal="80">80 мм</button>
+            <button type="button" class="caliber-btn mono" data-cal="100">100 мм</button>
+            <button type="button" class="caliber-btn mono" data-cal="120">120 мм</button>
+            <button type="button" class="caliber-btn mono" data-cal="150">150 мм</button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <div>
+            <div class="slider-header">
+              <label class="slider-label" for="tMeat0Num">Старт продукта</label>
+              <div class="num-box">
+                <input type="number" id="tMeat0Num" min="0" max="25" step="0.5" value="4">
+                <span class="num-unit">°C</span>
+              </div>
+            </div>
+            <input type="range" id="tMeat0Range" min="0" max="25" step="0.5" value="4">
+          </div>
+
+          <div id="targetTempBlock">
+            <div class="slider-header">
+              <label class="slider-label" for="tTargetNum">Цель в центре</label>
+              <div class="num-box">
+                <input type="number" id="tTargetNum" min="54" max="75" step="0.5" value="68">
+                <span class="num-unit">°C</span>
+              </div>
+            </div>
+            <input type="range" id="tTargetRange" min="54" max="75" step="0.5" value="68">
+          </div>
+        </div>
+
+        <div class="alert-box" id="validationAlert">
+          Центр не может превысить температуру воды. Расчет выполнен до <strong id="alertClampedVal">68.8</strong> °C.
+        </div>
+      </div>
+
+      <!-- 3. Параметры ванны и нагрева -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="dot" style="background: var(--accent-cyan);"></span>3. Параметры ванны и нагрева</div>
+          <span class="badge mono" id="rampBadge">0.60 °C/мин</span>
+        </div>
+
+        <div class="field-group">
+          <div class="slider-header">
+            <label class="slider-label" for="tWater0Num">Начальная T° воды в ванне</label>
+            <div class="num-box">
+              <input type="number" id="tWater0Num" min="5" max="75" step="0.5" value="20">
+              <span class="num-unit">°C</span>
+            </div>
+          </div>
+          <input type="range" id="tWater0Range" min="5" max="75" step="0.5" value="20">
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Пресеты объема ванны / скорости разгона ТЭНа</span>
+          <div class="grid-3">
+            <button type="button" class="seg-btn" id="tankFastBtn">
+              <div class="seg-title">Кастрюля 8–10 л</div>
+              <div class="seg-sub mono">1.2 °C/мин</div>
+            </button>
+            <button type="button" class="seg-btn active-cyan" id="tankMedBtn">
+              <div class="seg-title">Ванна 20 л + загрузка</div>
+              <div class="seg-sub mono">0.6 °C/мин</div>
+            </button>
+            <button type="button" class="seg-btn" id="tankSlowBtn">
+              <div class="seg-title">Бак 30+ л / большая</div>
+              <div class="seg-sub mono">0.35 °C/мин</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="slider-header">
+            <label class="slider-label" for="rampRateNum">Своя скорость нагрева воды</label>
+            <div class="num-box">
+              <input type="number" id="rampRateNum" min="0.1" max="10" step="0.05" value="0.6">
+              <span class="num-unit">°C/мин</span>
+            </div>
+          </div>
+          <input type="range" id="rampRateRange" min="0.1" max="3.0" step="0.05" value="0.6">
+        </div>
+      </div>
+
+      <!-- 4. Двухэтапный температурный режим -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="dot" style="background: var(--accent-sky);"></span>4. Температурные этапы</div>
+          <label class="switch-wrap">
+            <span style="font-size: 12px; color: var(--text-muted);">Этап 1</span>
+            <input type="checkbox" id="stage1Enabled" checked>
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+          </label>
+        </div>
+
+        <div id="stage1Block">
+          <div class="grid-2" style="margin-bottom: 10px;">
+            <div>
+              <div class="slider-header">
+                <label class="slider-label" for="t1Num">Этап 1: T° воды</label>
+                <div class="num-box">
+                  <input type="number" id="t1Num" min="25" max="55" step="0.5" value="45">
+                  <span class="num-unit">°C</span>
+                </div>
+              </div>
+              <input type="range" id="t1Range" min="25" max="55" step="0.5" value="45">
+            </div>
+
+            <div>
+              <div class="slider-header">
+                <label class="slider-label" for="time1Num">Длительность 1</label>
+                <div class="num-box">
+                  <input type="number" id="time1Num" min="10" max="180" step="5" value="60">
+                  <span class="num-unit">мин</span>
+                </div>
+              </div>
+              <input type="range" id="time1Range" min="10" max="180" step="5" value="60">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Отсчет времени Этапа 1</span>
+            <div class="grid-2">
+              <button type="button" class="seg-btn active-sky" id="s1TotalBtn">
+                <div class="seg-title">От закладки (с нагревом)</div>
+                <div class="seg-sub">Общее время этапа</div>
+              </button>
+              <button type="button" class="seg-btn" id="s1HoldBtn">
+                <div class="seg-title">Чистая выдержка</div>
+                <div class="seg-sub">После выхода на T₁</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="info-strip" style="margin-bottom: 14px;">
+            <span>Разгон воды до <strong id="infoT1">45</strong>°C:</span>
+            <strong class="mono" style="color: var(--accent-cyan);" id="infoRamp1">42 мин</strong>
+          </div>
+        </div>
+
+        <div style="border-top: 1px solid var(--border); padding-top: 14px;">
+          <div class="slider-header">
+            <label class="slider-label" for="t2Num" style="color: #fda4af;">Этап 2 (Основная варка): T° воды</label>
+            <div class="num-box">
+              <input type="number" id="t2Num" min="54" max="85" step="0.5" value="69">
+              <span class="num-unit">°C</span>
+            </div>
+          </div>
+          <input type="range" id="t2Range" min="54" max="85" step="0.5" value="69">
+        </div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА: РЕЗУЛЬТАТЫ И ГРАФИК -->
+    <div>
+      <!-- 4 Крупные карточки итогов -->
+      <div class="kpi-grid">
+        <div class="kpi-card primary">
+          <div class="kpi-title">Время 2-го этапа (варка при <span id="kpiWater2">69.0</span> °C)</div>
+          <div class="kpi-value mono" id="kpiStage2Time">3 ч 16 мин</div>
+          <div class="kpi-footer">
+            <span>Разгон воды: <strong class="mono" style="color: var(--accent-cyan);" id="kpiRamp2">40 мин</strong></span>
+            <span>На полке T₂: <strong class="mono" id="kpiHold2">156 мин</strong></span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-title">Общее время от закладки</div>
+          <div class="kpi-value mono" id="kpiTotalTime">4 ч 16 мин</div>
+          <div class="kpi-footer">
+            <span>Всего: <strong class="mono" id="kpiTotalMins">256 мин</strong></span>
+            <span style="color: var(--accent-emerald); font-weight: 600;" id="kpiGoalNote">центр 68.0 °C</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-title">Центр на выходе с 1-го этапа</div>
+          <div class="kpi-value mono" style="color: var(--accent-sky);" id="kpiCoreStage1">17.8 °C</div>
+          <div class="kpi-footer">
+            <span>Старт мяса: <strong class="mono" id="kpiMeatStart">4.0 °C</strong></span>
+            <span>После разгона T₂: <strong class="mono" style="color: var(--accent-amber);" id="kpiCoreRamp2">32.4 °C</strong></span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div class="kpi-title" style="margin-bottom: 0;">Пастеризация (Болдуин)</div>
+            <span class="mono" style="font-size: 13px; font-weight: 700; color: var(--accent-emerald);" id="kpiPastBadge">100% (7.0+ log₁₀)</span>
+          </div>
+          <div class="progress-bg">
+            <div class="progress-fill" id="kpiPastBar" style="width: 100%;"></div>
+          </div>
+          <div class="kpi-footer">
+            <span id="kpiPastTimeNote">100% достигнуто на 3 ч 38 мин</span>
+            <span class="mono" id="kpiP60">P₆₀: 185 мин</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Пошаговая хронология -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title"><span class="dot" style="background: var(--accent-amber);"></span>Пошаговая хронология этапов</div>
+        </div>
+        <div class="timeline-grid">
+          <div class="step-box">
+            <div class="step-tag" style="color: var(--accent-cyan);">1. Разгон воды → T₁</div>
+            <div class="step-time mono" id="step1Time">0 ч 42 мин</div>
+            <div class="step-temp">Центр: <strong class="mono" id="step1Core">11.2 °C</strong></div>
+          </div>
+          <div class="step-box">
+            <div class="step-tag" style="color: var(--accent-sky);">2. Выдержка Этапа 1</div>
+            <div class="step-time mono" id="step2Time">1 ч 00 мин</div>
+            <div class="step-temp">Центр: <strong class="mono" id="step2Core">17.8 °C</strong></div>
+          </div>
+          <div class="step-box">
+            <div class="step-tag" style="color: var(--accent-rose);">3. Разгон воды → T₂</div>
+            <div class="step-time mono" id="step3Time">1 ч 40 мин</div>
+            <div class="step-temp">Центр: <strong class="mono" id="step3Core">32.4 °C</strong></div>
+          </div>
+          <div class="step-box">
+            <div class="step-tag" style="color: var(--accent-emerald);">4. Доводка 2 до финала</div>
+            <div class="step-time mono" id="step4Time">2 ч 36 мин</div>
+            <div class="step-temp">Финал: <strong class="mono" id="step4Core">68.0 °C</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Интерактивный график на чистом HTML5 Canvas -->
+      <div class="card">
+        <div class="chart-header">
+          <div>
+            <div style="font-size: 14px; font-weight: 700;">Динамика нагрева: вода, подкорка и центр</div>
+            <div style="font-size: 12px; color: var(--text-muted);">Наведите курсор на график для просмотра температур в любую минуту</div>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-line" style="background: var(--accent-rose);"></span>Вода</span>
+            <span class="legend-item"><span class="legend-line dashed"></span>Подкорка (0.25τ)</span>
+            <span class="legend-item"><span class="legend-line" style="background: var(--accent-cyan);"></span>Центр (0.75τ)</span>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="chartCanvas"></canvas>
+          <div class="chart-tooltip" id="chartTooltip"></div>
+        </div>
+
+        <div class="bottom-bar">
+          <div class="physics-summary" id="physicsSummary"></div>
+          <button type="button" class="copy-btn" id="copyCardBtn">Скопировать техкарту</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Физико-математические константы модели
+      var BASE_TAU_COEFF = 0.0085; // tau = d^2 * 0.0085 * geomFactor * typeFactor
+
+      var state = {
+        calcMode: 'target',       // 'target' | 'pasteurization'
+        productType: 'whole',     // 'whole' (1.0) | 'restructured' (0.87)
+        shape: 'slab',            // 'slab' (1.0) | 'cylinder' (0.76)
+        thickness: 80,            // мм (5..200)
+        tMeat0: 4.0,              // °C (0..25)
+        tTarget: 68.0,            // °C (54..75)
+        tWater0: 20.0,            // °C
+        rampRate: 0.6,            // °C/мин
+        stage1Enabled: true,
+        t1: 45.0,                 // °C
+        time1: 60,                // мин
+        s1Mode: 'total',          // 'total' | 'hold'
+        t2: 69.0                  // °C
+      };
+
+      var simResult = null;
+      var chartGeometry = null;
+      var hoverPoint = null;
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function formatDuration(mins) {
+        var total = Math.max(0, Math.round(mins));
+        var h = Math.floor(total / 60);
+        var m = total % 60;
+        if (h === 0) return m + ' мин';
+        return h + ' ч ' + (m < 10 ? '0' + m : m) + ' мин';
+      }
+
+      // D-время пастеризации Болдуина (мин) для 7.0 log10 при температуре T
+      function baldwinDTime(T) {
+        return 115.0 * Math.pow(10, -(T - 55.0) / 10.5);
+      }
+
+      // Основной численный симулятор (шаг dt = 1 мин, горизонт до 1440 мин / 24 ч)
+      function simulate() {
+        var typeFactor = state.productType === 'restructured' ? 0.87 : 1.00;
+        var geomFactor = state.shape === 'cylinder' ? 0.76 : 1.00;
+        var d = state.thickness;
+
+        var tau = d * d * BASE_TAU_COEFF * geomFactor * typeFactor;
+        var tauSub = Math.max(1.0, 0.25 * tau);
+        var tauCore = Math.max(1.0, 0.75 * tau);
+
+        var dt = 1.0; // шаг симуляции 1 минута
+        var t = 0;
+        var tWater = state.tWater0;
+        var tSub = state.tMeat0;
+        var tCore = state.tMeat0;
+
+        var lethality = 0; // 1.0 = 100% (7.0 log10)
+        var past100Time = null;
+
+        var ramp1Dur = 0;
+        var stage1Dur = 0;
+        var coreAfterRamp1 = state.tMeat0;
+        var coreEndStage1 = state.tMeat0;
+        var ramp1Recorded = false;
+
+        var points = [{
+          t: 0,
+          water: tWater,
+          sub: tSub,
+          core: tCore,
+          lethality: 0
+        }];
+
+        // ЭТАП 1: Отепление / осадка
+        if (state.stage1Enabled) {
+          var deltaW1 = Math.max(0, state.t1 - state.tWater0);
+          ramp1Dur = deltaW1 > 0 ? deltaW1 / state.rampRate : 0;
+          stage1Dur = state.s1Mode === 'total' ? state.time1 : (ramp1Dur + state.time1);
+
+          var steps1 = Math.round(stage1Dur / dt);
+          for (var i = 1; i <= steps1; i++) {
+            t += dt;
+            if (t <= ramp1Dur) {
+              tWater = state.tWater0 + state.rampRate * t;
+            } else {
+              tWater = state.t1;
+            }
+
+            tSub += ((tWater - tSub) / tauSub) * dt;
+            tCore += ((tSub - tCore) / tauCore) * dt;
+
+            if (!ramp1Recorded && t >= ramp1Dur) {
+              coreAfterRamp1 = tCore;
+              ramp1Recorded = true;
+            }
+
+            if (tCore >= 54.4) {
+              lethality += dt / baldwinDTime(tCore);
+              if (past100Time === null && lethality >= 1.0) {
+                past100Time = t;
+              }
+            }
+
+            points.push({
+              t: t,
+              water: tWater,
+              sub: tSub,
+              core: tCore,
+              lethality: lethality
+            });
+          }
+
+          if (!ramp1Recorded) {
+            coreAfterRamp1 = tCore;
+          }
+          coreEndStage1 = tCore;
+        }
+
+        // ЭТАП 2: Основная варка
+        var waterStart2 = tWater;
+        var deltaW2 = Math.max(0, state.t2 - waterStart2);
+        var ramp2Dur = deltaW2 > 0 ? deltaW2 / state.rampRate : 0;
+
+        var effectiveTarget = state.tTarget;
+        var isClamped = false;
+        if (state.calcMode === 'target' && state.tTarget > state.t2 - 0.2) {
+          effectiveTarget = Number((state.t2 - 0.2).toFixed(1));
+          isClamped = true;
+        }
+
+        var t2Elapsed = 0;
+        var coreAfterRamp2 = tCore;
+        var ramp2Recorded = (ramp2Dur === 0);
+        var maxSafetyMins = 1440; // 24 часа максимум от начала Этапа 2
+
+        while (t < maxSafetyMins && t2Elapsed < maxSafetyMins) {
+          if (state.calcMode === 'target' && tCore >= effectiveTarget) break;
+          if (state.calcMode === 'pasteurization' && lethality >= 1.0) break;
+
+          t2Elapsed += dt;
+          t += dt;
+
+          if (t2Elapsed <= ramp2Dur) {
+            tWater = waterStart2 + state.rampRate * t2Elapsed;
+          } else {
+            tWater = state.t2;
+          }
+
+          tSub += ((tWater - tSub) / tauSub) * dt;
+          tCore += ((tSub - tCore) / tauCore) * dt;
+
+          if (!ramp2Recorded && t2Elapsed >= ramp2Dur) {
+            coreAfterRamp2 = tCore;
+            ramp2Recorded = true;
+          }
+
+          if (tCore >= 54.4) {
+            lethality += dt / baldwinDTime(tCore);
+            if (past100Time === null && lethality >= 1.0) {
+              past100Time = t;
+            }
+          }
+
+          points.push({
+            t: t,
+            water: tWater,
+            sub: tSub,
+            core: tCore,
+            lethality: lethality
+          });
+        }
+
+        if (!ramp2Recorded) {
+          coreAfterRamp2 = tCore;
+        }
+
+        var hold2Dur = Math.max(0, t2Elapsed - ramp2Dur);
+
+        simResult = {
+          tau: tau,
+          ramp1Dur: ramp1Dur,
+          stage1Dur: stage1Dur,
+          coreAfterRamp1: coreAfterRamp1,
+          coreEndStage1: coreEndStage1,
+          ramp2Dur: ramp2Dur,
+          hold2Dur: hold2Dur,
+          stage2Dur: t2Elapsed,
+          totalTime: stage1Dur + t2Elapsed,
+          timeWaterT2: stage1Dur + ramp2Dur,
+          coreAfterRamp2: coreAfterRamp2,
+          finalCore: tCore,
+          effectiveTarget: effectiveTarget,
+          isClamped: isClamped,
+          lethality: lethality,
+          pastPct: Math.min(100, lethality * 100),
+          log10: lethality * 7.0,
+          p60: lethality * 38.4,
+          past100Time: past100Time,
+          points: points
+        };
+
+        renderResults();
+        drawChart();
+      }
+
+      function renderResults() {
+        var r = simResult;
+        if (!r) return;
+
+        $('tauBadge').textContent = 'τ = ' + r.tau.toFixed(1) + ' мин';
+        $('rampBadge').textContent = state.rampRate.toFixed(2) + ' °C/мин';
+
+        // Валидация целевой температуры
+        var alertBox = $('validationAlert');
+        if (r.isClamped && state.calcMode === 'target') {
+          alertBox.style.display = 'block';
+          $('alertClampedVal').textContent = r.effectiveTarget.toFixed(1);
+        } else {
+          alertBox.style.display = 'none';
+        }
+
+        // Инфо разгона 1 этапа
+        var deltaW1 = Math.max(0, state.t1 - state.tWater0);
+        $('infoT1').textContent = state.t1;
+        $('infoRamp1').textContent = Math.round(deltaW1 / state.rampRate) + ' мин';
+
+        // KPI Карточки
+        $('kpiWater2').textContent = state.t2.toFixed(1);
+        $('kpiStage2Time').textContent = formatDuration(r.stage2Dur);
+        $('kpiRamp2').textContent = Math.round(r.ramp2Dur) + ' мин';
+        $('kpiHold2').textContent = Math.round(r.hold2Dur) + ' мин';
+
+        $('kpiTotalTime').textContent = formatDuration(r.totalTime);
+        $('kpiTotalMins').textContent = Math.round(r.totalTime) + ' мин';
+        $('kpiGoalNote').textContent = state.calcMode === 'target'
+          ? 'центр ' + r.finalCore.toFixed(1) + ' °C'
+          : 'пастеризация 100%';
+
+        $('kpiCoreStage1').textContent = r.coreEndStage1.toFixed(1) + ' °C';
+        $('kpiMeatStart').textContent = state.tMeat0.toFixed(1) + ' °C';
+        $('kpiCoreRamp2').textContent = r.coreAfterRamp2.toFixed(1) + ' °C';
+
+        // Пастеризация Болдуина
+        var pastBadge = $('kpiPastBadge');
+        var pastBar = $('kpiPastBar');
+        var pastNote = $('kpiPastTimeNote');
+
+        if (r.lethality >= 1.0) {
+          var logStr = r.log10 > 7.05 ? '7.0+ log₁₀' : '7.0 log₁₀';
+          pastBadge.textContent = (r.lethality > 1.02 ? '>100%' : '100%') + ' (' + logStr + ')';
+          pastBadge.style.color = 'var(--accent-emerald)';
+          pastBar.style.width = '100%';
+          pastBar.style.backgroundColor = 'var(--accent-emerald)';
+          var t100 = r.past100Time !== null ? formatDuration(r.past100Time) : formatDuration(r.totalTime);
+          pastNote.textContent = '100% достигнуто на ' + t100;
+        } else {
+          var pct = Math.round(r.pastPct);
+          pastBadge.textContent = pct + '% (' + r.log10.toFixed(1) + ' / 7.0 log₁₀)';
+          pastBadge.style.color = 'var(--accent-amber)';
+          pastBar.style.width = pct + '%';
+          pastBar.style.backgroundColor = 'var(--accent-amber)';
+          pastNote.textContent = 'Пастеризация не завершена';
+        }
+        $('kpiP60').textContent = 'P₆₀: ' + Math.round(r.p60) + ' мин';
+
+        // Пошаговая хронология (4 этапа)
+        if (state.stage1Enabled) {
+          $('step1Time').textContent = formatDuration(r.ramp1Dur);
+          $('step1Core').textContent = r.coreAfterRamp1.toFixed(1) + ' °C';
+          $('step2Time').textContent = formatDuration(r.stage1Dur);
+          $('step2Core').textContent = r.coreEndStage1.toFixed(1) + ' °C';
+        } else {
+          $('step1Time').textContent = 'Откл.';
+          $('step1Core').textContent = state.tMeat0.toFixed(1) + ' °C';
+          $('step2Time').textContent = '0 мин';
+          $('step2Core').textContent = state.tMeat0.toFixed(1) + ' °C';
+        }
+
+        $('step3Time').textContent = formatDuration(r.timeWaterT2);
+        $('step3Core').textContent = r.coreAfterRamp2.toFixed(1) + ' °C';
+        $('step4Time').textContent = formatDuration(r.hold2Dur);
+        $('step4Core').textContent = r.finalCore.toFixed(1) + ' °C';
+
+        // Текстовый вывод
+        if (state.stage1Enabled) {
+          $('physicsSummary').textContent =
+            'За ' + Math.round(r.ramp1Dur) + ' мин разгона воды с ' + state.tWater0 + '°C до ' + state.t1 +
+            '°C центр прогревается до ' + r.coreAfterRamp1.toFixed(1) + '°C, а к концу 1-го этапа — до ' +
+            r.coreEndStage1.toFixed(1) + '°C. Далее за ' + Math.round(r.ramp2Dur) +
+            ' мин подъема воды до ' + state.t2 + '°C центр достигает ' + r.coreAfterRamp2.toFixed(1) + '°C.';
+        } else {
+          $('physicsSummary').textContent =
+            'Вода греется с ' + state.tWater0 + '°C до ' + state.t2 + '°C за ' + Math.round(r.ramp2Dur) +
+            ' мин (центр доходит до ' + r.coreAfterRamp2.toFixed(1) + '°C). Выдержка на ' + state.t2 +
+            '°C занимает еще ' + Math.round(r.hold2Dur) + ' мин.';
+        }
+      }
+
+      // Отрисовка графика на HTML5 Canvas
+      function drawChart() {
+        var wrap = $('canvasWrap');
+        var canvas = $('chartCanvas');
+        if (!wrap || !canvas || !simResult) return;
+
+        var dpr = window.devicePixelRatio || 1;
+        var rect = wrap.getBoundingClientRect();
+        var w = Math.max(280, rect.width);
+        var h = Math.max(200, rect.height);
+
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        canvas.style.width = w + 'px';
+        canvas.style.height = h + 'px';
+
+        var ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        var pad = { top: 24, right: 20, bottom: 34, left: 42 };
+        var plotW = w - pad.left - pad.right;
+        var plotH = h - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, w, h);
+
+        var totalT = Math.max(10, simResult.totalTime);
+        var maxTemp = Math.ceil(Math.max(state.t2, state.t1, 70) / 5) * 5;
+
+        function xScale(t) {
+          return pad.left + (t / totalT) * plotW;
+        }
+        function yScale(temp) {
+          return pad.top + plotH - (temp / maxTemp) * plotH;
+        }
+
+        chartGeometry = {
+          pad: pad,
+          plotW: plotW,
+          plotH: plotH,
+          totalT: totalT,
+          maxTemp: maxTemp,
+          xScale: xScale,
+          yScale: yScale
+        };
+
+        // Сетка по температуре (Y)
+        ctx.font = '11px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        var tempStep = maxTemp <= 75 ? 10 : 15;
+        for (var temp = 0; temp <= maxTemp; temp += tempStep) {
+          var y = yScale(temp);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = '#b6b0a7';
+          ctx.fillText(temp + '°', pad.left - 7, y);
+        }
+
+        // Сетка по времени (X)
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        var timeStep = totalT <= 90 ? 15 : (totalT <= 240 ? 30 : 60);
+        for (var tm = 0; tm <= totalT; tm += timeStep) {
+          var x = xScale(tm);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+          ctx.beginPath();
+          ctx.moveTo(x, pad.top);
+          ctx.lineTo(x, pad.top + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = '#b6b0a7';
+          var lbl = tm >= 60 ? (tm / 60).toFixed(tm % 60 === 0 ? 0 : 1) + 'ч' : tm + 'м';
+          ctx.fillText(lbl, x, pad.top + plotH + 8);
+        }
+
+        // Подсветка зоны пастеризации >= 54.4°C
+        var yPastZone = yScale(54.4);
+        if (yPastZone > pad.top) {
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.05)';
+          ctx.fillRect(pad.left, pad.top, plotW, yPastZone - pad.top);
+        }
+
+        // Маркер старта Этапа 2
+        if (state.stage1Enabled && simResult.stage1Dur > 0 && simResult.stage1Dur < totalT) {
+          var xS2 = xScale(simResult.stage1Dur);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.moveTo(xS2, pad.top);
+          ctx.lineTo(xS2, pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = '600 10px sans-serif';
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('Старт Этапа 2', xS2 + 5, pad.top + 12);
+        }
+
+        // Маркер достижения 100% пастеризации
+        if (simResult.past100Time !== null && simResult.past100Time < totalT * 0.98) {
+          var xP100 = xScale(simResult.past100Time);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.65)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(xP100, pad.top);
+          ctx.lineTo(xP100, pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = '#10b981';
+          ctx.font = '600 10px sans-serif';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('100% паст.', xP100 - 5, pad.top + 12);
+        }
+
+        var pts = simResult.points;
+        if (pts.length > 1) {
+          // 1. Кривая воды (розовая)
+          ctx.beginPath();
+          ctx.strokeStyle = '#f43f5e';
+          ctx.lineWidth = 2.2;
+          for (var i = 0; i < pts.length; i++) {
+            var px = xScale(pts[i].t);
+            var py = yScale(pts[i].water);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // 2. Кривая подкорки (оранжевый пунктир)
+          ctx.save();
+          ctx.beginPath();
+          ctx.strokeStyle = '#ffc64f';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([5, 4]);
+          for (var j = 0; j < pts.length; j++) {
+            var sx = xScale(pts[j].t);
+            var sy = yScale(pts[j].sub);
+            if (j === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // 3. Заливка под кривой центра
+          var grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+          grad.addColorStop(0, 'rgba(34, 211, 238, 0.24)');
+          grad.addColorStop(1, 'rgba(34, 211, 238, 0.0)');
+          ctx.beginPath();
+          ctx.moveTo(xScale(pts[0].t), pad.top + plotH);
+          for (var k = 0; k < pts.length; k++) {
+            ctx.lineTo(xScale(pts[k].t), yScale(pts[k].core));
+          }
+          ctx.lineTo(xScale(pts[pts.length - 1].t), pad.top + plotH);
+          ctx.closePath();
+          ctx.fillStyle = grad;
+          ctx.fill();
+
+          // 4. Кривая центра (голубая)
+          ctx.beginPath();
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 3;
+          ctx.lineJoin = 'round';
+          for (var m = 0; m < pts.length; m++) {
+            var cx = xScale(pts[m].t);
+            var cy = yScale(pts[m].core);
+            if (m === 0) ctx.moveTo(cx, cy);
+            else ctx.lineTo(cx, cy);
+          }
+          ctx.stroke();
+        }
+
+        // Ключевые точки
+        drawDot(ctx, xScale(0), yScale(state.tMeat0), '#22d3ee', state.tMeat0 + '°', 'left');
+        drawDot(ctx, xScale(0), yScale(state.tWater0), '#f43f5e', 'Вода ' + state.tWater0 + '°', 'left');
+
+        if (state.stage1Enabled && simResult.stage1Dur > 0 && simResult.stage1Dur < totalT) {
+          drawDot(ctx, xScale(simResult.stage1Dur), yScale(simResult.coreEndStage1), '#38bdf8', simResult.coreEndStage1.toFixed(1) + '°', 'center');
+        }
+
+        var lastPt = pts[pts.length - 1];
+        if (lastPt) {
+          drawDot(ctx, xScale(lastPt.t), yScale(lastPt.core), '#10b981', lastPt.core.toFixed(1) + '°', 'right');
+        }
+
+        // Вертикальная линия наведения курсора
+        if (hoverPoint) {
+          var hx = xScale(hoverPoint.t);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hx, pad.top);
+          ctx.lineTo(hx, pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+
+          drawMarkerCircle(ctx, hx, yScale(hoverPoint.water), '#f43f5e');
+          drawMarkerCircle(ctx, hx, yScale(hoverPoint.sub), '#ffc64f');
+          drawMarkerCircle(ctx, hx, yScale(hoverPoint.core), '#22d3ee');
+        }
+      }
+
+      function drawDot(ctx, x, y, color, label, align) {
+        drawMarkerCircle(ctx, x, y, color);
+        ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = '#f8fafc';
+        ctx.textBaseline = 'bottom';
+        if (align === 'left') {
+          ctx.textAlign = 'left';
+          ctx.fillText(label, x + 6, y - 4);
+        } else if (align === 'right') {
+          ctx.textAlign = 'right';
+          ctx.fillText(label, x - 5, y - 6);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillText(label, x, y - 6);
+        }
+      }
+
+      function drawMarkerCircle(ctx, x, y, color) {
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#161616';
+        ctx.stroke();
+      }
+
+      // Интерактивность тултипа графика
+      function handleChartPointer(clientX, clientY) {
+        if (!chartGeometry || !simResult || !simResult.points.length) return;
+        var wrap = $('canvasWrap');
+        var rect = wrap.getBoundingClientRect();
+        var relX = clientX - rect.left;
+        var relY = clientY - rect.top;
+
+        var g = chartGeometry;
+        if (relX < g.pad.left || relX > g.pad.left + g.plotW || relY < g.pad.top || relY > g.pad.top + g.plotH) {
+          hideTooltip();
+          return;
+        }
+
+        var targetT = ((relX - g.pad.left) / g.plotW) * g.totalT;
+        var pts = simResult.points;
+        var closest = pts[0];
+        var minDiff = Math.abs(pts[0].t - targetT);
+
+        for (var i = 1; i < pts.length; i++) {
+          var diff = Math.abs(pts[i].t - targetT);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closest = pts[i];
+          }
+        }
+
+        hoverPoint = closest;
+        drawChart();
+
+        var tt = $('chartTooltip');
+        var pastPct = Math.min(100, Math.round(closest.lethality * 100));
+        tt.innerHTML =
+          '<div style="font-weight:700; color:var(--tool-text); border-bottom:1px solid var(--tool-border); padding-bottom:3px; margin-bottom:4px;">Время: ' + formatDuration(closest.t) + '</div>' +
+          '<div class="tt-row"><span style="color:#fda4af;">Вода:</span><strong class="mono">' + closest.water.toFixed(1) + ' °C</strong></div>' +
+          '<div class="tt-row"><span style="color:#fcd34d;">Подкорка:</span><strong class="mono">' + closest.sub.toFixed(1) + ' °C</strong></div>' +
+          '<div class="tt-row"><span style="color:#67e8f9;">Центр:</span><strong class="mono">' + closest.core.toFixed(1) + ' °C</strong></div>' +
+          '<div class="tt-row"><span style="color:#6ee7b7;">Пастеризация:</span><strong class="mono">' + (closest.lethality > 1 ? '>100%' : pastPct + '%') + '</strong></div>';
+
+        tt.style.display = 'block';
+        var ttW = tt.offsetWidth || 170;
+        var ttH = tt.offsetHeight || 105;
+        var leftPos = relX + 14;
+        if (leftPos + ttW > rect.width - 8) {
+          leftPos = relX - ttW - 14;
+        }
+        var topPos = Math.max(8, Math.min(rect.height - ttH - 8, relY - ttH / 2));
+        tt.style.left = leftPos + 'px';
+        tt.style.top = topPos + 'px';
+      }
+
+      function hideTooltip() {
+        if (hoverPoint !== null) {
+          hoverPoint = null;
+          drawChart();
+        }
+        var tt = $('chartTooltip');
+        if (tt) tt.style.display = 'none';
+      }
+
+      // Синхронизация кнопок и полей
+      function syncControls() {
+        $('modeTargetBtn').className = 'seg-btn' + (state.calcMode === 'target' ? ' active-amber' : '');
+        $('modePastBtn').className = 'seg-btn' + (state.calcMode === 'pasteurization' ? ' active-amber' : '');
+        $('targetTempBlock').style.opacity = state.calcMode === 'target' ? '1' : '0.45';
+
+        $('typeWholeBtn').className = 'seg-btn' + (state.productType === 'whole' ? ' active-amber' : '');
+        $('typeRestructBtn').className = 'seg-btn' + (state.productType === 'restructured' ? ' active-amber' : '');
+
+        $('shapeSlabBtn').className = 'seg-btn' + (state.shape === 'slab' ? ' active-amber' : '');
+        $('shapeCylBtn').className = 'seg-btn' + (state.shape === 'cylinder' ? ' active-amber' : '');
+
+        $('tankFastBtn').className = 'seg-btn' + (Math.abs(state.rampRate - 1.2) < 0.01 ? ' active-cyan' : '');
+        $('tankMedBtn').className = 'seg-btn' + (Math.abs(state.rampRate - 0.6) < 0.01 ? ' active-cyan' : '');
+        $('tankSlowBtn').className = 'seg-btn' + (Math.abs(state.rampRate - 0.35) < 0.01 ? ' active-cyan' : '');
+
+        $('s1TotalBtn').className = 'seg-btn' + (state.s1Mode === 'total' ? ' active-sky' : '');
+        $('s1HoldBtn').className = 'seg-btn' + (state.s1Mode === 'hold' ? ' active-sky' : '');
+
+        $('stage1Enabled').checked = state.stage1Enabled;
+        $('stage1Block').className = state.stage1Enabled ? '' : 'disabled-block';
+
+        $('thicknessNum').value = state.thickness;
+        $('thicknessRange').value = state.thickness;
+
+        var calBtns = document.querySelectorAll('#caliberPresets .caliber-btn');
+        for (var idx = 0; idx < calBtns.length; idx++) {
+          var calVal = parseInt(calBtns[idx].getAttribute('data-cal'), 10);
+          calBtns[idx].className = 'caliber-btn mono' + (calVal === state.thickness ? ' active' : '');
+        }
+
+        $('tMeat0Num').value = state.tMeat0;
+        $('tMeat0Range').value = state.tMeat0;
+
+        $('tTargetNum').value = state.tTarget;
+        $('tTargetRange').value = state.tTarget;
+
+        $('tWater0Num').value = state.tWater0;
+        $('tWater0Range').value = state.tWater0;
+
+        $('rampRateNum').value = state.rampRate;
+        $('rampRateRange').value = state.rampRate;
+
+        $('t1Num').value = state.t1;
+        $('t1Range').value = state.t1;
+
+        $('time1Num').value = state.time1;
+        $('time1Range').value = state.time1;
+
+        $('t2Num').value = state.t2;
+        $('t2Range').value = state.t2;
+      }
+
+      function bindSliderPair(rangeId, numId, prop, min, max) {
+        var rEl = $(rangeId);
+        var nEl = $(numId);
+        if (!rEl || !nEl) return;
+
+        rEl.addEventListener('input', function () {
+          var v = parseFloat(rEl.value);
+          if (!isNaN(v)) {
+            state[prop] = v;
+            nEl.value = v;
+            if (prop === 'rampRate' || prop === 'thickness') syncControls();
+            simulate();
+          }
+        });
+
+        function handleNumChange() {
+          var v = parseFloat(nEl.value);
+          if (isNaN(v)) v = state[prop];
+          v = Math.min(max, Math.max(min, v));
+          state[prop] = v;
+          nEl.value = v;
+          rEl.value = v;
+          if (prop === 'rampRate' || prop === 'thickness') syncControls();
+          simulate();
+        }
+
+        nEl.addEventListener('change', handleNumChange);
+        nEl.addEventListener('input', function () {
+          var v = parseFloat(nEl.value);
+          if (!isNaN(v) && v >= min && v <= max) {
+            state[prop] = v;
+            rEl.value = v;
+            if (prop === 'rampRate' || prop === 'thickness') syncControls();
+            simulate();
+          }
+        });
+      }
+
+      function applyPreset(key) {
+        if (key === 'ham80') {
+          state.calcMode = 'target';
+          state.productType = 'whole';
+          state.shape = 'slab';
+          state.thickness = 80;
+          state.tMeat0 = 4;
+          state.tTarget = 68;
+          state.tWater0 = 20;
+          state.rampRate = 0.6;
+          state.stage1Enabled = true;
+          state.t1 = 45;
+          state.time1 = 60;
+          state.s1Mode = 'total';
+          state.t2 = 69;
+        } else if (key === 'restruct80') {
+          state.calcMode = 'target';
+          state.productType = 'restructured';
+          state.shape = 'cylinder';
+          state.thickness = 80;
+          state.tMeat0 = 4;
+          state.tTarget = 68;
+          state.tWater0 = 20;
+          state.rampRate = 0.6;
+          state.stage1Enabled = true;
+          state.t1 = 45;
+          state.time1 = 60;
+          state.s1Mode = 'total';
+          state.t2 = 69;
+        } else if (key === 'baldwin57') {
+          state.calcMode = 'pasteurization';
+          state.productType = 'whole';
+          state.shape = 'slab';
+          state.thickness = 30;
+          state.tMeat0 = 4;
+          state.tTarget = 56.5;
+          state.tWater0 = 57;
+          state.rampRate = 1.2;
+          state.stage1Enabled = false;
+          state.t2 = 57;
+        }
+        syncControls();
+        simulate();
+      }
+
+      function copyTechCard() {
+        if (!simResult) return;
+        var r = simResult;
+        var prodStr = state.productType === 'restructured' ? 'Реструктурированное' : 'Цельномышечное (ЦМ)';
+        var shapeStr = state.shape === 'cylinder' ? 'Цилиндр / батон' : 'Плоский пласт';
+        var pastStr = r.lethality >= 1.0
+          ? '>100% (' + r.log10.toFixed(1) + ' log10, достигнуто на ' + formatDuration(r.past100Time !== null ? r.past100Time : r.totalTime) + ')'
+          : Math.round(r.pastPct) + '% (' + r.log10.toFixed(1) + ' log10)';
+
+        var text = [
+          'ТЕХКАРТА ТЕРМООБРАБОТКИ (СУ-ВИД)',
+          '• Изделие: ' + prodStr + ', ' + shapeStr + ', ' + state.thickness + ' мм',
+          '• Старт: продукт ' + state.tMeat0 + '°C, вода ' + state.tWater0 + '°C (разгон ' + state.rampRate + ' °C/мин)',
+          state.stage1Enabled
+            ? '• Этап 1 (отепление): до ' + state.t1 + '°C — ' + Math.round(r.stage1Dur) + ' мин (разгон воды ' + Math.round(r.ramp1Dur) + ' мин, центр в конце ' + r.coreEndStage1.toFixed(1) + '°C)'
+            : '• Этап 1: отключен',
+          '• Этап 2 (варка при ' + state.t2 + '°C): ' + formatDuration(r.stage2Dur) + ' (разгон ' + Math.round(r.ramp2Dur) + ' мин + полка ' + Math.round(r.hold2Dur) + ' мин)',
+          '• Центр после разгона до ' + state.t2 + '°C: ' + r.coreAfterRamp2.toFixed(1) + '°C -> Финал: ' + r.finalCore.toFixed(1) + '°C',
+          '• Пастеризация (Болдуин): ' + pastStr,
+          '• ОБЩЕЕ ВРЕМЯ ОТ ЗАКЛАДКИ: ' + formatDuration(r.totalTime) + ' (' + Math.round(r.totalTime) + ' мин)'
+        ].join('\n');
+
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          var btn = $('copyCardBtn');
+          var oldText = btn.textContent;
+          btn.textContent = 'Скопировано в буфер!';
+          setTimeout(function () {
+            btn.textContent = oldText;
+          }, 2000);
+        } finally {
+          document.body.removeChild(ta);
+        }
+      }
+
+      function init() {
+        // Кнопки режимов
+        $('modeTargetBtn').addEventListener('click', function () {
+          state.calcMode = 'target';
+          syncControls();
+          simulate();
+        });
+        $('modePastBtn').addEventListener('click', function () {
+          state.calcMode = 'pasteurization';
+          syncControls();
+          simulate();
+        });
+
+        // Тип изделия
+        $('typeWholeBtn').addEventListener('click', function () {
+          state.productType = 'whole';
+          syncControls();
+          simulate();
+        });
+        $('typeRestructBtn').addEventListener('click', function () {
+          state.productType = 'restructured';
+          syncControls();
+          simulate();
+        });
+
+        // Геометрия
+        $('shapeSlabBtn').addEventListener('click', function () {
+          state.shape = 'slab';
+          syncControls();
+          simulate();
+        });
+        $('shapeCylBtn').addEventListener('click', function () {
+          state.shape = 'cylinder';
+          syncControls();
+          simulate();
+        });
+
+        // Пресеты ванны
+        $('tankFastBtn').addEventListener('click', function () {
+          state.rampRate = 1.2;
+          syncControls();
+          simulate();
+        });
+        $('tankMedBtn').addEventListener('click', function () {
+          state.rampRate = 0.6;
+          syncControls();
+          simulate();
+        });
+        $('tankSlowBtn').addEventListener('click', function () {
+          state.rampRate = 0.35;
+          syncControls();
+          simulate();
+        });
+
+        // Этап 1 переключатели
+        $('stage1Enabled').addEventListener('change', function (e) {
+          state.stage1Enabled = e.target.checked;
+          syncControls();
+          simulate();
+        });
+        $('s1TotalBtn').addEventListener('click', function () {
+          state.s1Mode = 'total';
+          syncControls();
+          simulate();
+        });
+        $('s1HoldBtn').addEventListener('click', function () {
+          state.s1Mode = 'hold';
+          syncControls();
+          simulate();
+        });
+
+        // Быстрые пресеты рецептов
+        $('presetHam80').addEventListener('click', function () { applyPreset('ham80'); });
+        $('presetRestruct80').addEventListener('click', function () { applyPreset('restruct80'); });
+        $('presetBaldwin57').addEventListener('click', function () { applyPreset('baldwin57'); });
+
+        // Быстрые пресеты калибров (45..150 мм)
+        var calBtns = document.querySelectorAll('#caliberPresets .caliber-btn');
+        for (var c = 0; c < calBtns.length; c++) {
+          calBtns[c].addEventListener('click', function () {
+            var val = parseInt(this.getAttribute('data-cal'), 10);
+            if (!isNaN(val)) {
+              state.thickness = val;
+              syncControls();
+              simulate();
+            }
+          });
+        }
+
+        // Слайдеры и числовые поля
+        bindSliderPair('thicknessRange', 'thicknessNum', 'thickness', 5, 200);
+        bindSliderPair('tMeat0Range', 'tMeat0Num', 'tMeat0', 0, 25);
+        bindSliderPair('tTargetRange', 'tTargetNum', 'tTarget', 54, 75);
+        bindSliderPair('tWater0Range', 'tWater0Num', 'tWater0', 5, 75);
+        bindSliderPair('rampRateRange', 'rampRateNum', 'rampRate', 0.1, 10);
+        bindSliderPair('t1Range', 't1Num', 't1', 25, 55);
+        bindSliderPair('time1Range', 'time1Num', 'time1', 10, 180);
+        bindSliderPair('t2Range', 't2Num', 't2', 54, 85);
+
+        // Копирование техкарты
+        $('copyCardBtn').addEventListener('click', copyTechCard);
+
+        // Интерактивность графика (мышь и тач)
+        var wrap = $('canvasWrap');
+        wrap.addEventListener('mousemove', function (e) {
+          handleChartPointer(e.clientX, e.clientY);
+        });
+        wrap.addEventListener('mouseleave', hideTooltip);
+        wrap.addEventListener('touchstart', function (e) {
+          if (e.touches && e.touches.length > 0) {
+            handleChartPointer(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+        wrap.addEventListener('touchmove', function (e) {
+          if (e.touches && e.touches.length > 0) {
+            handleChartPointer(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: true });
+        wrap.addEventListener('touchend', hideTooltip);
+
+        window.addEventListener('resize', drawChart);
+
+        syncControls();
+        simulate();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

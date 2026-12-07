@@ -7,6 +7,15 @@
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module">
+      if (import.meta.env) {
+        import('/src/main.jsx');
+      } else {
+        const publishedApp = new URL('./site/', window.location.href);
+        publishedApp.search = window.location.search;
+        publishedApp.hash = window.location.hash;
+        window.location.replace(publishedApp);
+      }
+    </script>
   </body>
 </html>
