@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Журнал вяления — контроль усушки, климата и сроков</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            white: '#1f1f1f',
+            stone: {
+              50: '#2a2826', 100: '#161616', 200: '#3a3733', 300: '#55504a',
+              400: '#aaa49a', 500: '#b6b0a7', 600: '#c8c1b6', 700: '#ded8cf',
+              800: '#eee9e2', 900: '#ffffff'
+            },
+            rose: {
+              50: '#3a301d', 200: '#6b5328', 300: '#a07e3c', 400: '#c89846',
+              500: '#ffc64f', 600: '#ffc64f', 700: '#ffc64f', 800: '#ffda87',
+              900: '#ffe6ad', 950: '#fff0cc'
+            },
+            amber: {
+              50: '#382c19', 100: '#46371f', 200: '#624d2a', 300: '#916d35',
+              500: '#e9b65c', 600: '#efc178', 700: '#ffd68d', 800: '#ffdc9b',
+              900: '#ffe6b7', 950: '#fff1d2'
+            },
+            emerald: {
+              50: '#193025', 100: '#203c2e', 200: '#3b5f49', 300: '#587e63',
+              400: '#87dba2', 500: '#6ac28a', 600: '#69ce8d', 700: '#83dca2',
+              800: '#a6e8b9', 900: '#c0efcd', 950: '#dbf7e3'
+            },
+            blue: { 50: '#1b303a', 200: '#395665', 600: '#88c4dd', 900: '#cae7f2', 950: '#e2f2f8' }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .cal-day {
+      min-height: 54px;
+    }
+    @media (min-width: 640px) {
+      .cal-day {
+        min-height: 68px;
+      }
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+  <link rel="stylesheet" href="./tool-theme.css">
+</head>
+<body class="tool-page tool-journal bg-stone-100 text-stone-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="tool-screen-title">
+        <div class="w-10 h-10 rounded-xl bg-rose-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="beef" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-bold text-stone-900 truncate">Журнал вяления</h1>
+          <p class="text-xs text-stone-500 hidden sm:block">Контроль потерь веса, микроклимата и сроков готовности</p>
+        </div>
+      </div>
+
+      <div class="journal-actions flex items-center gap-2 shrink-0">
+        <button id="btnOpenGuide" type="button" aria-label="Справочник режимов" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Справочник режимов</span>
+        </button>
+        <button id="btnNewBatch" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold text-white bg-rose-700 hover:bg-rose-800 transition shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Новое изделие</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- Left Sidebar: Batch List -->
+    <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-4">
+      <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-stone-500">Мои изделия</h2>
+          <span id="batchCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">0</span>
+        </div>
+
+        <!-- Filter tabs -->
+        <div class="grid grid-cols-3 gap-1 p-1 bg-stone-100 rounded-xl mb-3 text-xs font-medium">
+          <button type="button" data-filter="all" class="filter-btn py-1.5 rounded-lg bg-white text-stone-900 shadow-sm transition">Все</button>
+          <button type="button" data-filter="active" class="filter-btn py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition">В процессе</button>
+          <button type="button" data-filter="done" class="filter-btn py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition">Готовые</button>
+        </div>
+
+        <div id="batchList" class="flex flex-col gap-2.5 max-h-[520px] overflow-y-auto pr-0.5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-end text-xs text-stone-500">
+          <button id="btnResetDemo" type="button" class="hover:text-rose-700 inline-flex items-center gap-1 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Сброс демо
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Workspace: Selected Batch Details -->
+    <section id="workspaceSection" class="lg:col-span-8 xl:col-span-9 flex flex-col gap-5 min-w-0">
+      <!-- Empty state if no batches -->
+      <div id="emptyState" class="hidden bg-white rounded-2xl border border-stone-200 p-10 text-center shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-700 flex items-center justify-center mx-auto mb-4">
+          <i data-lucide="scale" class="w-7 h-7"></i>
+        </div>
+        <h3 class="text-lg font-bold text-stone-900 mb-1">Нет активных изделий</h3>
+        <p class="text-sm text-stone-500 mb-5 max-w-md mx-auto">Добавьте первое изделие — укажите начальный вес, целевую потерю влаги и дату старта, чтобы отслеживать динамику и получать рекомендации.</p>
+        <button id="btnEmptyAdd" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-rose-700 hover:bg-rose-800 transition">
+          <i data-lucide="plus" class="w-4 h-4"></i> Добавить изделие
+        </button>
+      </div>
+
+      <!-- Active Batch Dashboard -->
+      <div id="batchDashboard" class="flex flex-col gap-5">
+
+        <!-- Batch Header Card -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span id="detailCategoryBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200"></span>
+                <span id="detailStatusBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full"></span>
+              </div>
+              <h2 id="detailName" class="text-xl sm:text-2xl font-bold text-stone-900 break-words"></h2>
+              <p id="detailMeta" class="text-sm text-stone-500 mt-1"></p>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="btnAddLogTop" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition shadow-sm">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Записать замер</span>
+              </button>
+              <button id="btnEditBatch" type="button" title="Настройки изделия" class="p-2 rounded-xl border border-stone-200 text-stone-600 hover:bg-stone-100 hover:text-stone-900 transition">
+                <i data-lucide="settings-2" class="w-4 h-4"></i>
+              </button>
+              <button id="btnDeleteBatch" type="button" title="Удалить изделие" class="p-2 rounded-xl border border-stone-200 text-stone-500 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mt-5">
+            <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+              <span class="font-medium text-stone-600">Прогресс усушки: <strong id="progressPctText" class="text-stone-900">0%</strong> из <span id="targetPctText">35%</span></span>
+              <span id="remainingGramsText" class="text-stone-500"></span>
+            </div>
+            <div class="w-full h-3 bg-stone-100 rounded-full overflow-hidden border border-stone-200/70">
+              <div id="progressBarFill" class="h-full bg-gradient-to-r from-rose-600 to-emerald-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- KPI Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
+            <div class="bg-stone-50 rounded-xl p-3 border border-stone-200/60">
+              <div class="text-xs text-stone-500 mb-0.5">Начальный вес</div>
+              <div id="kpiInitialWeight" class="text-base sm:text-lg font-bold text-stone-900">—</div>
+              <div id="kpiTargetWeight" class="text-xs text-stone-500 mt-0.5">Цель: —</div>
+            </div>
+            <div class="bg-stone-50 rounded-xl p-3 border border-stone-200/60">
+              <div class="text-xs text-stone-500 mb-0.5">Текущий вес</div>
+              <div id="kpiCurrentWeight" class="text-base sm:text-lg font-bold text-stone-900">—</div>
+              <div id="kpiCurrentLoss" class="text-xs font-medium text-rose-700 mt-0.5">Потеря: —</div>
+            </div>
+            <div class="bg-stone-50 rounded-xl p-3 border border-stone-200/60">
+              <div class="text-xs text-stone-500 mb-0.5">Скорость усушки</div>
+              <div id="kpiRate" class="text-base sm:text-lg font-bold text-stone-900">—</div>
+              <div id="kpiDaysElapsed" class="text-xs text-stone-500 mt-0.5">—</div>
+            </div>
+            <div class="bg-amber-50/70 rounded-xl p-3 border border-amber-200/80">
+              <div class="text-xs text-amber-800 font-medium mb-0.5">Прогноз окончания</div>
+              <div id="kpiForecastDate" class="text-base sm:text-lg font-bold text-amber-950">—</div>
+              <div id="kpiForecastDays" class="text-xs text-amber-700 mt-0.5">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Recommendations Panel -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-5 h-5 text-amber-600"></i>
+              <h3 class="text-base font-bold text-stone-900">Рекомендации по температуре и влажности</h3>
+            </div>
+            <span id="climateTargetBadge" class="text-xs text-stone-500 bg-stone-100 px-2.5 py-1 rounded-lg"></span>
+          </div>
+          <div id="recommendationsList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Charts & Calendar Grid -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+          <!-- Weight Loss Chart Card -->
+          <div class="xl:col-span-7 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-stone-900">График потерь и прогноза</h3>
+                <p class="text-xs text-stone-500">Фактическая кривая, целевой уровень и расчётный тренд</p>
+              </div>
+              <div class="inline-flex p-1 bg-stone-100 rounded-lg text-xs font-medium">
+                <button type="button" id="chartModeLoss" class="px-2.5 py-1 rounded-md bg-white text-stone-900 shadow-sm transition">Потери %</button>
+                <button type="button" id="chartModeWeight" class="px-2.5 py-1 rounded-md text-stone-600 hover:text-stone-900 transition">Вес (г)</button>
+                <button type="button" id="chartModeClimate" class="px-2.5 py-1 rounded-md text-stone-600 hover:text-stone-900 transition">Климат</button>
+              </div>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="lossChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Interactive Calendar Card -->
+          <div class="xl:col-span-5 bg-white rounded-2xl border border-stone-200 p-5 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-bold text-stone-900">Календарь вяления</h3>
+              <div class="flex items-center gap-1">
+                <button id="calPrev" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-600 transition" title="Предыдущий месяц">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <span id="calMonthLabel" class="text-sm font-semibold text-stone-800 min-w-[120px] text-center"></span>
+                <button id="calNext" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-600 transition" title="Следующий месяц">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-stone-400 mb-1">
+              <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+            </div>
+            <div id="calendarGrid" class="grid grid-cols-7 gap-1 flex-1">
+              <!-- Rendered by JS -->
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-stone-100 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-stone-500">
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-stone-800"></span> Старт</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span> Замер</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Прогноз готовности</span>
+              <span class="text-stone-400 ml-auto">Нажмите на дату для замера</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Measurements History Table -->
+        <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="text-base font-bold text-stone-900">Журнал замеров</h3>
+              <p class="text-xs text-stone-500">История взвешиваний и опциональных параметров камеры</p>
+            </div>
+            <button id="btnAddLogTable" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Добавить замер
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-stone-200 text-xs font-semibold text-stone-500 uppercase">
+                  <th class="py-2.5 pr-3">Дата</th>
+                  <th class="py-2.5 px-3">День</th>
+                  <th class="py-2.5 px-3">Вес</th>
+                  <th class="py-2.5 px-3">Потеря</th>
+                  <th class="py-2.5 px-3">Темп.</th>
+                  <th class="py-2.5 px-3">Влажн.</th>
+                  <th class="py-2.5 px-3">Заметка</th>
+                  <th class="py-2.5 pl-3 text-right">Действия</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody" class="divide-y divide-stone-100">
+                <!-- Rendered by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add / Edit Batch -->
+  <div id="batchModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto shadow-xl border border-stone-200">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <h3 id="batchModalTitle" class="text-lg font-bold text-stone-900">Новое изделие</h3>
+        <button type="button" class="close-modal p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100" data-target="batchModal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="batchForm" class="p-5 flex flex-col gap-4">
+        <input type="hidden" id="batchIdInput" />
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1.5">Тип изделия (пресет)</label>
+          <select id="batchCategoryInput" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500">
+            <option value="whole_muscle">Цельномышечное (Коппа, Брезаола, Бастурма)</option>
+            <option value="salami">Сыровяленая колбаса (Салями, Фуэт)</option>
+            <option value="fish">Рыба / Балык</option>
+            <option value="custom">Своё изделие</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1.5">Название изделия *</label>
+          <input id="batchNameInput" type="text" required placeholder="Например: Коппа в коллагене" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Дата начала вяления *</label>
+            <input id="batchStartDateInput" type="date" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1.5">Начальный вес (г) *</label>
+            <input id="batchInitialWeightInput" type="number" min="50" step="1" required placeholder="1500" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+        </div>
+
+        <!-- Target Weight Loss Selector -->
+        <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200">
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-semibold text-stone-700">Целевая потеря веса (%)</label>
+            <span id="batchTargetLossPreview" class="text-sm font-bold text-rose-700">35% (цель: — г)</span>
+          </div>
+          <input id="batchTargetLossRange" type="range" min="15" max="55" step="1" value="35" class="w-full accent-rose-700 mb-2" />
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" class="loss-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-stone-200 hover:border-rose-400 transition" data-loss="25">25%</button>
+            <button type="button" class="loss-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-stone-200 hover:border-rose-400 transition" data-loss="30">30%</button>
+            <button type="button" class="loss-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-stone-200 hover:border-rose-400 transition" data-loss="35">35%</button>
+            <button type="button" class="loss-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-stone-200 hover:border-rose-400 transition" data-loss="40">40%</button>
+            <button type="button" class="loss-preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-stone-200 hover:border-rose-400 transition" data-loss="45">45%</button>
+            <input id="batchTargetLossInput" type="number" min="5" max="75" step="0.5" value="35" class="ml-auto w-20 rounded-lg border border-stone-300 px-2 py-1 text-xs text-right font-semibold" />
+          </div>
+        </div>
+
+        <!-- Optional Target Climate Parameters -->
+        <div>
+          <div class="text-xs font-semibold text-stone-600 mb-1.5">Целевые параметры камеры (опционально)</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div>
+              <label class="block text-[11px] text-stone-500 mb-1">T мин (°C)</label>
+              <input id="batchTempMinInput" type="number" step="0.5" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-500 mb-1">T макс (°C)</label>
+              <input id="batchTempMaxInput" type="number" step="0.5" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-500 mb-1">Влажн. мин (%)</label>
+              <input id="batchRhMinInput" type="number" step="1" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-500 mb-1">Влажн. макс (%)</label>
+              <input id="batchRhMaxInput" type="number" step="1" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1.5">Заметки (посол, оболочка, специи)</label>
+          <textarea id="batchNotesInput" rows="2" placeholder="Соль 2.5%, нитритка, старт при 78% RH..." class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-100">
+          <button type="button" class="close-modal px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100" data-target="batchModal">Отмена</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-rose-700 hover:bg-rose-800 transition">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Log Entry -->
+  <div id="logModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] overflow-y-auto shadow-xl border border-stone-200">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between">
+        <h3 id="logModalTitle" class="text-lg font-bold text-stone-900">Добавить замер</h3>
+        <button type="button" class="close-modal p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100" data-target="logModal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="logForm" class="p-5 flex flex-col gap-4">
+        <input type="hidden" id="logIdInput" />
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1.5">Дата замера *</label>
+          <input id="logDateInput" type="date" required class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200">
+          <div class="text-xs text-stone-500 mb-2">Укажите текущий вес <strong>или</strong> потерю в % — второе поле пересчитается автоматически:</div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Текущий вес (г) *</label>
+              <input id="logWeightInput" type="number" min="1" step="0.1" required class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Потеря веса (%)</label>
+              <input id="logLossPctInput" type="number" min="0" max="90" step="0.1" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-stone-600">Параметры вяления (по желанию)</span>
+            <span class="text-[11px] text-stone-400">необязательно</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] text-stone-500 mb-1">Температура (°C)</label>
+              <input id="logTempInput" type="number" step="0.1" placeholder="Напр. 12.5" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-stone-500 mb-1">Влажность (% RH)</label>
+              <input id="logHumidityInput" type="number" min="1" max="100" step="0.5" placeholder="Напр. 75" class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-stone-600 mb-1.5">Комментарий</label>
+          <input id="logNoteInput" type="text" placeholder="Состояние корочки, налёт, запах..." class="w-full rounded-xl border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-stone-100">
+          <button type="button" class="close-modal px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100" data-target="logModal">Отмена</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 transition">Сохранить замер</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Curing Guide -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-stone-200">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <div class="flex items-center gap-2">
+          <i data-lucide="book-open" class="w-5 h-5 text-rose-700"></i>
+          <h3 class="text-lg font-bold text-stone-900">Справочник: когда менять влажность и температуру</h3>
+        </div>
+        <button type="button" class="close-modal p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100" data-target="guideModal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 text-sm text-stone-700">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-xl p-4 bg-blue-50/70 border border-blue-200">
+            <div class="font-bold text-blue-950 mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="droplets" class="w-4 h-4 text-blue-600"></i> Когда ПОВЫСИТЬ влажность
+            </div>
+            <ul class="space-y-1.5 text-xs text-blue-900 list-disc pl-4">
+              <li><strong>Влажность ниже 68–70%</strong> — высокий риск <em>закала</em> (сухая корка запирает влагу внутри).</li>
+              <li><strong>Слишком быстрая усушка (&gt; 1.5% в день после 3-го дня)</strong> — поднимите влажность до 76–80% и уменьшите обдув.</li>
+              <li><strong>На старте (первые 2–4 дня)</strong> для колбасы и крупных кусков допустимо 78–85%, чтобы поверхность не пересохла.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl p-4 bg-amber-50/70 border border-amber-200">
+            <div class="font-bold text-amber-950 mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="wind" class="w-4 h-4 text-amber-600"></i> Когда СНИЗИТЬ влажность
+            </div>
+            <ul class="space-y-1.5 text-xs text-amber-900 list-disc pl-4">
+              <li><strong>Влажность выше 80–82%</strong> (после стартовых дней) — риск нежелательной зелёной/чёрной плесени и ослизнения.</li>
+              <li><strong>Поверхность влажная или липкая</strong> — снизьте RH до 70–74% и обеспечьте мягкий воздухообмен.</li>
+              <li><strong>Плавное снижение</strong>: во второй половине срока можно опустить влажность с 78% до 70–74% для досушивания.</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl p-4 bg-rose-50/70 border border-rose-200">
+            <div class="font-bold text-rose-950 mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="thermometer-snowflake" class="w-4 h-4 text-rose-600"></i> Когда СНИЗИТЬ температуру
+            </div>
+            <ul class="space-y-1.5 text-xs text-rose-900 list-disc pl-4">
+              <li><strong>Выше 15–16°C</strong> на этапе вяления — ускоряется рост нежелательной микрофлоры, жир начинает оплавляться и прогоркать.</li>
+              <li><strong>Оптимум для большинства изделий</strong>: 10–15°C (классическая точка — 12–13°C).</li>
+            </ul>
+          </div>
+
+          <div class="rounded-xl p-4 bg-emerald-50/70 border border-emerald-200">
+            <div class="font-bold text-emerald-950 mb-1.5 flex items-center gap-1.5">
+              <i data-lucide="thermometer-sun" class="w-4 h-4 text-emerald-600"></i> Когда ПОВЫСИТЬ температуру
+            </div>
+            <ul class="space-y-1.5 text-xs text-emerald-900 list-disc pl-4">
+              <li><strong>Ниже 9–10°C</strong> — ферментация и миграция влаги из центра к поверхности сильно замедляются.</li>
+              <li><strong>Начальная ферментация салями</strong> (первые 24–72 ч со стартовыми культурами) требует 20–26°C и 85–90% RH, затем переход на 12–14°C.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-stone-50 border border-stone-200 p-4">
+          <div class="font-bold text-stone-900 mb-2">Ориентиры по потере веса</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+            <div class="bg-white p-2.5 rounded-lg border border-stone-200">
+              <div class="font-semibold text-stone-900">Коппа / Брезаола</div>
+              <div class="text-stone-500">30–35% потери</div>
+            </div>
+            <div class="bg-white p-2.5 rounded-lg border border-stone-200">
+              <div class="font-semibold text-stone-900">Салями / Колбаса</div>
+              <div class="text-stone-500">38–40%+ потери</div>
+            </div>
+            <div class="bg-white p-2.5 rounded-lg border border-stone-200">
+              <div class="font-semibold text-stone-900">Рыба / Балык</div>
+              <div class="text-stone-500">25–35% потери</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Action (replaces browser confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-stone-200">
+      <h3 id="confirmTitle" class="text-base font-bold text-stone-900 mb-1.5">Подтверждение</h3>
+      <p id="confirmMessage" class="text-sm text-stone-600 mb-5"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-stone-600 hover:bg-stone-100">Отмена</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2 rounded-xl text-sm font-semibold text-white bg-rose-700 hover:bg-rose-800">Удалить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-stone-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'curing_journal_v1';
+
+    const PRESETS = {
+      whole_muscle: {
+        label: 'Цельномышечное',
+        targetLossPct: 35,
+        tempMin: 10,
+        tempMax: 15,
+        rhMin: 70,
+        rhMax: 80,
+        defaultDailyRate: 0.65
+      },
+      salami: {
+        label: 'Сыровяленая колбаса',
+        targetLossPct: 40,
+        tempMin: 11,
+        tempMax: 15,
+        rhMin: 72,
+        rhMax: 80,
+        defaultDailyRate: 0.85
+      },
+      fish: {
+        label: 'Рыба / Балык',
+        targetLossPct: 28,
+        tempMin: 8,
+        tempMax: 14,
+        rhMin: 60,
+        rhMax: 75,
+        defaultDailyRate: 1.6
+      },
+      custom: {
+        label: 'Своё изделие',
+        targetLossPct: 35,
+        tempMin: 10,
+        tempMax: 15,
+        rhMin: 70,
+        rhMax: 80,
+        defaultDailyRate: 0.7
+      }
+    };
+
+    const MONTHS_RU = [
+      'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+      'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+    ];
+
+    function getDefaultBatches() {
+      return [
+        {
+          id: 'batch-coppa-1',
+          name: 'Коппа (свиная шея)',
+          category: 'whole_muscle',
+          startDate: '2026-11-10',
+          initialWeight: 1620,
+          targetLossPct: 35,
+          tempMin: 10,
+          tempMax: 15,
+          rhMin: 70,
+          rhMax: 80,
+          notes: 'Нитритная соль 2.6%, чёрный перец, можжевельник. Оболочка коллагеновая.',
+          logs: [
+            { id: 'l1', date: '2026-11-14', weight: 1555, temp: 12.5, humidity: 78, note: 'Ровная поверхность, без налёта' },
+            { id: 'l2', date: '2026-11-20', weight: 1468, temp: 12.8, humidity: 75, note: 'Хорошая динамика' },
+            { id: 'l3', date: '2026-11-26', weight: 1385, temp: 13.0, humidity: 74, note: 'Плотнеет равномерно' },
+            { id: 'l4', date: '2026-12-03', weight: 1302, temp: 12.6, humidity: 73, note: 'Появился лёгкий белый благородный пушок' }
+          ]
+        },
+        {
+          id: 'batch-salami-2',
+          name: 'Салями Милано',
+          category: 'salami',
+          startDate: '2026-11-22',
+          initialWeight: 940,
+          targetLossPct: 40,
+          tempMin: 11,
+          tempMax: 15,
+          rhMin: 72,
+          rhMax: 80,
+          notes: 'Старты + декстроза 0.4%, калибр 50 мм.',
+          logs: [
+            { id: 's1', date: '2026-11-25', weight: 888, temp: 14.2, humidity: 83, note: 'После ферментации перенесена в камеру' },
+            { id: 's2', date: '2026-11-29', weight: 825, temp: 13.8, humidity: 82, note: 'Влажность держится чуть высоко' },
+            { id: 's3', date: '2026-12-03', weight: 782, temp: 13.5, humidity: 81, note: 'Лёгкая влажность на оболочке' }
+          ]
+        }
+      ];
+    }
+
+    let state = {
+      batches: [],
+      selectedBatchId: null,
+      filter: 'all',
+      chartMode: 'loss',
+      calYear: 2026,
+      calMonth: 11
+    };
+
+    let chartInstance = null;
+    let pendingConfirmCallback = null;
+    let archivedBatches = [];
+
+    function parseDate(str) {
+      const [y, m, d] = str.split('-').map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+
+    function formatDateISO(dateObj) {
+      const y = dateObj.getUTCFullYear();
+      const m = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDateRu(str) {
+      if (!str) return '—';
+      const [y, m, d] = str.split('-');
+      return `${d}.${m}.${y}`;
+    }
+
+    function addDaysISO(str, days) {
+      const dt = parseDate(str);
+      dt.setUTCDate(dt.getUTCDate() + Math.round(days));
+      return formatDateISO(dt);
+    }
+
+    function diffDays(startStr, endStr) {
+      const a = parseDate(startStr);
+      const b = parseDate(endStr);
+      return Math.round((b - a) / 86400000);
+    }
+
+    function todayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.batches)) {
+            // Скрываем записи убранной категории, сохраняя их замеры в хранилище.
+            archivedBatches = parsed.batches.filter(batch => batch.category === 'poultry');
+            state.batches = parsed.batches.filter(batch => batch.category !== 'poultry');
+            state.selectedBatchId = state.batches.find(batch => batch.id === parsed.selectedBatchId)?.id
+              ?? state.batches[0]?.id ?? null;
+            return;
+          }
+        }
+      } catch (e) {
+        // ignore storage errors
+      }
+      state.batches = getDefaultBatches();
+      state.selectedBatchId = state.batches[0].id;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          batches: [...state.batches, ...archivedBatches],
+          selectedBatchId: state.selectedBatchId
+        }));
+      } catch (e) {
+        // ignore storage errors
+      }
+    }
+
+    function computeBatchStats(batch) {
+      const sortedLogs = [...(batch.logs || [])].sort((a, b) => a.date.localeCompare(b.date));
+      const initialW = Number(batch.initialWeight) || 1;
+      const targetLossPct = Number(batch.targetLossPct) || 35;
+      const targetWeight = initialW * (1 - targetLossPct / 100);
+
+      const latestLog = sortedLogs.length > 0 ? sortedLogs[sortedLogs.length - 1] : null;
+      const currentWeight = latestLog ? Number(latestLog.weight) : initialW;
+      const currentLossPct = Math.max(0, ((initialW - currentWeight) / initialW) * 100);
+      const progressRatio = targetLossPct > 0 ? Math.min(100, (currentLossPct / targetLossPct) * 100) : 0;
+      const isDone = currentLossPct >= targetLossPct;
+
+      const lastDate = latestLog ? latestLog.date : batch.startDate;
+      const daysElapsed = Math.max(0, diffDays(batch.startDate, lastDate));
+
+      let dailyLossPct = null;
+      let rateSource = 'estimated';
+
+      if (sortedLogs.length >= 1 && daysElapsed > 0 && currentLossPct > 0) {
+        const overallRate = currentLossPct / daysElapsed;
+        if (sortedLogs.length >= 2) {
+          const prev = sortedLogs[sortedLogs.length - 2];
+          const dt = diffDays(prev.date, latestLog.date);
+          const prevLoss = ((initialW - Number(prev.weight)) / initialW) * 100;
+          const recentRate = dt > 0 ? (currentLossPct - prevLoss) / dt : overallRate;
+          dailyLossPct = Math.max(0.08, overallRate * 0.55 + Math.max(0.05, recentRate) * 0.45);
+        } else {
+          dailyLossPct = Math.max(0.08, overallRate);
+        }
+        rateSource = 'actual';
+      } else {
+        const preset = PRESETS[batch.category] || PRESETS.custom;
+        dailyLossPct = preset.defaultDailyRate;
+      }
+
+      const remainingPct = Math.max(0, targetLossPct - currentLossPct);
+      const remainingGrams = Math.max(0, currentWeight - targetWeight);
+      const daysRemaining = isDone ? 0 : Math.ceil(remainingPct / dailyLossPct);
+      const forecastDate = isDone ? lastDate : addDaysISO(lastDate, daysRemaining);
+      const dailyLossGrams = (dailyLossPct / 100) * initialW;
+
+      return {
+        sortedLogs,
+        initialW,
+        targetLossPct,
+        targetWeight,
+        latestLog,
+        currentWeight,
+        currentLossPct,
+        progressRatio,
+        isDone,
+        daysElapsed,
+        dailyLossPct,
+        dailyLossGrams,
+        rateSource,
+        remainingGrams,
+        daysRemaining,
+        forecastDate
+      };
+    }
+
+    function generateRecommendations(batch, stats) {
+      const recs = [];
+      const logsWithTemp = stats.sortedLogs.filter(l => l.temp !== null && l.temp !== undefined && l.temp !== '');
+      const logsWithRh = stats.sortedLogs.filter(l => l.humidity !== null && l.humidity !== undefined && l.humidity !== '');
+
+      const latestTemp = logsWithTemp.length ? Number(logsWithTemp[logsWithTemp.length - 1].temp) : null;
+      const latestRh = logsWithRh.length ? Number(logsWithRh[logsWithRh.length - 1].humidity) : null;
+
+      const tMin = Number(batch.tempMin) || 10;
+      const tMax = Number(batch.tempMax) || 15;
+      const rhMin = Number(batch.rhMin) || 70;
+      const rhMax = Number(batch.rhMax) || 80;
+
+      if (latestRh === null) {
+        recs.push({
+          type: 'info',
+          icon: 'droplets',
+          title: 'Влажность не указана',
+          action: `Держите в диапазоне ${rhMin}–${rhMax}%`,
+          detail: 'Внесите показания гигрометра в замер, чтобы получать точные подсказки по предотвращению закала и плесени.'
+        });
+      } else if (latestRh < rhMin) {
+        recs.push({
+          type: 'warn',
+          icon: 'arrow-up-circle',
+          title: `Повысить влажность (сейчас ${latestRh}%)`,
+          action: `Поднять до ${rhMin}–${Math.min(rhMax, rhMin + 6)}% RH`,
+          detail: 'Воздух слишком сухой — высок риск закала (сухая корка запрёт влагу внутри). Поставьте ёмкость с водой/увлажнитель и уменьшите обдув.'
+        });
+      } else if (latestRh > rhMax) {
+        const isEarlySalami = batch.category === 'salami' && stats.daysElapsed <= 4 && latestRh <= 88;
+        if (isEarlySalami) {
+          recs.push({
+            type: 'ok',
+            icon: 'droplets',
+            title: `Стартовая влажность ${latestRh}% (допустимо)`,
+            action: `Плавно снизить к ${rhMin}–${rhMax}% через 1–2 дня`,
+            detail: 'В первые дни ферментации салями повышенная влажность помогает избежать закала оболочки.'
+          });
+        } else {
+          recs.push({
+            type: 'warn',
+            icon: 'arrow-down-circle',
+            title: `Снизить влажность (сейчас ${latestRh}%)`,
+            action: `Опустить до ${rhMin}–${rhMax}% RH`,
+            detail: 'Избыточная влажность повышает риск нежелательной плесени и ослизнения. Усильте мягкий воздухообмен или включите осушитель.'
+          });
+        }
+      } else {
+        recs.push({
+          type: 'ok',
+          icon: 'check-circle-2',
+          title: `Влажность в норме (${latestRh}%)`,
+          action: `Целевой коридор ${rhMin}–${rhMax}%`,
+          detail: latestRh > (rhMin + rhMax) / 2 && stats.progressRatio > 60
+            ? 'Ближе к финалу можно плавно снизить влажность на 2–3% для равномерного досушивания.'
+            : 'Оптимальный баланс: влага уходит из центра к поверхности без образования корки.'
+        });
+      }
+
+      if (latestTemp === null) {
+        recs.push({
+          type: 'info',
+          icon: 'thermometer',
+          title: 'Температура не указана',
+          action: `Ориентир ${tMin}–${tMax}°C`,
+          detail: 'Добавьте температуру камеры в любой замер для анализа режима созревания.'
+        });
+      } else if (latestTemp > tMax) {
+        recs.push({
+          type: 'danger',
+          icon: 'thermometer-sun',
+          title: `Снизить температуру (сейчас ${latestTemp}°C)`,
+          action: `Охладить до ${tMin}–${tMax}°C`,
+          detail: 'При температуре выше нормы ускоряется рост нежелательной микрофлоры, а жир может начать оплавляться и прогоркать.'
+        });
+      } else if (latestTemp < tMin) {
+        recs.push({
+          type: 'warn',
+          icon: 'thermometer-snowflake',
+          title: `Повысить температуру (сейчас ${latestTemp}°C)`,
+          action: `Поднять до ${tMin}–${tMax}°C`,
+          detail: 'Слишком холодно: ферментация и перемещение влаги из глубины куска к поверхности сильно замедляются.'
+        });
+      } else {
+        recs.push({
+          type: 'ok',
+          icon: 'thermometer',
+          title: `Температура в норме (${latestTemp}°C)`,
+          action: `Целевой коридор ${tMin}–${tMax}°C`,
+          detail: 'Стабильный температурный режим обеспечивает безопасное созревание и правильный вкус.'
+        });
+      }
+
+      if (!stats.isDone && stats.rateSource === 'actual' && stats.daysElapsed >= 3) {
+        if (batch.category !== 'fish' && stats.dailyLossPct > 1.5) {
+          recs.push({
+            type: 'warn',
+            icon: 'gauge',
+            title: `Быстрая потеря влаги (${stats.dailyLossPct.toFixed(2)}%/день)`,
+            action: 'Замедлить: +3–5% к влажности и меньше обдува',
+            detail: 'Даже если датчик показывает норму, изделие теряет влагу слишком быстро — есть риск закала на краях.'
+          });
+        } else if (stats.dailyLossPct < 0.25) {
+          recs.push({
+            type: 'info',
+            icon: 'gauge',
+            title: `Медленная усушка (${stats.dailyLossPct.toFixed(2)}%/день)`,
+            action: 'Можно снизить влажность на 3–5% или добавить циркуляции',
+            detail: 'Если прошло больше половины срока, небольшое снижение влажности поможет завершить сушку в срок.'
+          });
+        }
+      }
+
+      if (stats.isDone) {
+        recs.push({
+          type: 'ok',
+          icon: 'award',
+          title: 'Целевая потеря веса достигнута!',
+          action: 'Упаковать в вакуум для выравнивания влаги',
+          detail: 'Поместите готовое изделие в вакуумный пакет в холодильник (+2…+4°C) на 2–4 недели, чтобы влага распределилась равномерно.'
+        });
+      }
+
+      return recs;
+    }
+
+    function renderAll() {
+      renderBatchList();
+      renderWorkspace();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderBatchList() {
+      const listEl = document.getElementById('batchList');
+      const countBadge = document.getElementById('batchCountBadge');
+
+      const filtered = state.batches.filter(b => {
+        const st = computeBatchStats(b);
+        if (state.filter === 'active') return !st.isDone;
+        if (state.filter === 'done') return st.isDone;
+        return true;
+      });
+
+      countBadge.textContent = state.batches.length;
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === state.filter;
+        btn.className = active
+          ? 'filter-btn py-1.5 rounded-lg bg-white text-stone-900 shadow-sm transition'
+          : 'filter-btn py-1.5 rounded-lg text-stone-600 hover:text-stone-900 transition';
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-xs text-stone-400 text-center py-6">В этой категории пока нет изделий</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(b => {
+        const st = computeBatchStats(b);
+        const selected = b.id === state.selectedBatchId;
+        const preset = PRESETS[b.category] || PRESETS.custom;
+        return `
+          <button type="button" data-batch-id="${b.id}" class="batch-item-btn w-full text-left p-3 rounded-xl border transition ${
+            selected
+              ? 'bg-rose-50/70 border-rose-300 ring-1 ring-rose-300'
+              : 'bg-stone-50/60 border-stone-200 hover:bg-stone-100/80'
+          }">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <span class="font-semibold text-sm text-stone-900 line-clamp-1">${escapeHtml(b.name)}</span>
+              <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded-md shrink-0 ${
+                st.isDone ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+              }">${st.currentLossPct.toFixed(1)}% / ${st.targetLossPct}%</span>
+            </div>
+            <div class="text-[11px] text-stone-500 flex items-center justify-between mb-2">
+              <span>${preset.label}</span>
+              <span>${st.isDone ? 'Готово' : `До ${formatDateRu(st.forecastDate)}`}</span>
+            </div>
+            <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+              <div class="h-full rounded-full ${st.isDone ? 'bg-emerald-600' : 'bg-rose-600'}" style="width: ${st.progressRatio.toFixed(0)}%"></div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.batch-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedBatchId = btn.dataset.batchId;
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderWorkspace() {
+      const batch = state.batches.find(b => b.id === state.selectedBatchId);
+      const emptyEl = document.getElementById('emptyState');
+      const dashEl = document.getElementById('batchDashboard');
+
+      if (!batch) {
+        emptyEl.classList.remove('hidden');
+        dashEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      dashEl.classList.remove('hidden');
+
+      const stats = computeBatchStats(batch);
+      const preset = PRESETS[batch.category] || PRESETS.custom;
+
+      document.getElementById('detailCategoryBadge').textContent = preset.label;
+      const statusBadge = document.getElementById('detailStatusBadge');
+      if (stats.isDone) {
+        statusBadge.textContent = 'Готово к дегустации';
+        statusBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+      } else {
+        statusBadge.textContent = `Вяление · день ${stats.daysElapsed}`;
+        statusBadge.className = 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+      }
+
+      document.getElementById('detailName').textContent = batch.name;
+      document.getElementById('detailMeta').textContent = `Старт: ${formatDateRu(batch.startDate)}${batch.notes ? ' · ' + batch.notes : ''}`;
+
+      document.getElementById('progressPctText').textContent = `${stats.currentLossPct.toFixed(1)}%`;
+      document.getElementById('targetPctText').textContent = `${stats.targetLossPct}%`;
+      document.getElementById('progressBarFill').style.width = `${stats.progressRatio.toFixed(1)}%`;
+      document.getElementById('remainingGramsText').textContent = stats.isDone
+        ? 'Целевой вес достигнут'
+        : `Осталось сбросить: ${Math.round(stats.remainingGrams)} г`;
+
+      document.getElementById('kpiInitialWeight').textContent = `${Math.round(stats.initialW)} г`;
+      document.getElementById('kpiTargetWeight').textContent = `Цель: ${Math.round(stats.targetWeight)} г`;
+      document.getElementById('kpiCurrentWeight').textContent = `${Math.round(stats.currentWeight)} г`;
+      document.getElementById('kpiCurrentLoss').textContent = `Потеря: -${Math.round(stats.initialW - stats.currentWeight)} г (${stats.currentLossPct.toFixed(1)}%)`;
+
+      document.getElementById('kpiRate').textContent = `${stats.dailyLossPct.toFixed(2)}% / день`;
+      document.getElementById('kpiDaysElapsed').textContent = stats.rateSource === 'actual'
+        ? `≈ ${stats.dailyLossGrams.toFixed(1)} г/день (по замерам)`
+        : `≈ ${stats.dailyLossGrams.toFixed(1)} г/день (ориентир)`;
+
+      document.getElementById('kpiForecastDate').textContent = stats.isDone ? 'Готово!' : formatDateRu(stats.forecastDate);
+      document.getElementById('kpiForecastDays').textContent = stats.isDone
+        ? `Финиш ${formatDateRu(stats.forecastDate)}`
+        : `Осталось ≈ ${stats.daysRemaining} дн.`;
+
+      document.getElementById('climateTargetBadge').textContent = `Норма: ${batch.tempMin}–${batch.tempMax}°C · ${batch.rhMin}–${batch.rhMax}% RH`;
+      renderRecommendations(batch, stats);
+      renderChart(batch, stats);
+      renderCalendar(batch, stats);
+      renderLogsTable(batch, stats);
+    }
+
+    function renderRecommendations(batch, stats) {
+      const container = document.getElementById('recommendationsList');
+      const recs = generateRecommendations(batch, stats);
+
+      const styleMap = {
+        ok: 'bg-emerald-50/70 border-emerald-200 text-emerald-950',
+        warn: 'bg-amber-50/80 border-amber-200 text-amber-950',
+        danger: 'bg-rose-50/80 border-rose-200 text-rose-950',
+        info: 'bg-stone-50 border-stone-200 text-stone-800'
+      };
+      const iconColorMap = {
+        ok: 'text-emerald-600',
+        warn: 'text-amber-600',
+        danger: 'text-rose-600',
+        info: 'text-stone-500'
+      };
+
+      container.innerHTML = recs.map(r => `
+        <div class="rounded-xl border p-3.5 flex items-start gap-3 ${styleMap[r.type]}">
+          <i data-lucide="${r.icon}" class="w-5 h-5 shrink-0 mt-0.5 ${iconColorMap[r.type]}"></i>
+          <div class="min-w-0">
+            <div class="font-bold text-sm leading-snug">${escapeHtml(r.title)}</div>
+            <div class="text-xs font-semibold opacity-90 mt-0.5">${escapeHtml(r.action)}</div>
+            <p class="text-xs opacity-80 mt-1 leading-relaxed">${escapeHtml(r.detail)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderChart(batch, stats) {
+      const ctx = document.getElementById('lossChart').getContext('2d');
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      const modes = {
+        loss: document.getElementById('chartModeLoss'),
+        weight: document.getElementById('chartModeWeight'),
+        climate: document.getElementById('chartModeClimate')
+      };
+      Object.entries(modes).forEach(([key, btn]) => {
+        btn.className = key === state.chartMode
+          ? 'px-2.5 py-1 rounded-md bg-white text-stone-900 shadow-sm transition'
+          : 'px-2.5 py-1 rounded-md text-stone-600 hover:text-stone-900 transition';
+      });
+
+      if (state.chartMode === 'climate') {
+        const climateLogs = stats.sortedLogs.filter(l => (l.temp !== null && l.temp !== '') || (l.humidity !== null && l.humidity !== ''));
+        const labels = climateLogs.map(l => formatDateRu(l.date).slice(0, 5));
+        const temps = climateLogs.map(l => l.temp !== null && l.temp !== '' ? Number(l.temp) : null);
+        const rhs = climateLogs.map(l => l.humidity !== null && l.humidity !== '' ? Number(l.humidity) : null);
+
+        chartInstance = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels.length ? labels : ['Нет данных'],
+            datasets: [
+              {
+                label: 'Влажность (% RH)',
+                data: rhs.length ? rhs : [null],
+                borderColor: '#0284c7',
+                backgroundColor: 'rgba(2, 132, 199, 0.12)',
+                yAxisID: 'yRh',
+                tension: 0.3,
+                spanGaps: true,
+                pointRadius: 4
+              },
+              {
+                label: 'Температура (°C)',
+                data: temps.length ? temps : [null],
+                borderColor: '#ffc64f',
+                backgroundColor: 'rgba(255, 198, 79, 0.12)',
+                yAxisID: 'yTemp',
+                tension: 0.3,
+                spanGaps: true,
+                pointRadius: 4
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            scales: {
+              yRh: {
+                type: 'linear',
+                position: 'left',
+                suggestedMin: 55,
+                suggestedMax: 90,
+                title: { display: true, text: 'Влажность %' }
+              },
+              yTemp: {
+                type: 'linear',
+                position: 'right',
+                suggestedMin: 5,
+                suggestedMax: 22,
+                grid: { drawOnChartArea: false },
+                title: { display: true, text: 'Темп. °C' }
+              }
+            }
+          }
+        });
+        return;
+      }
+
+      const isLoss = state.chartMode === 'loss';
+      const points = [
+        { date: batch.startDate, weight: stats.initialW, loss: 0 }
+      ];
+      stats.sortedLogs.forEach(l => {
+        const w = Number(l.weight);
+        const loss = Math.max(0, ((stats.initialW - w) / stats.initialW) * 100);
+        points.push({ date: l.date, weight: w, loss });
+      });
+
+      const labels = points.map(p => formatDateRu(p.date).slice(0, 5));
+      const actualData = points.map(p => isLoss ? Number(p.loss.toFixed(1)) : Math.round(p.weight));
+
+      const forecastData = new Array(points.length).fill(null);
+      if (!stats.isDone && stats.forecastDate > points[points.length - 1].date) {
+        labels.push(formatDateRu(stats.forecastDate).slice(0, 5) + ' (прогн.)');
+        forecastData[points.length - 1] = actualData[points.length - 1];
+        forecastData.push(isLoss ? stats.targetLossPct : Math.round(stats.targetWeight));
+        actualData.push(null);
+      }
+
+      const targetLineVal = isLoss ? stats.targetLossPct : Math.round(stats.targetWeight);
+      const targetLineData = labels.map(() => targetLineVal);
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: isLoss ? 'Потеря веса (%)' : 'Вес (г)',
+              data: actualData,
+              borderColor: '#ffc64f',
+              backgroundColor: 'rgba(255, 198, 79, 0.12)',
+              fill: true,
+              tension: 0.25,
+              pointRadius: 4,
+              pointHoverRadius: 6
+            },
+            {
+              label: 'Прогноз до готовности',
+              data: forecastData,
+              borderColor: '#b6b0a7',
+              borderDash: [6, 5],
+              fill: false,
+              tension: 0.1,
+              pointRadius: 4
+            },
+            {
+              label: isLoss ? `Цель (${stats.targetLossPct}%)` : `Целевой вес (${Math.round(stats.targetWeight)} г)`,
+              data: targetLineData,
+              borderColor: '#69ce8d',
+              borderDash: [4, 4],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+          },
+          scales: {
+            y: {
+              beginAtZero: isLoss,
+              title: { display: true, text: isLoss ? 'Потеря (%)' : 'Вес (г)' }
+            }
+          }
+        }
+      });
+    }
+
+    function renderCalendar(batch, stats) {
+      const grid = document.getElementById('calendarGrid');
+      const label = document.getElementById('calMonthLabel');
+      label.textContent = `${MONTHS_RU[state.calMonth]} ${state.calYear}`;
+
+      const firstDay = new Date(Date.UTC(state.calYear, state.calMonth, 1));
+      const daysInMonth = new Date(Date.UTC(state.calYear, state.calMonth + 1, 0)).getUTCDate();
+      let startWeekday = firstDay.getUTCDay() - 1;
+      if (startWeekday < 0) startWeekday = 6;
+
+      const logByDate = {};
+      stats.sortedLogs.forEach(l => {
+        logByDate[l.date] = l;
+      });
+
+      let html = '';
+      for (let i = 0; i < startWeekday; i++) {
+        html += `<div class="cal-day rounded-lg bg-stone-50/40"></div>`;
+      }
+
+      const todayStr = todayISO();
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const mStr = String(state.calMonth + 1).padStart(2, '0');
+        const dStr = String(day).padStart(2, '0');
+        const iso = `${state.calYear}-${mStr}-${dStr}`;
+
+        const isStart = iso === batch.startDate;
+        const isForecast = !stats.isDone && iso === stats.forecastDate;
+        const log = logByDate[iso];
+        const isToday = iso === todayStr;
+
+        let cellClass = 'bg-stone-50 hover:bg-stone-100 border-stone-200/70 text-stone-700';
+        let badge = '';
+
+        if (log) {
+          const loss = ((stats.initialW - Number(log.weight)) / stats.initialW) * 100;
+          cellClass = 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-950';
+          badge = `<span class="text-[10px] font-bold text-emerald-700 leading-none">-${loss.toFixed(0)}%</span>`;
+        } else if (isForecast) {
+          cellClass = 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-950';
+          badge = `<span class="text-[9px] font-bold text-amber-700 leading-none">Финиш</span>`;
+        } else if (isStart) {
+          cellClass = 'bg-stone-800 hover:bg-stone-700 border-stone-900 text-white';
+          badge = `<span class="text-[9px] font-semibold text-stone-200 leading-none">Старт</span>`;
+        }
+
+        const todayRing = isToday ? 'ring-2 ring-rose-500 ring-offset-1' : '';
+
+        html += `
+          <button type="button" data-cal-date="${iso}" class="cal-day-btn cal-day rounded-lg border p-1 flex flex-col items-center justify-between transition ${cellClass} ${todayRing}">
+            <span class="text-xs font-semibold leading-none">${day}</span>
+            ${badge}
+          </button>
+        `;
+      }
+
+      grid.innerHTML = html;
+
+      document.querySelectorAll('.cal-day-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dateStr = btn.dataset.calDate;
+          const existing = stats.sortedLogs.find(l => l.date === dateStr);
+          openLogModal(existing ? existing.id : null, dateStr);
+        });
+      });
+    }
+
+    function renderLogsTable(batch, stats) {
+      const tbody = document.getElementById('logsTableBody');
+      if (stats.sortedLogs.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="py-6 text-center text-sm text-stone-400">
+              Замеров пока нет. Нажмите на любую дату в календаре или кнопку «Добавить замер».
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const reversed = [...stats.sortedLogs].reverse();
+      tbody.innerHTML = reversed.map(l => {
+        const dayNum = diffDays(batch.startDate, l.date);
+        const w = Number(l.weight);
+        const loss = Math.max(0, ((stats.initialW - w) / stats.initialW) * 100);
+        const tempStr = (l.temp !== null && l.temp !== undefined && l.temp !== '') ? `${l.temp}°C` : '—';
+        const rhStr = (l.humidity !== null && l.humidity !== undefined && l.humidity !== '') ? `${l.humidity}%` : '—';
+
+        return `
+          <tr class="hover:bg-stone-50/80 transition">
+            <td class="py-2.5 pr-3 font-medium text-stone-900 whitespace-nowrap">${formatDateRu(l.date)}</td>
+            <td class="py-2.5 px-3 text-stone-500 whitespace-nowrap">${dayNum >= 0 ? dayNum + ' д.' : '—'}</td>
+            <td class="py-2.5 px-3 font-semibold text-stone-900 whitespace-nowrap">${Math.round(w)} г</td>
+            <td class="py-2.5 px-3 font-semibold text-rose-700 whitespace-nowrap">-${loss.toFixed(1)}%</td>
+            <td class="py-2.5 px-3 text-stone-600 whitespace-nowrap">${tempStr}</td>
+            <td class="py-2.5 px-3 text-stone-600 whitespace-nowrap">${rhStr}</td>
+            <td class="py-2.5 px-3 text-stone-500 max-w-[200px] truncate">${escapeHtml(l.note || '—')}</td>
+            <td class="py-2.5 pl-3 text-right whitespace-nowrap">
+              <button type="button" class="edit-log-btn p-1 text-stone-400 hover:text-stone-800 transition" data-log-id="${l.id}" title="Редактировать">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" class="del-log-btn p-1 text-stone-400 hover:text-rose-700 transition" data-log-id="${l.id}" title="Удалить">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.edit-log-btn').forEach(btn => {
+        btn.addEventListener('click', () => openLogModal(btn.dataset.logId));
+      });
+      document.querySelectorAll('.del-log-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openConfirm('Удалить замер?', 'Эта запись будет удалена из журнала замеров.', () => {
+            batch.logs = batch.logs.filter(x => x.id !== btn.dataset.logId);
+            saveState();
+            renderAll();
+            showToast('Замер удалён');
+          });
+        });
+      });
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openBatchModal(batchToEdit = null) {
+      const title = document.getElementById('batchModalTitle');
+      const idInput = document.getElementById('batchIdInput');
+      const catInput = document.getElementById('batchCategoryInput');
+      const nameInput = document.getElementById('batchNameInput');
+      const dateInput = document.getElementById('batchStartDateInput');
+      const weightInput = document.getElementById('batchInitialWeightInput');
+      const lossRange = document.getElementById('batchTargetLossRange');
+      const lossInput = document.getElementById('batchTargetLossInput');
+      const tMin = document.getElementById('batchTempMinInput');
+      const tMax = document.getElementById('batchTempMaxInput');
+      const rhMin = document.getElementById('batchRhMinInput');
+      const rhMax = document.getElementById('batchRhMaxInput');
+      const notesInput = document.getElementById('batchNotesInput');
+
+      if (batchToEdit) {
+        title.textContent = 'Настройки изделия';
+        idInput.value = batchToEdit.id;
+        catInput.value = batchToEdit.category;
+        nameInput.value = batchToEdit.name;
+        dateInput.value = batchToEdit.startDate;
+        weightInput.value = batchToEdit.initialWeight;
+        lossRange.value = batchToEdit.targetLossPct;
+        lossInput.value = batchToEdit.targetLossPct;
+        tMin.value = batchToEdit.tempMin;
+        tMax.value = batchToEdit.tempMax;
+        rhMin.value = batchToEdit.rhMin;
+        rhMax.value = batchToEdit.rhMax;
+        notesInput.value = batchToEdit.notes || '';
+      } else {
+        title.textContent = 'Новое изделие';
+        idInput.value = '';
+        catInput.value = 'whole_muscle';
+        nameInput.value = '';
+        dateInput.value = todayISO();
+        weightInput.value = 1200;
+        applyPresetToBatchForm('whole_muscle');
+        notesInput.value = '';
+      }
+      updateBatchLossPreview();
+      openModal('batchModal');
+    }
+
+    function applyPresetToBatchForm(cat) {
+      const p = PRESETS[cat] || PRESETS.custom;
+      document.getElementById('batchTargetLossRange').value = p.targetLossPct;
+      document.getElementById('batchTargetLossInput').value = p.targetLossPct;
+      document.getElementById('batchTempMinInput').value = p.tempMin;
+      document.getElementById('batchTempMaxInput').value = p.tempMax;
+      document.getElementById('batchRhMinInput').value = p.rhMin;
+      document.getElementById('batchRhMaxInput').value = p.rhMax;
+      updateBatchLossPreview();
+    }
+
+    function updateBatchLossPreview() {
+      const w = Number(document.getElementById('batchInitialWeightInput').value) || 0;
+      const pct = Number(document.getElementById('batchTargetLossInput').value) || 0;
+      const targetW = Math.round(w * (1 - pct / 100));
+      document.getElementById('batchTargetLossPreview').textContent = `${pct}% (цель: ${targetW} г)`;
+    }
+
+    function openLogModal(logId = null, prefillDate = null) {
+      const batch = state.batches.find(b => b.id === state.selectedBatchId);
+      if (!batch) return;
+      const stats = computeBatchStats(batch);
+
+      const title = document.getElementById('logModalTitle');
+      const idInput = document.getElementById('logIdInput');
+      const dateInput = document.getElementById('logDateInput');
+      const weightInput = document.getElementById('logWeightInput');
+      const lossInput = document.getElementById('logLossPctInput');
+      const tempInput = document.getElementById('logTempInput');
+      const rhInput = document.getElementById('logHumidityInput');
+      const noteInput = document.getElementById('logNoteInput');
+
+      if (logId) {
+        const log = batch.logs.find(l => l.id === logId);
+        if (!log) return;
+        title.textContent = 'Редактировать замер';
+        idInput.value = log.id;
+        dateInput.value = log.date;
+        weightInput.value = log.weight;
+        const loss = Math.max(0, ((stats.initialW - Number(log.weight)) / stats.initialW) * 100);
+        lossInput.value = loss.toFixed(1);
+        tempInput.value = log.temp !== null && log.temp !== undefined ? log.temp : '';
+        rhInput.value = log.humidity !== null && log.humidity !== undefined ? log.humidity : '';
+        noteInput.value = log.note || '';
+      } else {
+        title.textContent = 'Новый замер';
+        idInput.value = '';
+        dateInput.value = prefillDate || todayISO();
+        weightInput.value = Math.round(stats.currentWeight);
+        lossInput.value = stats.currentLossPct.toFixed(1);
+        tempInput.value = stats.latestLog && stats.latestLog.temp !== null ? stats.latestLog.temp : '';
+        rhInput.value = stats.latestLog && stats.latestLog.humidity !== null ? stats.latestLog.humidity : '';
+        noteInput.value = '';
+      }
+
+      openModal('logModal');
+    }
+
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmCallback = onOk;
+      openModal('confirmModal');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.close-modal').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.target));
+      });
+
+      document.getElementById('btnNewBatch').addEventListener('click', () => openBatchModal(null));
+      document.getElementById('btnEmptyAdd').addEventListener('click', () => openBatchModal(null));
+      document.getElementById('btnEditBatch').addEventListener('click', () => {
+        const b = state.batches.find(x => x.id === state.selectedBatchId);
+        if (b) openBatchModal(b);
+      });
+
+      document.getElementById('btnDeleteBatch').addEventListener('click', () => {
+        const b = state.batches.find(x => x.id === state.selectedBatchId);
+        if (!b) return;
+        openConfirm('Удалить изделие?', `Изделие «${b.name}» и все его замеры будут удалены.`, () => {
+          state.batches = state.batches.filter(x => x.id !== b.id);
+          state.selectedBatchId = state.batches.length ? state.batches[0].id : null;
+          saveState();
+          renderAll();
+          showToast('Изделие удалено');
+        });
+      });
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => closeModal('confirmModal'));
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        closeModal('confirmModal');
+        if (pendingConfirmCallback) pendingConfirmCallback();
+        pendingConfirmCallback = null;
+      });
+
+      document.getElementById('btnOpenGuide').addEventListener('click', () => openModal('guideModal'));
+      document.getElementById('btnAddLogTop').addEventListener('click', () => openLogModal());
+      document.getElementById('btnAddLogTable').addEventListener('click', () => openLogModal());
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filter = btn.dataset.filter;
+          renderBatchList();
+        });
+      });
+
+      document.getElementById('chartModeLoss').addEventListener('click', () => {
+        state.chartMode = 'loss';
+        renderWorkspace();
+      });
+      document.getElementById('chartModeWeight').addEventListener('click', () => {
+        state.chartMode = 'weight';
+        renderWorkspace();
+      });
+      document.getElementById('chartModeClimate').addEventListener('click', () => {
+        state.chartMode = 'climate';
+        renderWorkspace();
+      });
+
+      document.getElementById('calPrev').addEventListener('click', () => {
+        state.calMonth -= 1;
+        if (state.calMonth < 0) {
+          state.calMonth = 11;
+          state.calYear -= 1;
+        }
+        renderWorkspace();
+      });
+      document.getElementById('calNext').addEventListener('click', () => {
+        state.calMonth += 1;
+        if (state.calMonth > 11) {
+          state.calMonth = 0;
+          state.calYear += 1;
+        }
+        renderWorkspace();
+      });
+
+      document.getElementById('batchCategoryInput').addEventListener('change', (e) => {
+        if (!document.getElementById('batchIdInput').value) {
+          applyPresetToBatchForm(e.target.value);
+        }
+      });
+      document.getElementById('batchTargetLossRange').addEventListener('input', (e) => {
+        document.getElementById('batchTargetLossInput').value = e.target.value;
+        updateBatchLossPreview();
+      });
+      document.getElementById('batchTargetLossInput').addEventListener('input', (e) => {
+        document.getElementById('batchTargetLossRange').value = e.target.value;
+        updateBatchLossPreview();
+      });
+      document.getElementById('batchInitialWeightInput').addEventListener('input', updateBatchLossPreview);
+      document.querySelectorAll('.loss-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.loss;
+          document.getElementById('batchTargetLossRange').value = val;
+          document.getElementById('batchTargetLossInput').value = val;
+          updateBatchLossPreview();
+        });
+      });
+
+      document.getElementById('batchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('batchIdInput').value;
+        const payload = {
+          name: document.getElementById('batchNameInput').value.trim(),
+          category: document.getElementById('batchCategoryInput').value,
+          startDate: document.getElementById('batchStartDateInput').value,
+          initialWeight: Number(document.getElementById('batchInitialWeightInput').value),
+          targetLossPct: Number(document.getElementById('batchTargetLossInput').value),
+          tempMin: Number(document.getElementById('batchTempMinInput').value) || 10,
+          tempMax: Number(document.getElementById('batchTempMaxInput').value) || 15,
+          rhMin: Number(document.getElementById('batchRhMinInput').value) || 70,
+          rhMax: Number(document.getElementById('batchRhMaxInput').value) || 80,
+          notes: document.getElementById('batchNotesInput').value.trim()
+        };
+
+        if (id) {
+          const idx = state.batches.findIndex(b => b.id === id);
+          if (idx !== -1) {
+            state.batches[idx] = { ...state.batches[idx], ...payload };
+            showToast('Настройки обновлены');
+          }
+        } else {
+          const newId = 'batch-' + Date.now();
+          state.batches.unshift({ id: newId, ...payload, logs: [] });
+          state.selectedBatchId = newId;
+          showToast('Изделие добавлено');
+        }
+
+        saveState();
+        closeModal('batchModal');
+        renderAll();
+      });
+
+      document.getElementById('logWeightInput').addEventListener('input', (e) => {
+        const batch = state.batches.find(b => b.id === state.selectedBatchId);
+        if (!batch) return;
+        const w = Number(e.target.value);
+        if (w > 0 && batch.initialWeight > 0) {
+          const loss = Math.max(0, ((batch.initialWeight - w) / batch.initialWeight) * 100);
+          document.getElementById('logLossPctInput').value = loss.toFixed(1);
+        }
+      });
+      document.getElementById('logLossPctInput').addEventListener('input', (e) => {
+        const batch = state.batches.find(b => b.id === state.selectedBatchId);
+        if (!batch) return;
+        const loss = Number(e.target.value);
+        if (!isNaN(loss) && batch.initialWeight > 0) {
+          const w = batch.initialWeight * (1 - loss / 100);
+          document.getElementById('logWeightInput').value = Math.max(1, Math.round(w));
+        }
+      });
+
+      document.getElementById('logForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const batch = state.batches.find(b => b.id === state.selectedBatchId);
+        if (!batch) return;
+
+        const logId = document.getElementById('logIdInput').value;
+        const tempVal = document.getElementById('logTempInput').value;
+        const rhVal = document.getElementById('logHumidityInput').value;
+
+        const entry = {
+          id: logId || ('log-' + Date.now()),
+          date: document.getElementById('logDateInput').value,
+          weight: Number(document.getElementById('logWeightInput').value),
+          temp: tempVal !== '' ? Number(tempVal) : null,
+          humidity: rhVal !== '' ? Number(rhVal) : null,
+          note: document.getElementById('logNoteInput').value.trim()
+        };
+
+        if (logId) {
+          const idx = batch.logs.findIndex(l => l.id === logId);
+          if (idx !== -1) batch.logs[idx] = entry;
+          showToast('Замер обновлён');
+        } else {
+          const sameDateIdx = batch.logs.findIndex(l => l.date === entry.date);
+          if (sameDateIdx !== -1) {
+            batch.logs[sameDateIdx] = entry;
+          } else {
+            batch.logs.push(entry);
+          }
+          showToast('Замер добавлен');
+        }
+
+        saveState();
+        closeModal('logModal');
+        renderAll();
+      });
+
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        openConfirm('Сбросить данные?', 'Текущие записи будут заменены демонстрационными примерами.', () => {
+          state.batches = getDefaultBatches();
+          state.selectedBatchId = state.batches[0].id;
+          saveState();
+          renderAll();
+          showToast('Демо-данные восстановлены');
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.Chart) {
+        Chart.defaults.color = '#c8c1b6';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.12)';
+      }
+      loadState();
+      const now = new Date();
+      state.calYear = now.getFullYear();
+      state.calMonth = now.getMonth();
+      bindEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
