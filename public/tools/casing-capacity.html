@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор и справочник фаршеёмкости оболочек</title>
+  <link rel="stylesheet" href="./tool-theme.css">
+  <link rel="stylesheet" href="./casing-tools.css">
+</head>
+<body class="tool-page casing-tool">
+  <main class="casing-main">
+    <header class="casing-toolbar">
+      <h1 class="tool-screen-title">Калькулятор и справочник фаршеёмкости оболочек</h1>
+      <img src="./logo-white.svg" alt="По-домашнему">
+      <div class="casing-actions">
+        <button type="button" class="casing-primary" id="copyBtn">Копировать расчёт</button>
+        <button type="button" id="resetBtn">Сбросить</button>
+      </div>
+    </header>
+
+    <p id="toastBox" class="casing-badge hidden" role="status"></p>
+    <textarea id="copyFallback" aria-label="Текст расчёта" readonly hidden></textarea>
+
+    <div class="casing-grid">
+      <section class="casing-panel" aria-labelledby="inputTitle">
+        <h2 id="inputTitle">Параметры оболочки и партии</h2>
+        <div class="casing-fields">
+          <div class="casing-select">
+            <label for="categoryFilterSelect">Тип оболочки</label>
+            <select id="categoryFilterSelect"></select>
+          </div>
+          <div class="casing-select">
+            <label for="casingSelect">Вид оболочки и калибр</label>
+            <select id="casingSelect"></select>
+            <p id="casingMetaBadge" class="casing-muted"></p>
+          </div>
+          <div class="casing-density">
+            <div class="casing-line">
+              <label for="densitySlider">Плотность набивки</label>
+              <span id="densityPercentLabel" class="casing-badge"></span>
+            </div>
+            <div class="casing-presets">
+              <button type="button" class="density-preset-btn" data-density="0">Варёные</button>
+              <button type="button" class="density-preset-btn" data-density="50">Средняя</button>
+              <button type="button" class="density-preset-btn" data-density="100">Копчёные / сыровяленые</button>
+            </div>
+            <input id="densitySlider" type="range" min="0" max="100" step="1" value="50">
+            <div class="casing-line casing-muted">
+              <span id="sliderMinLabel"></span>
+              <span id="sliderCurrentLabel"></span>
+              <span id="sliderMaxLabel"></span>
+            </div>
+          </div>
+          <div class="casing-field">
+            <label for="farceInput">Масса фарша, г</label>
+            <input id="farceInput" type="number" value="4400" min="0" step="50">
+          </div>
+          <div class="casing-field" id="batonWeightRow">
+            <label for="batonWeightInput">Желаемый вес батона, г</label>
+            <input id="batonWeightInput" type="number" value="500" min="10" step="10">
+          </div>
+          <div class="casing-field" id="allowanceRow">
+            <label for="allowanceInput">Припуск на оба конца, см</label>
+            <input id="allowanceInput" type="number" value="7" min="0" step="0.5">
+          </div>
+          <div class="casing-field">
+            <label for="wastePctInput">Запас оболочки, %</label>
+            <input id="wastePctInput" type="number" value="0" min="0" max="100" step="1">
+          </div>
+        </div>
+      </section>
+
+      <section class="casing-panel" aria-labelledby="resultTitle">
+        <div class="casing-line">
+          <h2 id="resultTitle">Результаты расчёта</h2>
+          <span id="modeBadge" class="casing-badge"></span>
+        </div>
+        <dl class="casing-results" id="meterResultsBlock">
+          <div class="casing-result">
+            <dt>Фаршеёмкость <p id="resMeterNormRange" class="casing-muted"></p></dt>
+            <dd><span id="resMeterCapacityKg"></span><p id="resMeterCapacityGcm" class="casing-muted"></p></dd>
+          </div>
+          <div class="casing-result">
+            <dt>Количество батонов, шт. <p id="resMeterBatonsSub" class="casing-muted"></p></dt>
+            <dd id="resMeterBatons"></dd>
+          </div>
+          <div class="casing-result">
+            <dt>Чистая длина батона, см</dt>
+            <dd id="resMeterCleanLen"></dd>
+          </div>
+          <div class="casing-result">
+            <dt>Длина отрезка с припуском, см</dt>
+            <dd id="resMeterCutLen"></dd>
+          </div>
+          <div class="casing-result">
+            <dt>Расход при разной плотности <p class="casing-muted">От плотной набивки до слабой</p></dt>
+            <dd id="resMeterRangeM"></dd>
+          </div>
+          <div class="casing-result casing-result-total">
+            <dt>Оболочка на всю партию <p id="resMeterTotalSub" class="casing-muted"></p></dt>
+            <dd id="resMeterTotalM"></dd>
+          </div>
+        </dl>
+        <dl class="casing-results hidden" id="pieceResultsBlock">
+          <div class="casing-result">
+            <dt><span id="resPieceCapacityTitle"></span><p id="resPieceNormRange" class="casing-muted"></p></dt>
+            <dd><span id="resPieceCapacityKg"></span><p id="resPieceCapacityG" class="casing-muted"></p></dd>
+          </div>
+          <div class="casing-result">
+            <dt>Средняя загрузка на штуку или отрезок</dt>
+            <dd id="resPieceAvgLoad"></dd>
+          </div>
+          <div class="casing-result">
+            <dt>Количество при разной плотности</dt>
+            <dd id="resPieceRangeCount"></dd>
+          </div>
+          <div class="casing-result hidden" id="pieceLengthNoteRow">
+            <dt>Суммарная длина отрезков</dt>
+            <dd id="resPieceTotalLength"></dd>
+          </div>
+          <div class="casing-result casing-result-total">
+            <dt><span id="resPieceCountTitle"></span><p id="resPieceCountSub" class="casing-muted"></p></dt>
+            <dd id="resPieceCount"></dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="casing-panel" aria-labelledby="referenceTitle">
+      <div class="casing-table-head">
+        <h2 id="referenceTitle">Справочник оболочек</h2>
+        <input id="tableSearchInput" type="search" aria-label="Поиск по названию или калибру" placeholder="Поиск по названию или калибру">
+      </div>
+      <div id="quickFilterBar" class="casing-filters" role="group" aria-label="Тип оболочки"></div>
+      <div class="casing-scroll casing-reference" tabindex="0" role="region" aria-labelledby="referenceTitle">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Вид оболочки и калибр</th>
+              <th scope="col">Ед. расчёта</th>
+              <th scope="col" class="casing-cell-value">Фаршеёмкость</th>
+            </tr>
+          </thead>
+          <tbody id="referenceTableBody"></tbody>
+        </table>
+      </div>
+      <p class="casing-muted casing-note">Меньшее значение подходит для фарша варёных колбас. Большее — для более плотной набивки копчёных и сыровяленых колбас.</p>
+    </section>
+  </main>
+  <script>
+    // Полная база оболочек строго по справочной таблице
+    const CASINGS_DATA = [
+      // 1. НАТУРАЛЬНЫЕ
+      {
+        id: 'nat-pork-32-34',
+        section: '1. НАТУРАЛЬНЫЕ',
+        subsection: 'Натуральные оболочки',
+        filterKey: 'Натуральные',
+        name: 'Свиная черева',
+        caliber: 'калибр 32/34 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.45,
+        maxKg: 0.55
+      },
+      {
+        id: 'nat-pork-34-36',
+        section: '1. НАТУРАЛЬНЫЕ',
+        subsection: 'Натуральные оболочки',
+        filterKey: 'Натуральные',
+        name: 'Свиная черева',
+        caliber: 'калибр 34/36 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.55,
+        maxKg: 0.65
+      },
+      {
+        id: 'nat-pork-36-38',
+        section: '1. НАТУРАЛЬНЫЕ',
+        subsection: 'Натуральные оболочки',
+        filterKey: 'Натуральные',
+        name: 'Свиная черева',
+        caliber: 'калибр 36/38 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.65,
+        maxKg: 0.75
+      },
+      {
+        id: 'nat-pork-38-40',
+        section: '1. НАТУРАЛЬНЫЕ',
+        subsection: 'Натуральные оболочки',
+        filterKey: 'Натуральные',
+        name: 'Свиная черева',
+        caliber: 'калибр 38/40 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.75,
+        maxKg: 0.85
+      },
+      {
+        id: 'nat-pork-40-42',
+        section: '1. НАТУРАЛЬНЫЕ',
+        subsection: 'Натуральные оболочки',
+        filterKey: 'Натуральные',
+        name: 'Свиная черева',
+        caliber: 'калибр 40/42 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.85,
+        maxKg: 1.10
+      },
+      {
+        id: 'nat-beef-38-40',
+        section: '1. НАТУРАЛЬНЫЕ',
+        subsection: 'Натуральные оболочки',
+        filterKey: 'Натуральные',
+        name: 'Говяжья черева',
+        caliber: 'калибр 38/40 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.75,
+        maxKg: 0.85
+      },
+      {
+        id: 'nat-beef-40-43',
+        section: '1. НАТУРАЛЬНЫЕ',
+        subsection: 'Натуральные оболочки',
+        filterKey: 'Натуральные',
+        name: 'Говяжья черева',
+        caliber: 'калибр 40/43 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.85,
+        maxKg: 1.10
+      },
+      {
+        id: 'nat-lamb-20-22',
+        section: '1. НАТУРАЛЬНЫЕ',
+        subsection: 'Натуральные оболочки',
+        filterKey: 'Натуральные',
+        name: 'Баранья черева (Стандарт, Экстра)',
+        caliber: 'калибр 20/22 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.30,
+        maxKg: 0.40
+      },
+      {
+        id: 'nat-lamb-22-24',
+        section: '1. НАТУРАЛЬНЫЕ',
+        subsection: 'Натуральные оболочки',
+        filterKey: 'Натуральные',
+        name: 'Баранья черева (Стандарт, Экстра)',
+        caliber: 'калибр 22/24 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.40,
+        maxKg: 0.50
+      },
+      {
+        id: 'nat-pork-bladder',
+        section: '1. НАТУРАЛЬНЫЕ',
+        subsection: 'Натуральные оболочки',
+        filterKey: 'Натуральные',
+        name: 'Свиные пузыри',
+        caliber: 'калибр 20/25 см',
+        unitType: 'piece',
+        unitLabel: '1 шт',
+        minKg: 0.80,
+        maxKg: 1.50
+      },
+      {
+        id: 'nat-beef-bung',
+        section: '1. НАТУРАЛЬНЫЕ',
+        subsection: 'Натуральные оболочки',
+        filterKey: 'Натуральные',
+        name: 'Говяжья синюга',
+        caliber: 'калибр 95/115 мм',
+        unitType: 'piece',
+        unitLabel: '1 шт',
+        minKg: 3.00,
+        maxKg: 6.00
+      },
+      {
+        id: 'nat-beef-round',
+        section: '1. НАТУРАЛЬНЫЕ',
+        subsection: 'Натуральные оболочки',
+        filterKey: 'Натуральные',
+        name: 'Говяжьи круга',
+        caliber: 'калибр 55/60 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 2.10,
+        maxKg: 2.80
+      },
+      {
+        id: 'nat-lamb-bung',
+        section: '1. НАТУРАЛЬНЫЕ',
+        subsection: 'Натуральные оболочки',
+        filterKey: 'Натуральные',
+        name: 'Баранья синюга',
+        caliber: 'калибр 70+ мм',
+        unitType: 'piece',
+        unitLabel: '1 шт',
+        minKg: 1.00,
+        maxKg: 1.50
+      },
+
+      // 2. ИСКУССТВЕННЫЕ — Коллагеновые
+      {
+        id: 'col-straight-45',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Коллагеновые',
+        filterKey: 'Коллагеновые',
+        name: 'Колбасная (прямая)',
+        caliber: 'калибр 45 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 1.20,
+        maxKg: 1.38
+      },
+      {
+        id: 'col-ring-43',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Коллагеновые',
+        filterKey: 'Коллагеновые',
+        name: 'Колбасная (кольцевая)',
+        caliber: 'калибр 43 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 1.10,
+        maxKg: 1.20
+      },
+      {
+        id: 'col-easy-peel-45',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Коллагеновые',
+        filterKey: 'Коллагеновые',
+        name: 'Колбасная легкосъёмная (прямая, тонкая)',
+        caliber: 'калибр 45 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 1.20,
+        maxKg: 1.38
+      },
+      {
+        id: 'col-boiled-65',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Коллагеновые',
+        filterKey: 'Коллагеновые',
+        name: 'Для варёных колбас (прямая)',
+        caliber: 'калибр 65 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 2.30,
+        maxKg: 2.40
+      },
+      {
+        id: 'col-ham-80',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Коллагеновые',
+        filterKey: 'Коллагеновые',
+        name: 'Ветчинная',
+        caliber: 'калибр 80 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 3.35,
+        maxKg: 3.45
+      },
+      {
+        id: 'col-sardelka-32',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Коллагеновые',
+        filterKey: 'Коллагеновые',
+        name: 'Сарделечная (гофра)',
+        caliber: 'калибр 32 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.45,
+        maxKg: 0.55
+      },
+      {
+        id: 'col-frank-straight-24',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Коллагеновые',
+        filterKey: 'Коллагеновые',
+        name: 'Сосисочная прямая (гофра)',
+        caliber: 'калибр 24 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.40,
+        maxKg: 0.50
+      },
+      {
+        id: 'col-frank-ring-23',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Коллагеновые',
+        filterKey: 'Коллагеновые',
+        name: 'Сосисочная кольцевая (гофра)',
+        caliber: 'калибр 23 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.35,
+        maxKg: 0.45
+      },
+      {
+        id: 'col-film-roll',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Коллагеновые',
+        filterKey: 'Коллагеновые',
+        name: 'Плёнка для рулетов',
+        caliber: 'ширина полотна — 0,4 м',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 3.00,
+        maxKg: 4.00
+      },
+
+      // 2. ИСКУССТВЕННЫЕ — Целлюлозные
+      {
+        id: 'cel-cut-65',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Целлюлозные',
+        filterKey: 'Целлюлозные',
+        name: 'Колбасная (отрезки по 35 см)',
+        caliber: 'калибр 65 мм',
+        unitType: 'cut35',
+        unitLabel: '1 отрезок (35 см)',
+        cutLengthCm: 35,
+        minKg: 0.80,
+        maxKg: 0.84
+      },
+      {
+        id: 'cel-cut-80',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Целлюлозные',
+        filterKey: 'Целлюлозные',
+        name: 'Колбасная (отрезки по 35 см)',
+        caliber: 'калибр 80 мм',
+        unitType: 'cut35',
+        unitLabel: '1 отрезок (35 см)',
+        cutLengthCm: 35,
+        minKg: 0.90,
+        maxKg: 1.10
+      },
+      {
+        id: 'cel-frank-24',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Целлюлозные',
+        filterKey: 'Целлюлозные',
+        name: 'Сосисочная (гофра, 30 м)',
+        caliber: 'калибр 24 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.40,
+        maxKg: 0.50
+      },
+      {
+        id: 'cel-sardelka-32',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Целлюлозные',
+        filterKey: 'Целлюлозные',
+        name: 'Сарделечная (гофра, 22 м)',
+        caliber: 'калибр 32 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.45,
+        maxKg: 0.55
+      },
+      {
+        id: 'cel-sheet-45-60',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Целлюлозные',
+        filterKey: 'Целлюлозные',
+        name: 'Плёнка листовая (размер 45 × 60 см)',
+        caliber: 'лист 45 × 60 см',
+        unitType: 'meter',
+        unitLabel: '1 м (лист 45×60 см)',
+        minKg: 3.00,
+        maxKg: 4.00
+      },
+
+      // 2. ИСКУССТВЕННЫЕ — Полимерные
+      {
+        id: 'pol-aicel-40',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Полимерные',
+        filterKey: 'Полимерные',
+        name: 'Для сыровяления Айцел',
+        caliber: 'калибр 40 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.80,
+        maxKg: 1.10
+      },
+      {
+        id: 'pol-fibrosmok-50',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Полимерные',
+        filterKey: 'Полимерные',
+        name: 'Для горячего копчения Фибросмок',
+        caliber: 'калибр 50 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 1.60,
+        maxKg: 2.10
+      },
+
+      // 2. ИСКУССТВЕННЫЕ — Полиамидные
+      {
+        id: 'pa-frank-24',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Полиамидные',
+        filterKey: 'Полиамидные',
+        name: 'Сосисочная (гофра)',
+        caliber: 'калибр 24 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.40,
+        maxKg: 0.50
+      },
+      {
+        id: 'pa-boiled-60',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Полиамидные',
+        filterKey: 'Полиамидные',
+        name: 'Колбасная (для варёных и ветчинных колбас)',
+        caliber: 'калибр 60 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 2.20,
+        maxKg: 2.80
+      },
+      {
+        id: 'pa-boiled-80',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Полиамидные',
+        filterKey: 'Полиамидные',
+        name: 'Колбасная (для варёных и ветчинных колбас)',
+        caliber: 'калибр 80 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 5.00,
+        maxKg: 5.50
+      },
+      {
+        id: 'pa-mortadella-120',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Полиамидные',
+        filterKey: 'Полиамидные',
+        name: 'Колбасная (для Мортаделлы)',
+        caliber: 'калибр 120 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 6.80,
+        maxKg: 9.00
+      },
+      {
+        id: 'pa-sardelka-32',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Полиамидные',
+        filterKey: 'Полиамидные',
+        name: 'Сарделечная (гофра)',
+        caliber: 'калибр 32 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 0.45,
+        maxKg: 0.55
+      },
+
+      // 2. ИСКУССТВЕННЫЕ — Фиброузные
+      {
+        id: 'fib-cervelat-55',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Фиброузные',
+        filterKey: 'Фиброузные',
+        name: 'Колбасная для сервелатов (с рисунком «плесень»)',
+        caliber: 'калибр 55 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 2.00,
+        maxKg: 2.40
+      },
+      {
+        id: 'fib-honeycomb-65',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Фиброузные',
+        filterKey: 'Фиброузные',
+        name: 'Сотовая фиброузная в формовочной сетке',
+        caliber: 'калибр 65 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 2.20,
+        maxKg: 3.00
+      },
+      {
+        id: 'fib-sewn-bung-60',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Фиброузные',
+        filterKey: 'Фиброузные',
+        name: 'Баранья синюга шитая',
+        caliber: 'калибр 60 мм',
+        unitType: 'piece',
+        unitLabel: '1 шт',
+        minKg: 0.80,
+        maxKg: 0.90
+      },
+      {
+        id: 'fib-festive',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Фиброузные',
+        filterKey: 'Фиброузные',
+        name: 'Праздничная шитая (шары, бутылки, ёлки и пр.)',
+        caliber: 'фигурная',
+        unitType: 'piece',
+        unitLabel: '1 шт',
+        minKg: 0.30,
+        maxKg: 1.00
+      },
+
+      // 2. ИСКУССТВЕННЫЕ — Текстильные
+      {
+        id: 'tex-net-100',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Текстильные',
+        filterKey: 'Текстильные',
+        name: 'Сетка формовочная',
+        caliber: 'калибр 100 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 6.60,
+        maxKg: 7.00
+      },
+      {
+        id: 'tex-net-125',
+        section: '2. ИСКУССТВЕННЫЕ',
+        subsection: 'Текстильные',
+        filterKey: 'Текстильные',
+        name: 'Сетка формовочная',
+        caliber: 'калибр 125 мм',
+        unitType: 'meter',
+        unitLabel: '1 м',
+        minKg: 7.50,
+        maxKg: 8.50
+      }
+    ];
+
+    const FILTER_CATEGORIES = [
+      { key: 'ALL', label: 'Все категории' },
+      { key: 'Натуральные', label: '1. Натуральные' },
+      { key: 'Коллагеновые', label: 'Коллагеновые' },
+      { key: 'Целлюлозные', label: 'Целлюлозные' },
+      { key: 'Полимерные', label: 'Полимерные' },
+      { key: 'Полиамидные', label: 'Полиамидные' },
+      { key: 'Фиброузные', label: 'Фиброузные' },
+      { key: 'Текстильные', label: 'Текстильные' }
+    ];
+
+    const DEFAULTS = {
+      filterKey: 'ALL',
+      casingId: 'nat-pork-32-34',
+      densityPct: 50,
+      farceGrams: 4400,
+      batonWeightGrams: 500,
+      allowanceCm: 7,
+      wastePct: 0
+    };
+
+    // Состояние приложения
+    let state = {
+      filterKey: DEFAULTS.filterKey,
+      casingId: DEFAULTS.casingId,
+      densityPct: DEFAULTS.densityPct,
+      searchQuery: ''
+    };
+
+    // Ссылки на DOM-элементы
+    const categoryFilterSelect = document.getElementById('categoryFilterSelect');
+    const casingSelect = document.getElementById('casingSelect');
+    const casingMetaBadge = document.getElementById('casingMetaBadge');
+    const densitySlider = document.getElementById('densitySlider');
+    const densityPercentLabel = document.getElementById('densityPercentLabel');
+    const sliderMinLabel = document.getElementById('sliderMinLabel');
+    const sliderCurrentLabel = document.getElementById('sliderCurrentLabel');
+    const sliderMaxLabel = document.getElementById('sliderMaxLabel');
+    const densityPresetBtns = document.querySelectorAll('.density-preset-btn');
+
+    const farceInput = document.getElementById('farceInput');
+    const batonWeightInput = document.getElementById('batonWeightInput');
+    const allowanceInput = document.getElementById('allowanceInput');
+    const wastePctInput = document.getElementById('wastePctInput');
+
+    const batonWeightRow = document.getElementById('batonWeightRow');
+    const allowanceRow = document.getElementById('allowanceRow');
+    const modeBadge = document.getElementById('modeBadge');
+
+    const meterResultsBlock = document.getElementById('meterResultsBlock');
+    const pieceResultsBlock = document.getElementById('pieceResultsBlock');
+
+    // Элементы вывода (метражные)
+    const resMeterNormRange = document.getElementById('resMeterNormRange');
+    const resMeterCapacityKg = document.getElementById('resMeterCapacityKg');
+    const resMeterCapacityGcm = document.getElementById('resMeterCapacityGcm');
+    const resMeterBatons = document.getElementById('resMeterBatons');
+    const resMeterBatonsSub = document.getElementById('resMeterBatonsSub');
+    const resMeterCleanLen = document.getElementById('resMeterCleanLen');
+    const resMeterCutLen = document.getElementById('resMeterCutLen');
+    const resMeterTotalM = document.getElementById('resMeterTotalM');
+    const resMeterTotalSub = document.getElementById('resMeterTotalSub');
+    const resMeterRangeM = document.getElementById('resMeterRangeM');
+
+    // Элементы вывода (штучные / отрезковые)
+    const resPieceCapacityTitle = document.getElementById('resPieceCapacityTitle');
+    const resPieceNormRange = document.getElementById('resPieceNormRange');
+    const resPieceCapacityKg = document.getElementById('resPieceCapacityKg');
+    const resPieceCapacityG = document.getElementById('resPieceCapacityG');
+    const resPieceCountTitle = document.getElementById('resPieceCountTitle');
+    const resPieceCountSub = document.getElementById('resPieceCountSub');
+    const resPieceCount = document.getElementById('resPieceCount');
+    const resPieceAvgLoad = document.getElementById('resPieceAvgLoad');
+    const resPieceRangeCount = document.getElementById('resPieceRangeCount');
+    const pieceLengthNoteRow = document.getElementById('pieceLengthNoteRow');
+    const resPieceTotalLength = document.getElementById('resPieceTotalLength');
+
+    // Элементы нижней справочной таблицы
+    const quickFilterBar = document.getElementById('quickFilterBar');
+    const tableSearchInput = document.getElementById('tableSearchInput');
+    const referenceTableBody = document.getElementById('referenceTableBody');
+
+    const copyBtn = document.getElementById('copyBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const toastBox = document.getElementById('toastBox');
+
+    function formatRu(num, decimals) {
+      return Number(num).toLocaleString('ru-RU', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function getSelectedCasing() {
+      return CASINGS_DATA.find((item) => item.id === state.casingId) || CASINGS_DATA[0];
+    }
+
+    // Инициализация селекта категорий и панели быстрых фильтров
+    function initCategoryControls() {
+      categoryFilterSelect.innerHTML = '';
+      FILTER_CATEGORIES.forEach((cat) => {
+        const count = cat.key === 'ALL'
+          ? CASINGS_DATA.length
+          : CASINGS_DATA.filter((i) => i.filterKey === cat.key).length;
+
+        const opt = document.createElement('option');
+        opt.value = cat.key;
+        opt.textContent = `${cat.label} (${count})`;
+        categoryFilterSelect.appendChild(opt);
+      });
+
+      quickFilterBar.innerHTML = '';
+      FILTER_CATEGORIES.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.filterKey = cat.key;
+        btn.textContent = cat.label;
+        btn.className = 'quick-filter-btn';
+        btn.addEventListener('click', () => {
+          setCategoryFilter(cat.key);
+        });
+        quickFilterBar.appendChild(btn);
+      });
+    }
+
+    function updateQuickFilterStyles() {
+      document.querySelectorAll('.quick-filter-btn').forEach((btn) => {
+        btn.setAttribute('aria-pressed', btn.dataset.filterKey === state.filterKey);
+      });
+    }
+
+    function setCategoryFilter(newKey) {
+      state.filterKey = newKey;
+      categoryFilterSelect.value = newKey;
+      updateQuickFilterStyles();
+      populateCasingDropdown();
+      renderReferenceTable();
+      recalculate();
+    }
+
+    // Заполнение выпадающего списка оболочек с учётом выбранной категории
+    function populateCasingDropdown() {
+      const filtered = state.filterKey === 'ALL'
+        ? CASINGS_DATA
+        : CASINGS_DATA.filter((item) => item.filterKey === state.filterKey);
+
+      casingSelect.innerHTML = '';
+
+      if (state.filterKey === 'ALL') {
+        // Группировка по подразделам
+        const groups = new Map();
+        filtered.forEach((item) => {
+          const groupTitle = item.section === '1. НАТУРАЛЬНЫЕ'
+            ? '1. НАТУРАЛЬНЫЕ'
+            : `2. ИСКУССТВЕННЫЕ — ${item.subsection}`;
+          if (!groups.has(groupTitle)) {
+            groups.set(groupTitle, []);
+          }
+          groups.get(groupTitle).push(item);
+        });
+
+        groups.forEach((items, groupLabel) => {
+          const optgroup = document.createElement('optgroup');
+          optgroup.label = groupLabel;
+          items.forEach((item) => {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = `${item.name} — ${item.caliber} (${formatRu(item.minKg, 2)}–${formatRu(item.maxKg, 2)} кг / ${item.unitLabel})`;
+            optgroup.appendChild(opt);
+          });
+          casingSelect.appendChild(optgroup);
+        });
+      } else {
+        filtered.forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = `${item.name} — ${item.caliber} (${formatRu(item.minKg, 2)}–${formatRu(item.maxKg, 2)} кг / ${item.unitLabel})`;
+          casingSelect.appendChild(opt);
+        });
+      }
+
+      // Если текущая выбранная оболочка не входит в отфильтрованный список, выбираем первую доступную
+      const stillVisible = filtered.some((item) => item.id === state.casingId);
+      if (!stillVisible && filtered.length > 0) {
+        state.casingId = filtered[0].id;
+      }
+      casingSelect.value = state.casingId;
+    }
+
+    function updateDensityUI(casing, currentCapacityKg) {
+      const pct = state.densityPct;
+      densitySlider.value = String(pct);
+
+      let densityDesc = 'Средняя';
+      if (pct === 0) densityDesc = 'Варёные (мин.)';
+      else if (pct === 100) densityDesc = 'Копч. / с/в (макс.)';
+      else if (pct < 50) densityDesc = 'Ближе к варёным';
+      else if (pct > 50) densityDesc = 'Ближе к плотной';
+
+      densityPercentLabel.textContent = `${pct}% (${densityDesc})`;
+
+      const unitShort = casing.unitType === 'meter' ? 'кг/м' : 'кг';
+      sliderMinLabel.textContent = `Мин: ${formatRu(casing.minKg, 2)} ${unitShort}`;
+      sliderCurrentLabel.textContent = `Выбрано: ${formatRu(currentCapacityKg, 2)} ${unitShort}`;
+      sliderMaxLabel.textContent = `Макс: ${formatRu(casing.maxKg, 2)} ${unitShort}`;
+
+      densityPresetBtns.forEach((btn) => {
+        btn.setAttribute('aria-pressed', Number(btn.dataset.density) === pct);
+      });
+    }
+
+    // Главный пересчёт
+    function recalculate() {
+      try {
+        const casing = getSelectedCasing();
+        const ratio = state.densityPct / 100;
+        const currentCapacityKg = casing.minKg + (casing.maxKg - casing.minKg) * ratio;
+
+        const rawFarce = parseFloat(farceInput.value);
+        const farceGrams = Number.isFinite(rawFarce) && rawFarce > 0 ? rawFarce : 0;
+
+        const rawWaste = parseFloat(wastePctInput.value);
+        const wastePct = Number.isFinite(rawWaste) && rawWaste >= 0 ? rawWaste : 0;
+        const wasteMultiplier = 1 + wastePct / 100;
+
+        updateDensityUI(casing, currentCapacityKg);
+
+        const groupPath = casing.section === '1. НАТУРАЛЬНЫЕ'
+          ? '1. Натуральные'
+          : `2. Искусственные → ${casing.subsection}`;
+        casingMetaBadge.textContent = `Раздел: ${groupPath} • Единица расчёта: ${casing.unitLabel}`;
+
+        if (casing.unitType === 'meter') {
+          // Метражный режим
+          modeBadge.textContent = `Метражная оболочка (${casing.unitLabel})`;
+          batonWeightRow.classList.remove('hidden');
+          allowanceRow.classList.remove('hidden');
+          meterResultsBlock.classList.remove('hidden');
+          pieceResultsBlock.classList.add('hidden');
+
+          const rawBatonWeight = parseFloat(batonWeightInput.value);
+          const batonWeightGrams = Number.isFinite(rawBatonWeight) && rawBatonWeight > 0 ? rawBatonWeight : 0;
+
+          const rawAllowance = parseFloat(allowanceInput.value);
+          const allowanceCm = Number.isFinite(rawAllowance) && rawAllowance >= 0 ? rawAllowance : 0;
+
+          const gramsPerMeter = currentCapacityKg * 1000;
+          const gramsPerCm = gramsPerMeter / 100;
+
+          const batonsCount = (farceGrams > 0 && batonWeightGrams > 0)
+            ? Math.ceil(farceGrams / batonWeightGrams)
+            : 0;
+
+          const avgActualBatonGrams = batonsCount > 0 ? farceGrams / batonsCount : 0;
+
+          const cleanLenCm = (batonWeightGrams > 0 && gramsPerCm > 0)
+            ? batonWeightGrams / gramsPerCm
+            : 0;
+
+          const cutLenCm = cleanLenCm > 0 ? cleanLenCm + allowanceCm : 0;
+          const totalMeters = ((cutLenCm * batonsCount) / 100) * wasteMultiplier;
+
+          // Расчёт вилки (при макс. плотности расход метров меньше, при мин. плотности — больше)
+          const gramsPerCmMin = (casing.minKg * 1000) / 100;
+          const gramsPerCmMax = (casing.maxKg * 1000) / 100;
+
+          const cleanLenAtMaxDensity = (batonWeightGrams > 0 && gramsPerCmMax > 0) ? batonWeightGrams / gramsPerCmMax : 0;
+          const cleanLenAtMinDensity = (batonWeightGrams > 0 && gramsPerCmMin > 0) ? batonWeightGrams / gramsPerCmMin : 0;
+
+          const totalMetersAtMaxDensity = batonsCount > 0
+            ? (((cleanLenAtMaxDensity + allowanceCm) * batonsCount) / 100) * wasteMultiplier
+            : 0;
+          const totalMetersAtMinDensity = batonsCount > 0
+            ? (((cleanLenAtMinDensity + allowanceCm) * batonsCount) / 100) * wasteMultiplier
+            : 0;
+
+          resMeterNormRange.textContent = `Норма: ${formatRu(casing.minKg, 2)}–${formatRu(casing.maxKg, 2)} кг/м`;
+          resMeterCapacityKg.textContent = `${formatRu(currentCapacityKg, 2)} кг/м`;
+          resMeterCapacityGcm.textContent = `${formatRu(gramsPerCm, 2)} г/см`;
+
+          resMeterBatons.textContent = String(batonsCount);
+          resMeterBatonsSub.textContent = batonsCount > 0
+            ? `Факт. загрузка на батон: ~${Math.round(avgActualBatonGrams)} г`
+            : 'Укажите объём фарша и вес батона';
+
+          resMeterCleanLen.textContent = formatRu(cleanLenCm, 1);
+          resMeterCutLen.textContent = formatRu(cutLenCm, 1);
+          resMeterTotalM.textContent = `${formatRu(totalMeters, 2)} м`;
+          resMeterTotalSub.textContent = wastePct > 0
+            ? `Включая запас +${formatRu(wastePct, 0)}% (${batonsCount} отр. по ${formatRu(cutLenCm, 1)} см)`
+            : `${batonsCount} отр. по ${formatRu(cutLenCm, 1)} см (без доп. запаса)`;
+
+          resMeterRangeM.textContent = `${formatRu(totalMetersAtMaxDensity, 2)} – ${formatRu(totalMetersAtMinDensity, 2)} м`;
+        } else {
+          // Штучный / отрезковый режим
+          const isCut35 = casing.unitType === 'cut35';
+          modeBadge.textContent = isCut35 ? 'Отрезки по 35 см' : 'Штучная оболочка (1 шт)';
+
+          batonWeightRow.classList.add('hidden');
+          allowanceRow.classList.add('hidden');
+          meterResultsBlock.classList.add('hidden');
+          pieceResultsBlock.classList.remove('hidden');
+
+          const capacityGrams = currentCapacityKg * 1000;
+          const rawPieces = (farceGrams > 0 && capacityGrams > 0)
+            ? Math.ceil((farceGrams / capacityGrams) * wasteMultiplier)
+            : 0;
+
+          const basePiecesNoWaste = (farceGrams > 0 && capacityGrams > 0)
+            ? Math.ceil(farceGrams / capacityGrams)
+            : 0;
+
+          const avgLoadGrams = basePiecesNoWaste > 0 ? farceGrams / basePiecesNoWaste : 0;
+
+          // Вилка количества единиц
+          const minPieces = (farceGrams > 0 && casing.maxKg > 0)
+            ? Math.ceil((farceGrams / (casing.maxKg * 1000)) * wasteMultiplier)
+            : 0;
+          const maxPieces = (farceGrams > 0 && casing.minKg > 0)
+            ? Math.ceil((farceGrams / (casing.minKg * 1000)) * wasteMultiplier)
+            : 0;
+
+          resPieceCapacityTitle.textContent = isCut35
+            ? 'Фаршеёмкость 1 отрезка (35 см)'
+            : 'Фаршеёмкость 1 шт.';
+          resPieceNormRange.textContent = `Норма: ${formatRu(casing.minKg, 2)}–${formatRu(casing.maxKg, 2)} кг на ${casing.unitLabel}`;
+          resPieceCapacityKg.textContent = `${formatRu(currentCapacityKg, 2)} кг`;
+          resPieceCapacityG.textContent = `${Math.round(capacityGrams).toLocaleString('ru-RU')} г`;
+
+          resPieceCountTitle.textContent = isCut35
+            ? 'Необходимое количество отрезков (шт)'
+            : 'Необходимое количество оболочек (шт)';
+          resPieceCountSub.textContent = wastePct > 0
+            ? `С учётом запаса +${formatRu(wastePct, 0)}% (база без запаса: ${basePiecesNoWaste} шт.)`
+            : 'Округлено в большую сторону до целой единицы';
+
+          resPieceCount.textContent = `${rawPieces} шт.`;
+          resPieceAvgLoad.textContent = `${Math.round(avgLoadGrams).toLocaleString('ru-RU')} г`;
+          resPieceRangeCount.textContent = `${minPieces} – ${maxPieces} шт.`;
+
+          if (isCut35) {
+            pieceLengthNoteRow.classList.remove('hidden');
+            const totalCutMeters = (rawPieces * 35) / 100;
+            resPieceTotalLength.textContent = `${formatRu(totalCutMeters, 2)} м (${rawPieces} × 35 см)`;
+          } else {
+            pieceLengthNoteRow.classList.add('hidden');
+          }
+        }
+
+        highlightSelectedRowInTable();
+      } catch (err) {
+        console.error('Ошибка расчёта:', err);
+      }
+    }
+
+    // Отрисовка нижней справочной таблицы с заголовками разделов и подразделов
+    function renderReferenceTable() {
+      const query = state.searchQuery.trim().toLowerCase();
+
+      const visibleItems = CASINGS_DATA.filter((item) => {
+        const matchesCat = state.filterKey === 'ALL' || item.filterKey === state.filterKey;
+        if (!matchesCat) return false;
+        if (!query) return true;
+        const searchable = `${item.name} ${item.caliber} ${item.subsection} ${item.section}`.toLowerCase();
+        return searchable.includes(query);
+      });
+
+      referenceTableBody.innerHTML = '';
+
+      if (visibleItems.length === 0) {
+        const emptyRow = document.createElement('tr');
+        emptyRow.innerHTML = `
+          <td colspan="3" class="casing-muted">
+            По вашему запросу оболочки не найдены. Попробуйте изменить фильтр или строку поиска.
+          </td>
+        `;
+        referenceTableBody.appendChild(emptyRow);
+        return;
+      }
+
+      let lastSection = '';
+      let lastSubsection = '';
+
+      visibleItems.forEach((item) => {
+        // Заголовок главного раздела (1. НАТУРАЛЬНЫЕ / 2. ИСКУССТВЕННЫЕ)
+        if (item.section !== lastSection) {
+          lastSection = item.section;
+          const secTr = document.createElement('tr');
+          secTr.className = 'casing-section';
+          secTr.innerHTML = `
+            <td colspan="3">
+              ${item.section}
+            </td>
+          `;
+          referenceTableBody.appendChild(secTr);
+        }
+
+        // Подзаголовок для искусственных оболочек (Коллагеновые, Целлюлозные и т.д.)
+        if (item.section === '2. ИСКУССТВЕННЫЕ' && item.subsection !== lastSubsection) {
+          lastSubsection = item.subsection;
+          const subTr = document.createElement('tr');
+          subTr.className = 'casing-subsection';
+          subTr.innerHTML = `
+            <td colspan="3">
+              ${item.subsection}
+            </td>
+          `;
+          referenceTableBody.appendChild(subTr);
+        }
+
+        const tr = document.createElement('tr');
+        tr.dataset.casingId = item.id;
+        tr.innerHTML = `
+          <td>
+            <button type="button" class="casing-row-button">${item.name} <span class="casing-muted">${item.caliber}</span></button>
+          </td>
+          <td>${item.unitLabel}</td>
+          <td class="casing-cell-value">${formatRu(item.minKg, 2)} – ${formatRu(item.maxKg, 2)} кг</td>
+        `;
+
+        tr.addEventListener('click', () => {
+          state.casingId = item.id;
+          // Если в верхнем селекте выбрана другая категория, синхронизируем, чтобы пункт был виден
+          if (state.filterKey !== 'ALL' && state.filterKey !== item.filterKey) {
+            state.filterKey = 'ALL';
+            categoryFilterSelect.value = 'ALL';
+            updateQuickFilterStyles();
+            populateCasingDropdown();
+          } else {
+            casingSelect.value = item.id;
+          }
+          recalculate();
+          // Плавная прокрутка к калькулятору на мобильных экранах
+          if (window.innerWidth < 1024) {
+            window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+          }
+        });
+
+        referenceTableBody.appendChild(tr);
+      });
+      highlightSelectedRowInTable();
+    }
+
+    function highlightSelectedRowInTable() {
+      referenceTableBody.querySelectorAll('tr[data-casing-id]').forEach((row) => {
+        const isSelected = row.dataset.casingId === state.casingId;
+        row.classList.toggle('casing-selected', isSelected);
+        row.querySelector('button').setAttribute('aria-pressed', isSelected);
+      });
+    }
+
+    // Формирование текста для кнопки «Копировать расчёт»
+    function buildSummaryText() {
+      const casing = getSelectedCasing();
+      const ratio = state.densityPct / 100;
+      const currentCapacityKg = casing.minKg + (casing.maxKg - casing.minKg) * ratio;
+      const farceGrams = Math.max(0, parseFloat(farceInput.value) || 0);
+      const wastePct = Math.max(0, parseFloat(wastePctInput.value) || 0);
+
+      const lines = [
+        `РАСЧЁТ ОБОЛОЧКИ`,
+        `Оболочка: ${casing.name} (${casing.caliber})`,
+        `Раздел: ${casing.section === '1. НАТУРАЛЬНЫЕ' ? 'Натуральные' : casing.subsection}`,
+        `Фаршеёмкость (${casing.unitLabel}): ${formatRu(currentCapacityKg, 2)} кг (норма ${formatRu(casing.minKg, 2)}–${formatRu(casing.maxKg, 2)} кг, плотность ${state.densityPct}%)`,
+        `Исходный объём фарша: ${farceGrams} г`
+      ];
+
+      if (casing.unitType === 'meter') {
+        const batonWeightGrams = Math.max(0, parseFloat(batonWeightInput.value) || 0);
+        const allowanceCm = Math.max(0, parseFloat(allowanceInput.value) || 0);
+        const gramsPerCm = (currentCapacityKg * 1000) / 100;
+        const batonsCount = batonWeightGrams > 0 ? Math.ceil(farceGrams / batonWeightGrams) : 0;
+        const cleanLenCm = gramsPerCm > 0 ? batonWeightGrams / gramsPerCm : 0;
+        const cutLenCm = cleanLenCm + allowanceCm;
+        const totalMeters = ((cutLenCm * batonsCount) / 100) * (1 + wastePct / 100);
+
+        lines.push(`Вес 1 батона: ${batonWeightGrams} г`);
+        lines.push(`Количество батонов: ${batonsCount} шт.`);
+        lines.push(`Чистая длина 1 батона: ${formatRu(cleanLenCm, 1)} см`);
+        lines.push(`Полная длина отрезка на 1 батон (с припуском ${formatRu(allowanceCm, 1)} см): ${formatRu(cutLenCm, 1)} см`);
+        lines.push(`ИТОГО оболочки на партию: ${formatRu(totalMeters, 2)} м${wastePct > 0 ? ` (с запасом ${wastePct}%)` : ''}`);
+      } else {
+        const capacityGrams = currentCapacityKg * 1000;
+        const pieces = capacityGrams > 0 ? Math.ceil((farceGrams / capacityGrams) * (1 + wastePct / 100)) : 0;
+        const avgLoad = pieces > 0 ? Math.round(farceGrams / pieces) : 0;
+        lines.push(`Необходимое количество (${casing.unitLabel}): ${pieces} шт.`);
+        lines.push(`Средняя загрузка на единицу: ~${avgLoad} г`);
+      }
+
+      return lines.join('\n');
+    }
+
+    let toastTimer;
+
+    function copyCalculation() {
+      const field = document.getElementById('copyFallback');
+      field.value = buildSummaryText();
+      field.hidden = false;
+      field.focus();
+      field.select();
+
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch {
+        // Встроенный браузер может запретить автоматическое копирование.
+      }
+      clearTimeout(toastTimer);
+      if (copied) {
+        field.hidden = true;
+        copyBtn.focus();
+        toastBox.textContent = 'Расчёт скопирован.';
+        toastTimer = setTimeout(() => toastBox.classList.add('hidden'), 2600);
+      } else {
+        toastBox.textContent = 'Копирование недоступно. Текст расчёта выделен.';
+      }
+      toastBox.classList.remove('hidden');
+    }
+
+    function resetAll() {
+      clearTimeout(toastTimer);
+      toastBox.classList.add('hidden');
+      document.getElementById('copyFallback').hidden = true;
+      state.filterKey = DEFAULTS.filterKey;
+      state.casingId = DEFAULTS.casingId;
+      state.densityPct = DEFAULTS.densityPct;
+      state.searchQuery = '';
+
+      categoryFilterSelect.value = DEFAULTS.filterKey;
+      tableSearchInput.value = '';
+      farceInput.value = String(DEFAULTS.farceGrams);
+      batonWeightInput.value = String(DEFAULTS.batonWeightGrams);
+      allowanceInput.value = String(DEFAULTS.allowanceCm);
+      wastePctInput.value = String(DEFAULTS.wastePct);
+
+      updateQuickFilterStyles();
+      populateCasingDropdown();
+      renderReferenceTable();
+      recalculate();
+    }
+
+    // Привязка событий
+    categoryFilterSelect.addEventListener('change', (e) => {
+      setCategoryFilter(e.target.value);
+    });
+
+    casingSelect.addEventListener('change', (e) => {
+      state.casingId = e.target.value;
+      recalculate();
+    });
+
+    densitySlider.addEventListener('input', (e) => {
+      state.densityPct = Number(e.target.value);
+      recalculate();
+    });
+
+    densityPresetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.densityPct = Number(btn.dataset.density);
+        recalculate();
+      });
+    });
+
+    [farceInput, batonWeightInput, allowanceInput, wastePctInput].forEach((el) => {
+      el.addEventListener('input', recalculate);
+      el.addEventListener('change', recalculate);
+    });
+
+    tableSearchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderReferenceTable();
+    });
+
+    copyBtn.addEventListener('click', copyCalculation);
+    resetBtn.addEventListener('click', resetAll);
+
+    // Первый запуск
+    initCategoryControls();
+    updateQuickFilterStyles();
+    populateCasingDropdown();
+    renderReferenceTable();
+    recalculate();
+  </script>
+</body>
+</html>

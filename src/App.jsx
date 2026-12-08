@@ -8,6 +8,7 @@ import {
   Icon28HomeOutline, Icon28SearchOutline, Icon28BookmarkOutline,
   Icon28BookmarkAddOutline, Icon28BookmarkCheckOutline, Icon24SearchOutline,
   Icon28ListCheckOutline, Icon28SettingsOutline, Icon28FireOutline, Icon28NotebookCheckOutline,
+  Icon28ListNumberOutline, Icon28BookSpreadOutline,
 } from '@vkontakte/icons';
 import bundled from './data.json';
 import { isAdmin, loadCloudData } from './cloud.js';
@@ -35,6 +36,20 @@ const EXTRA_TOOLS = [
     description: 'Усушка, климат и сроки',
     icon: Icon28NotebookCheckOutline,
     sandbox: 'allow-scripts allow-same-origin allow-forms',
+  },
+  {
+    id: 'sausage-batons',
+    title: 'Калькулятор батонов',
+    description: 'Количество батонов и метраж оболочки',
+    icon: Icon28ListNumberOutline,
+    sandbox: 'allow-scripts',
+  },
+  {
+    id: 'casing-capacity',
+    title: 'Фаршеёмкость оболочек',
+    description: 'Расчёт расхода и справочник оболочек',
+    icon: Icon28BookSpreadOutline,
+    sandbox: 'allow-scripts',
   },
 ];
 // всё, что считается из списка материалов (из облака или встроенного)

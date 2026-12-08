@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор колбасных батонов и оболочки</title>
+  <link rel="stylesheet" href="./tool-theme.css">
+  <link rel="stylesheet" href="./casing-tools.css">
+</head>
+<body class="tool-page casing-tool">
+  <main class="casing-main">
+    <header class="casing-toolbar">
+      <h1 class="tool-screen-title">Калькулятор колбасных батонов и оболочки</h1>
+      <img src="./logo-white.svg" alt="По-домашнему">
+      <div class="casing-actions">
+        <button type="button" id="resetBtn">Сбросить</button>
+      </div>
+    </header>
+
+    <div class="casing-grid">
+      <section class="casing-panel" aria-labelledby="inputTitle">
+        <h2 id="inputTitle">Исходные данные</h2>
+        <div class="casing-fields">
+          <div class="casing-field">
+            <label for="farceInput">Масса фарша, г</label>
+            <input id="farceInput" type="number" value="4400" min="0" step="10">
+          </div>
+          <div class="casing-field">
+            <label for="batonWeightInput">Желаемый вес батона, г</label>
+            <input id="batonWeightInput" type="number" value="500" min="0" step="10">
+          </div>
+          <div class="casing-field">
+            <label for="diameterSelect">Набивочный диаметр, мм</label>
+            <select id="diameterSelect">
+              <option value="45">45</option>
+              <option value="50">50</option>
+              <option value="55">55</option>
+              <option value="60" selected>60</option>
+              <option value="65">65</option>
+              <option value="70">70</option>
+              <option value="80">80</option>
+              <option value="90">90</option>
+              <option value="100">100</option>
+              <option value="120">120</option>
+            </select>
+          </div>
+          <div class="casing-field">
+            <label for="allowanceInput">Припуск на завязывание, см</label>
+            <input id="allowanceInput" type="number" value="7" min="0" step="0.5">
+          </div>
+        </div>
+      </section>
+
+      <section class="casing-panel" aria-labelledby="resultTitle">
+        <h2 id="resultTitle">Результаты расчёта</h2>
+        <dl class="casing-results">
+          <div class="casing-result">
+            <dt>Количество батонов, шт.</dt>
+            <dd id="outBatonsCount"></dd>
+          </div>
+          <div class="casing-result">
+            <dt>Чистая длина батона, см</dt>
+            <dd id="outCleanLength"></dd>
+          </div>
+          <div class="casing-result">
+            <dt>Длина отрезка с припуском, см</dt>
+            <dd id="outFullCutLength"></dd>
+          </div>
+          <div class="casing-result casing-result-total">
+            <dt>Оболочка на всю партию, м</dt>
+            <dd id="outTotalMeters"></dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="casing-panel" aria-labelledby="matrixTitle">
+      <div class="casing-table-head">
+        <h2 id="matrixTitle">Таблица веса батона, г</h2>
+        <div class="casing-legend">Золотым отмечен выбранный диаметр</div>
+      </div>
+      <div class="casing-scroll casing-matrix" tabindex="0" role="region" aria-labelledby="matrixTitle">
+        <table id="dataMatrixTable"></table>
+      </div>
+    </section>
+  </main>
+  <script>
+    // Значения по умолчанию как в листе «Расчет оболочки»
+    const DEFAULTS = {
+      farce: 4400,
+      batonWeight: 500,
+      diameter: 60,
+      allowance: 7
+    };
+
+    // Диаметры (мм) из шапки таблицы
+    const DIAMETERS = [45, 50, 55, 60, 65, 70, 80, 90, 100, 120];
+
+    // Длины (см) от 20 до 100 с шагом 5
+    const LENGTHS = [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100];
+
+    // Точные значения строки 100 см (г на 100 см) для каждого диаметра
+    const ROW_100_CM = {
+      45: 1380,
+      50: 1460,
+      55: 1810,
+      60: 2260,
+      65: 2440,
+      70: 2900,
+      80: 3440,
+      90: 4420,
+      100: 5340,
+      120: 6800
+    };
+
+    // Матрица «Данные таблицы» (длина в см -> { диаметр в мм: вес в г })
+    const MATRIX_DATA = {
+      20:  { 45: 190,  50: 200,  55: 210 },
+      25:  { 45: 270,  50: 280,  55: 310,  60: 430 },
+      30:  { 45: 350,  50: 370,  55: 410,  60: 570,  65: 640,  70: 670,  80: 860,  90: 950 },
+      35:  { 45: 430,  50: 460,  55: 510,  60: 710,  65: 780,  70: 860,  80: 1020, 90: 1270, 100: 1500 },
+      40:  { 45: 510,  50: 550,  55: 610,  60: 850,  65: 940,  70: 1060, 80: 1220, 90: 1600, 100: 1900, 120: 2260 },
+      45:  { 45: 590,  50: 640,  55: 710,  60: 990,  65: 1080, 70: 1250, 80: 1480, 90: 1900, 100: 2280, 120: 2810 },
+      50:  { 45: 670,  50: 730,  55: 810,  60: 1130, 65: 1220, 70: 1450, 80: 1720, 90: 2210, 100: 2670, 120: 3400 },
+      55:  { 45: 750,  50: 800,  55: 910,  60: 1250, 65: 1340, 70: 1600, 80: 1890, 90: 2430, 100: 2940, 120: 3740 },
+      60:  { 45: 830,  50: 880,  55: 1010, 60: 1360, 65: 1460, 70: 1740, 80: 2060, 90: 2650, 100: 3200, 120: 4080 },
+      65:  { 45: 900,  50: 950,  55: 1110, 60: 1470, 65: 1590, 70: 1890, 80: 2240, 90: 2870, 100: 3470, 120: 4420 },
+      70:  { 45: 970,  50: 1020, 55: 1210, 60: 1590, 65: 1710, 70: 2030, 80: 2410, 90: 3090, 100: 3740, 120: 4760 },
+      75:  { 45: 1040, 50: 1100, 55: 1310, 60: 1700, 65: 1830, 70: 2180, 80: 2580, 90: 3320, 100: 4010, 120: 5100 },
+      80:  { 45: 1110, 50: 1170, 55: 1410, 60: 1810, 65: 1950, 70: 2320, 80: 2750, 90: 3540, 100: 4270, 120: 5440 },
+      85:  { 45: 1180, 50: 1240, 55: 1510, 60: 1920, 65: 2080, 70: 2470, 80: 2920, 90: 3760, 100: 4540, 120: 5780 },
+      90:  { 45: 1250, 50: 1310, 55: 1610, 60: 2030, 65: 2200, 70: 2610, 80: 3100, 90: 3980, 100: 4810, 120: 6120 },
+      95:  { 45: 1310, 50: 1390, 55: 1710, 60: 2150, 65: 2320, 70: 2780, 80: 3270, 90: 4200, 100: 5070, 120: 6460 },
+      100: { 45: 1380, 50: 1460, 55: 1810, 60: 2260, 65: 2440, 70: 2900, 80: 3440, 90: 4420, 100: 5340, 120: 6800 }
+    };
+
+    const farceInput = document.getElementById('farceInput');
+    const batonWeightInput = document.getElementById('batonWeightInput');
+    const diameterSelect = document.getElementById('diameterSelect');
+    const allowanceInput = document.getElementById('allowanceInput');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const outBatonsCount = document.getElementById('outBatonsCount');
+    const outCleanLength = document.getElementById('outCleanLength');
+    const outFullCutLength = document.getElementById('outFullCutLength');
+    const outTotalMeters = document.getElementById('outTotalMeters');
+    const dataMatrixTable = document.getElementById('dataMatrixTable');
+
+    // Форматирование числа с запятой и заданным количеством знаков после запятой
+    function formatNum(value, decimals) {
+      return Number(value).toLocaleString('ru-RU', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    // Отрисовка таблицы «Данные таблицы» с подсветкой столбца диаметра и строки 100 см
+    function renderTable(selectedDiameter) {
+      let html = '<thead><tr><th scope="col">Длина, см / Ø, мм</th>';
+      DIAMETERS.forEach((diameter) => {
+        const className = diameter === selectedDiameter ? 'casing-column' : '';
+        html += `<th scope="col" class="${className}">${diameter}</th>`;
+      });
+      html += '</tr></thead><tbody>';
+
+      LENGTHS.forEach((length) => {
+        html += `<tr class="${length === 100 ? 'casing-meter' : ''}"><th scope="row">${length}</th>`;
+        DIAMETERS.forEach((diameter) => {
+          const className = diameter === selectedDiameter ? 'casing-column' : '';
+          html += `<td class="${className}">${MATRIX_DATA[length]?.[diameter] ?? ''}</td>`;
+        });
+        html += '</tr>';
+      });
+
+      dataMatrixTable.innerHTML = html + '</tbody>';
+    }
+
+    // Мгновенный расчёт по формулам Excel
+    function calculate() {
+      try {
+        const rawFarce = parseFloat(farceInput.value);
+        const rawBaton = parseFloat(batonWeightInput.value);
+        const diameter = parseInt(diameterSelect.value, 10);
+        const rawAllowance = parseFloat(allowanceInput.value);
+
+        const farce = Number.isFinite(rawFarce) && rawFarce > 0 ? rawFarce : 0;
+        const batonWeight = Number.isFinite(rawBaton) && rawBaton > 0 ? rawBaton : 0;
+        const allowance = Number.isFinite(rawAllowance) && rawAllowance >= 0 ? rawAllowance : 0;
+
+        // 1. Количество батонов (шт): ROUNDUP(вес_фарша / вес_батона, 0)
+        const batonsCount = batonWeight > 0 && farce > 0 ? Math.ceil(farce / batonWeight) : 0;
+
+        // 2. Чистая длина одного батона (см): вес_батона / (значение_в_строке_100_см / 100)
+        const row100Value = ROW_100_CM[diameter] ?? ROW_100_CM[DEFAULTS.diameter];
+        const gramsPerCm = row100Value / 100;
+        const cleanLength = batonWeight > 0 && gramsPerCm > 0 ? batonWeight / gramsPerCm : 0;
+
+        // 3. Полная длина отрезка оболочки на 1 батон (см): чистая_длина + припуск
+        const fullCutLength = cleanLength + allowance;
+
+        // 4. Общая длина оболочки на всю партию (м): (полная_длина_на_1_батон * количество_батонов) / 100
+        const totalMeters = (fullCutLength * batonsCount) / 100;
+
+        outBatonsCount.textContent = String(batonsCount);
+        outCleanLength.textContent = formatNum(cleanLength, 1);
+        outFullCutLength.textContent = formatNum(fullCutLength, 1);
+        outTotalMeters.textContent = formatNum(totalMeters, 1);
+
+        renderTable(diameter);
+      } catch (err) {
+        outBatonsCount.textContent = '0';
+        outCleanLength.textContent = '0,0';
+        outFullCutLength.textContent = '0,0';
+        outTotalMeters.textContent = '0,0';
+      }
+    }
+
+    // Сброс всех полей к значениям по умолчанию
+    function resetCalculator() {
+      farceInput.value = String(DEFAULTS.farce);
+      batonWeightInput.value = String(DEFAULTS.batonWeight);
+      diameterSelect.value = String(DEFAULTS.diameter);
+      allowanceInput.value = String(DEFAULTS.allowance);
+      calculate();
+    }
+
+    // Слушатели мгновенного пересчёта
+    [farceInput, batonWeightInput, allowanceInput].forEach((el) => {
+      el.addEventListener('input', calculate);
+      el.addEventListener('change', calculate);
+    });
+
+    diameterSelect.addEventListener('change', calculate);
+    resetBtn.addEventListener('click', resetCalculator);
+
+    // Первичный расчёт при загрузке
+    calculate();
+  </script>
+</body>
+</html>
