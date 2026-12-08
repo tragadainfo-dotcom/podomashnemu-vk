@@ -25,7 +25,7 @@
   gap: 14px;
 }
 
-.casing-toolbar, .casing-table-head, .casing-line, .casing-field, .casing-result {
+.casing-toolbar, .casing-line, .casing-field, .casing-result {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -33,7 +33,7 @@
 }
 
 .casing-toolbar img { height: 42px; width: auto; }
-.casing-actions, .casing-legend {
+.casing-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -61,7 +61,7 @@
   border-radius: 50%;
   background: var(--tool-gold);
 }
-.casing-panel > :is(h2, .casing-table-head, .casing-line) { margin-bottom: 12px; }
+.casing-panel > :is(h2, .casing-line) { margin-bottom: 12px; }
 
 .casing-fields, .casing-results { display: grid; gap: 0; }
 .casing-fields > *, .casing-results > * { padding-block: 9px; }
@@ -91,7 +91,7 @@
   color: var(--tool-ink);
 }
 
-.casing-muted, .casing-legend { color: var(--tool-muted); font-size: 13px; }
+.casing-muted { color: var(--tool-muted); font-size: 13px; }
 .casing-badge {
   padding: 3px 8px;
   border-radius: var(--tool-control-radius);
@@ -109,18 +109,6 @@
 }
 .casing-result-total dd { color: var(--tool-gold); font-size: 24px; }
 
-.casing-table-head { flex-wrap: wrap; }
-.casing-scroll { overflow: auto; border: 1px solid var(--casing-rule); border-radius: var(--tool-control-radius); }
-.casing-scroll:focus-visible { outline: 2px solid var(--tool-gold); outline-offset: 2px; }
-.casing-scroll table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.casing-scroll :is(th, td) { padding: 7px 10px; border-bottom: 1px solid var(--casing-rule); text-align: start; }
-.casing-scroll thead { background: var(--tool-raised); }
-.casing-matrix table { min-width: 650px; }
-.casing-matrix :is(td, th) { text-align: end; }
-.casing-matrix th:first-child { white-space: nowrap; text-align: start; }
-.casing-scroll .casing-column { background: var(--casing-gold-tint); color: var(--tool-gold); }
-.casing-meter { background: #352a20; }
-.casing-meter .casing-column { background: #523e24; }
 .casing-tool #toastBox { width: min(100%, 32rem); justify-self: end; }
 .casing-tool #copyFallback { width: 100%; min-height: 7rem; }
 
