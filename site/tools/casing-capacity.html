@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Калькулятор и справочник фаршеёмкости оболочек</title>
+  <title>Фаршеёмкость оболочек</title>
   <link rel="stylesheet" href="./tool-theme.css">
   <link rel="stylesheet" href="./casing-tools.css">
 </head>
 <body class="tool-page casing-tool">
   <main class="casing-main">
     <header class="casing-toolbar">
-      <h1 class="tool-screen-title">Калькулятор и справочник фаршеёмкости оболочек</h1>
+      <h1 class="tool-screen-title">Фаршеёмкость оболочек</h1>
       <img src="./logo-white.svg" alt="По-домашнему">
       <div class="casing-actions">
         <button type="button" class="casing-primary" id="copyBtn">Копировать расчёт</button>
@@ -32,7 +32,6 @@
           <div class="casing-select">
             <label for="casingSelect">Вид оболочки и калибр</label>
             <select id="casingSelect"></select>
-            <p id="casingMetaBadge" class="casing-muted"></p>
           </div>
           <div class="casing-density">
             <div class="casing-line">
@@ -126,26 +125,6 @@
       </section>
     </div>
 
-    <section class="casing-panel" aria-labelledby="referenceTitle">
-      <div class="casing-table-head">
-        <h2 id="referenceTitle">Справочник оболочек</h2>
-        <input id="tableSearchInput" type="search" aria-label="Поиск по названию или калибру" placeholder="Поиск по названию или калибру">
-      </div>
-      <div id="quickFilterBar" class="casing-filters" role="group" aria-label="Тип оболочки"></div>
-      <div class="casing-scroll casing-reference" tabindex="0" role="region" aria-labelledby="referenceTitle">
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Вид оболочки и калибр</th>
-              <th scope="col">Ед. расчёта</th>
-              <th scope="col" class="casing-cell-value">Фаршеёмкость</th>
-            </tr>
-          </thead>
-          <tbody id="referenceTableBody"></tbody>
-        </table>
-      </div>
-      <p class="casing-muted casing-note">Меньшее значение подходит для фарша варёных колбас. Большее — для более плотной набивки копчёных и сыровяленых колбас.</p>
-    </section>
   </main>
   <script>
     // Полная база оболочек строго по справочной таблице
@@ -672,14 +651,12 @@
     let state = {
       filterKey: DEFAULTS.filterKey,
       casingId: DEFAULTS.casingId,
-      densityPct: DEFAULTS.densityPct,
-      searchQuery: ''
+      densityPct: DEFAULTS.densityPct
     };
 
     // Ссылки на DOM-элементы
     const categoryFilterSelect = document.getElementById('categoryFilterSelect');
     const casingSelect = document.getElementById('casingSelect');
-    const casingMetaBadge = document.getElementById('casingMetaBadge');
     const densitySlider = document.getElementById('densitySlider');
     const densityPercentLabel = document.getElementById('densityPercentLabel');
     const sliderMinLabel = document.getElementById('sliderMinLabel');
@@ -724,11 +701,6 @@
     const pieceLengthNoteRow = document.getElementById('pieceLengthNoteRow');
     const resPieceTotalLength = document.getElementById('resPieceTotalLength');
 
-    // Элементы нижней справочной таблицы
-    const quickFilterBar = document.getElementById('quickFilterBar');
-    const tableSearchInput = document.getElementById('tableSearchInput');
-    const referenceTableBody = document.getElementById('referenceTableBody');
-
     const copyBtn = document.getElementById('copyBtn');
     const resetBtn = document.getElementById('resetBtn');
     const toastBox = document.getElementById('toastBox');
@@ -744,7 +716,7 @@
       return CASINGS_DATA.find((item) => item.id === state.casingId) || CASINGS_DATA[0];
     }
 
-    // Инициализация селекта категорий и панели быстрых фильтров
+    // Инициализация списка категорий
     function initCategoryControls() {
       categoryFilterSelect.innerHTML = '';
       FILTER_CATEGORIES.forEach((cat) => {
@@ -757,33 +729,12 @@
         opt.textContent = `${cat.label} (${count})`;
         categoryFilterSelect.appendChild(opt);
       });
-
-      quickFilterBar.innerHTML = '';
-      FILTER_CATEGORIES.forEach((cat) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.dataset.filterKey = cat.key;
-        btn.textContent = cat.label;
-        btn.className = 'quick-filter-btn';
-        btn.addEventListener('click', () => {
-          setCategoryFilter(cat.key);
-        });
-        quickFilterBar.appendChild(btn);
-      });
-    }
-
-    function updateQuickFilterStyles() {
-      document.querySelectorAll('.quick-filter-btn').forEach((btn) => {
-        btn.setAttribute('aria-pressed', btn.dataset.filterKey === state.filterKey);
-      });
     }
 
     function setCategoryFilter(newKey) {
       state.filterKey = newKey;
       categoryFilterSelect.value = newKey;
-      updateQuickFilterStyles();
       populateCasingDropdown();
-      renderReferenceTable();
       recalculate();
     }
 
@@ -814,7 +765,7 @@
           items.forEach((item) => {
             const opt = document.createElement('option');
             opt.value = item.id;
-            opt.textContent = `${item.name} — ${item.caliber} (${formatRu(item.minKg, 2)}–${formatRu(item.maxKg, 2)} кг / ${item.unitLabel})`;
+            opt.textContent = `${item.name} — ${item.caliber}`;
             optgroup.appendChild(opt);
           });
           casingSelect.appendChild(optgroup);
@@ -823,7 +774,7 @@
         filtered.forEach((item) => {
           const opt = document.createElement('option');
           opt.value = item.id;
-          opt.textContent = `${item.name} — ${item.caliber} (${formatRu(item.minKg, 2)}–${formatRu(item.maxKg, 2)} кг / ${item.unitLabel})`;
+          opt.textContent = `${item.name} — ${item.caliber}`;
           casingSelect.appendChild(opt);
         });
       }
@@ -873,11 +824,6 @@
         const wasteMultiplier = 1 + wastePct / 100;
 
         updateDensityUI(casing, currentCapacityKg);
-
-        const groupPath = casing.section === '1. НАТУРАЛЬНЫЕ'
-          ? '1. Натуральные'
-          : `2. Искусственные → ${casing.subsection}`;
-        casingMetaBadge.textContent = `Раздел: ${groupPath} • Единица расчёта: ${casing.unitLabel}`;
 
         if (casing.unitType === 'meter') {
           // Метражный режим
@@ -995,107 +941,9 @@
             pieceLengthNoteRow.classList.add('hidden');
           }
         }
-
-        highlightSelectedRowInTable();
       } catch (err) {
         console.error('Ошибка расчёта:', err);
       }
-    }
-
-    // Отрисовка нижней справочной таблицы с заголовками разделов и подразделов
-    function renderReferenceTable() {
-      const query = state.searchQuery.trim().toLowerCase();
-
-      const visibleItems = CASINGS_DATA.filter((item) => {
-        const matchesCat = state.filterKey === 'ALL' || item.filterKey === state.filterKey;
-        if (!matchesCat) return false;
-        if (!query) return true;
-        const searchable = `${item.name} ${item.caliber} ${item.subsection} ${item.section}`.toLowerCase();
-        return searchable.includes(query);
-      });
-
-      referenceTableBody.innerHTML = '';
-
-      if (visibleItems.length === 0) {
-        const emptyRow = document.createElement('tr');
-        emptyRow.innerHTML = `
-          <td colspan="3" class="casing-muted">
-            По вашему запросу оболочки не найдены. Попробуйте изменить фильтр или строку поиска.
-          </td>
-        `;
-        referenceTableBody.appendChild(emptyRow);
-        return;
-      }
-
-      let lastSection = '';
-      let lastSubsection = '';
-
-      visibleItems.forEach((item) => {
-        // Заголовок главного раздела (1. НАТУРАЛЬНЫЕ / 2. ИСКУССТВЕННЫЕ)
-        if (item.section !== lastSection) {
-          lastSection = item.section;
-          const secTr = document.createElement('tr');
-          secTr.className = 'casing-section';
-          secTr.innerHTML = `
-            <td colspan="3">
-              ${item.section}
-            </td>
-          `;
-          referenceTableBody.appendChild(secTr);
-        }
-
-        // Подзаголовок для искусственных оболочек (Коллагеновые, Целлюлозные и т.д.)
-        if (item.section === '2. ИСКУССТВЕННЫЕ' && item.subsection !== lastSubsection) {
-          lastSubsection = item.subsection;
-          const subTr = document.createElement('tr');
-          subTr.className = 'casing-subsection';
-          subTr.innerHTML = `
-            <td colspan="3">
-              ${item.subsection}
-            </td>
-          `;
-          referenceTableBody.appendChild(subTr);
-        }
-
-        const tr = document.createElement('tr');
-        tr.dataset.casingId = item.id;
-        tr.innerHTML = `
-          <td>
-            <button type="button" class="casing-row-button">${item.name} <span class="casing-muted">${item.caliber}</span></button>
-          </td>
-          <td>${item.unitLabel}</td>
-          <td class="casing-cell-value">${formatRu(item.minKg, 2)} – ${formatRu(item.maxKg, 2)} кг</td>
-        `;
-
-        tr.addEventListener('click', () => {
-          state.casingId = item.id;
-          // Если в верхнем селекте выбрана другая категория, синхронизируем, чтобы пункт был виден
-          if (state.filterKey !== 'ALL' && state.filterKey !== item.filterKey) {
-            state.filterKey = 'ALL';
-            categoryFilterSelect.value = 'ALL';
-            updateQuickFilterStyles();
-            populateCasingDropdown();
-          } else {
-            casingSelect.value = item.id;
-          }
-          recalculate();
-          // Плавная прокрутка к калькулятору на мобильных экранах
-          if (window.innerWidth < 1024) {
-            window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-          }
-        });
-
-        referenceTableBody.appendChild(tr);
-      });
-      highlightSelectedRowInTable();
-    }
-
-    function highlightSelectedRowInTable() {
-      referenceTableBody.querySelectorAll('tr[data-casing-id]').forEach((row) => {
-        const isSelected = row.dataset.casingId === state.casingId;
-        row.classList.toggle('casing-selected', isSelected);
-        row.querySelector('button').setAttribute('aria-pressed', isSelected);
-      });
     }
 
     // Формирование текста для кнопки «Копировать расчёт»
@@ -1173,18 +1021,14 @@
       state.filterKey = DEFAULTS.filterKey;
       state.casingId = DEFAULTS.casingId;
       state.densityPct = DEFAULTS.densityPct;
-      state.searchQuery = '';
 
       categoryFilterSelect.value = DEFAULTS.filterKey;
-      tableSearchInput.value = '';
       farceInput.value = String(DEFAULTS.farceGrams);
       batonWeightInput.value = String(DEFAULTS.batonWeightGrams);
       allowanceInput.value = String(DEFAULTS.allowanceCm);
       wastePctInput.value = String(DEFAULTS.wastePct);
 
-      updateQuickFilterStyles();
       populateCasingDropdown();
-      renderReferenceTable();
       recalculate();
     }
 
@@ -1215,19 +1059,12 @@
       el.addEventListener('change', recalculate);
     });
 
-    tableSearchInput.addEventListener('input', (e) => {
-      state.searchQuery = e.target.value;
-      renderReferenceTable();
-    });
-
     copyBtn.addEventListener('click', copyCalculation);
     resetBtn.addEventListener('click', resetAll);
 
     // Первый запуск
     initCategoryControls();
-    updateQuickFilterStyles();
     populateCasingDropdown();
-    renderReferenceTable();
     recalculate();
   </script>
 </body>

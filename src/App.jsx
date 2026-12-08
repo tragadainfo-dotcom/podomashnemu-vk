@@ -47,7 +47,7 @@ const EXTRA_TOOLS = [
   {
     id: 'casing-capacity',
     title: 'Фаршеёмкость оболочек',
-    description: 'Расчёт расхода и справочник оболочек',
+    description: 'Расчёт расхода по плотности набивки',
     icon: Icon28BookSpreadOutline,
     sandbox: 'allow-scripts',
   },

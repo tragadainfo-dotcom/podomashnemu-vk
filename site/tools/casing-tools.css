@@ -33,7 +33,7 @@
 }
 
 .casing-toolbar img { height: 42px; width: auto; }
-.casing-actions, .casing-filters, .casing-legend {
+.casing-actions, .casing-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -110,8 +110,6 @@
 .casing-result-total dd { color: var(--tool-gold); font-size: 24px; }
 
 .casing-table-head { flex-wrap: wrap; }
-.casing-table-head input { width: min(100%, 260px); }
-.casing-filters { margin-bottom: 10px; }
 .casing-scroll { overflow: auto; border: 1px solid var(--casing-rule); border-radius: var(--tool-control-radius); }
 .casing-scroll:focus-visible { outline: 2px solid var(--tool-gold); outline-offset: 2px; }
 .casing-scroll table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -120,25 +118,9 @@
 .casing-matrix table { min-width: 650px; }
 .casing-matrix :is(td, th) { text-align: end; }
 .casing-matrix th:first-child { white-space: nowrap; text-align: start; }
-.casing-reference table { min-width: 410px; }
-.casing-reference .casing-cell-value { white-space: nowrap; text-align: end; }
-.casing-scroll .casing-column, .casing-reference .casing-selected { background: var(--casing-gold-tint); color: var(--tool-gold); }
-.casing-meter, .casing-section { background: #352a20; }
+.casing-scroll .casing-column { background: var(--casing-gold-tint); color: var(--tool-gold); }
+.casing-meter { background: #352a20; }
 .casing-meter .casing-column { background: #523e24; }
-.casing-subsection { background: var(--tool-raised); }
-.casing-reference tr[data-casing-id] { cursor: pointer; }
-.casing-reference tr[data-casing-id]:hover { background: var(--tool-raised); }
-.casing-tool button.casing-row-button {
-  padding: 0;
-  min-height: 36px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: inherit;
-  font-weight: 700;
-  text-align: start;
-}
-.casing-note { margin-top: 10px !important; }
 .casing-tool #toastBox { width: min(100%, 32rem); justify-self: end; }
 .casing-tool #copyFallback { width: 100%; min-height: 7rem; }
 
