@@ -4,58 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Посол: два калькулятора</title>
+<link rel="stylesheet" href="./tool-ui.css?v=flow28">
+<script defer src="./tool-swipe.js?v=unified25"></script>
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;color-scheme:dark;background:#161616;color:#fff;font:16px/1.35 system-ui,-apple-system,sans-serif}
 body{display:flex;flex-direction:column;padding:0}
 header{padding:9px 10px max(8px,env(safe-area-inset-bottom));flex:none}
-nav{max-width:720px;margin:auto;display:grid;grid-template-columns:1fr 1fr;position:relative;isolation:isolate;background:#2b2926;border-radius:12px;padding:3px;touch-action:pan-y}
-nav::before{content:"";position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)/2);background:#ffc64f;border-radius:9px;transform:translateX(calc(var(--i,0)*100%));transition:transform .2s ease;z-index:-1}
-button{background:none;border:0;color:inherit;min-height:44px;font:700 15px/1 system-ui;cursor:pointer}
-button[aria-pressed="true"]{color:#191511}
-button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:9px}
+#switcher{max-width:720px;margin-inline:auto}
 p{max-width:720px;margin:7px auto 0;font-size:12px;color:#cdcbc6}
 iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:#161616}
 [hidden]{display:none!important}
 @media(max-width:600px){header{padding:6px 10px 5px}p{font-size:11px;line-height:1.3;margin-top:5px}}
-@media(prefers-reduced-motion:reduce){nav::before{transition:none}}
+
 </style>
 </head>
-<body>
+<body class="tool-page">
 <header>
-<nav id="switcher" aria-label="Калькуляторы">
+<nav id="switcher" class="tool-switch" aria-label="Калькуляторы">
 <button type="button" aria-pressed="true" aria-controls="posol">Посол</button>
 <button type="button" aria-pressed="false" aria-controls="nitrit">Нитрит</button>
 </nav>
 <p>Исходные формулы. Пометки о нормах не проверены. Расчёт не подтверждает безопасность, балл риска не равен вероятности.</p>
 </header>
-<iframe id="posol" title="Исходный калькулятор посола" src="./curing-originals/posol.html?v=mobile2" sandbox="allow-scripts"></iframe>
+<iframe id="posol" title="Исходный калькулятор посола" src="./curing-originals/posol.html?v=swipe3" sandbox="allow-scripts"></iframe>
 <iframe id="nitrit" title="Исходный калькулятор нитрита" src="./curing-originals/nitrit.html?v=mobile2" sandbox="allow-scripts" hidden></iframe>
 <script>
 const nav=document.getElementById('switcher'),buttons=[...nav.querySelectorAll('button')];
-let selected=0, start=null, lastSwipe=-1000;
 function show(i){
- selected=i;nav.style.setProperty('--i',i);
  buttons.forEach((b,j)=>{
   b.setAttribute('aria-pressed',String(j===i));
   document.getElementById(b.getAttribute('aria-controls')).hidden=j!==i;
  });
 }
 buttons.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
-nav.addEventListener('keydown',e=>{
- if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
- e.preventDefault();show(e.key==='ArrowLeft'||e.key==='Home'?0:1);buttons[selected].focus()
-});
-nav.addEventListener('pointerdown',e=>{lastSwipe=-1000;if(e.pointerType==='touch')start=[e.pointerId,e.clientX,e.clientY]});
-nav.addEventListener('pointercancel',()=>{start=null});
-nav.addEventListener('pointerup',e=>{
- if(!start||start[0]!==e.pointerId)return;
- const [,x,y]=start;start=null;
- const dx=e.clientX-x,dy=e.clientY-y;
- if(Math.abs(dx)<26||Math.abs(dx)<1.3*Math.abs(dy))return;
- lastSwipe=performance.now();show(dx>0?1:0)
-});
-nav.addEventListener('click',e=>{if(e.detail&&performance.now()-lastSwipe<300){e.preventDefault();e.stopImmediatePropagation()}},true);
 </script>
 </body>
 </html>

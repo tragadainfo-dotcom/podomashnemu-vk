@@ -61,7 +61,9 @@
     }
   </style>
 <link rel="stylesheet" href="../tool-theme.css">
-<link rel="stylesheet" href="./pair-theme.css?v=mobile2">
+<link rel="stylesheet" href="../tool-ui.css?v=flow28">
+<link rel="stylesheet" href="./pair-theme.css?v=swipe3">
+<script defer src="../tool-swipe.js?v=unified25"></script>
 <script>
 if(window.Chart){
  Chart.defaults.color='#c1bbb0';
@@ -128,16 +130,16 @@ if(window.Chart){
     </section>
 
     <!-- Method Tabs -->
-    <section class="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
-      <button type="button" data-method="dry" class="method-tab tab-active flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-bold transition sm:text-sm">
+    <section class="mb-6 tool-switch tool-switch-compact" role="group" aria-label="Способ посола">
+      <button type="button" data-method="dry" aria-pressed="true" class="method-tab tab-active flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-bold transition sm:text-sm">
         <i data-lucide="sparkles" class="h-4 w-4 shrink-0"></i>
         <span>Сухой посол</span>
       </button>
-      <button type="button" data-method="wet" class="method-tab tab-inactive flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-bold transition sm:text-sm">
+      <button type="button" data-method="wet" aria-pressed="false" class="method-tab tab-inactive flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-bold transition sm:text-sm">
         <i data-lucide="droplets" class="h-4 w-4 shrink-0"></i>
         <span>Мокрый посол</span>
       </button>
-      <button type="button" data-method="injection" class="method-tab tab-inactive flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-bold transition sm:text-sm">
+      <button type="button" data-method="injection" aria-pressed="false" class="method-tab tab-inactive flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-bold transition sm:text-sm">
         <i data-lucide="syringe" class="h-4 w-4 shrink-0"></i>
         <span>Шприцевание</span>
       </button>
@@ -158,9 +160,9 @@ if(window.Chart){
           <div class="mb-4">
             <div class="mb-1.5 flex items-center justify-between">
               <label for="meat-weight" class="text-xs font-semibold text-slate-700">Вес мясного сырья</label>
-              <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
-                <button type="button" data-unit="kg" class="unit-btn rounded-md bg-white px-2 py-0.5 font-semibold text-slate-900 shadow-sm">кг</button>
-                <button type="button" data-unit="g" class="unit-btn rounded-md px-2 py-0.5 font-medium text-slate-500">г</button>
+              <div class="tool-switch tool-switch-compact curing-unit-switch" role="group" aria-label="Единицы массы">
+                <button type="button" data-unit="kg" aria-pressed="true" class="unit-btn rounded-md bg-white px-2 py-0.5 font-semibold text-slate-900 shadow-sm">кг</button>
+                <button type="button" data-unit="g" aria-pressed="false" class="unit-btn rounded-md px-2 py-0.5 font-medium text-slate-500">г</button>
               </div>
             </div>
             <div class="relative">
@@ -222,9 +224,9 @@ if(window.Chart){
           <!-- DRY: Cut type -->
           <div id="section-dry" class="space-y-3 border-t border-slate-100 pt-4">
             <label class="block text-xs font-semibold text-slate-700">Форма сырья для сухого посола</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" data-dryform="piece" class="dryform-btn rounded-xl border border-brand-600 bg-brand-50 px-3 py-2 text-xs font-bold text-brand-700">Цельный кусок</button>
-              <button type="button" data-dryform="mince" class="dryform-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600">Фарш / нарезка</button>
+            <div class="tool-switch tool-switch-compact" role="group" aria-label="Форма сырья">
+              <button type="button" data-dryform="piece" aria-pressed="true" class="dryform-btn rounded-xl border border-brand-600 bg-brand-50 px-3 py-2 text-xs font-bold text-brand-700">Цельный кусок</button>
+              <button type="button" data-dryform="mince" aria-pressed="false" class="dryform-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600">Фарш / нарезка</button>
             </div>
           </div>
 
@@ -250,9 +252,9 @@ if(window.Chart){
 
             <div>
               <label class="mb-1.5 block text-xs font-semibold text-slate-700">Режим досола после шприцевания</label>
-              <div class="grid grid-cols-2 gap-2">
-                <button type="button" data-injmode="vacuum" class="injmode-btn rounded-xl border border-brand-600 bg-brand-50 px-2.5 py-2 text-xs font-bold text-brand-700">В пакете / вакууме</button>
-                <button type="button" data-injmode="brine" class="injmode-btn rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600">В заливочном рассоле</button>
+              <div class="tool-switch tool-switch-compact" role="group" aria-label="Режим досола">
+                <button type="button" data-injmode="vacuum" aria-pressed="true" class="injmode-btn rounded-xl border border-brand-600 bg-brand-50 px-2.5 py-2 text-xs font-bold text-brand-700">В пакете / вакууме</button>
+                <button type="button" data-injmode="brine" aria-pressed="false" class="injmode-btn rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600">В заливочном рассоле</button>
               </div>
             </div>
 
@@ -750,9 +752,14 @@ if(window.Chart){
       function syncMethodUI() {
         document.querySelectorAll('.method-tab').forEach(btn => {
           const active = btn.dataset.method === state.method;
+          btn.setAttribute('aria-pressed', String(active));
           btn.classList.toggle('tab-active', active);
           btn.classList.toggle('tab-inactive', !active);
         });
+        document.querySelectorAll('.dryform-btn').forEach(btn =>
+          btn.setAttribute('aria-pressed', String(btn.dataset.dryform === state.dryForm)));
+        document.querySelectorAll('.injmode-btn').forEach(btn =>
+          btn.setAttribute('aria-pressed', String(btn.dataset.injmode === state.injMode)));
         el('section-dry').classList.toggle('hidden', state.method !== 'dry');
         el('section-wet').classList.toggle('hidden', state.method !== 'wet');
         el('section-injection').classList.toggle('hidden', state.method !== 'injection');
@@ -774,6 +781,11 @@ if(window.Chart){
         });
       });
 
+      function syncUnitSwitch() {
+        document.querySelectorAll('.unit-btn').forEach(btn =>
+          btn.setAttribute('aria-pressed', String(btn.dataset.unit === state.unit)));
+      }
+
       document.querySelectorAll('.unit-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const newUnit = btn.dataset.unit;
@@ -790,12 +802,7 @@ if(window.Chart){
           }
           state.unit = newUnit;
           unitLabel.textContent = newUnit;
-          document.querySelectorAll('.unit-btn').forEach(b => {
-            const act = b.dataset.unit === newUnit;
-            b.className = act
-              ? 'unit-btn rounded-md bg-white px-2 py-0.5 font-semibold text-slate-900 shadow-sm'
-              : 'unit-btn rounded-md px-2 py-0.5 font-medium text-slate-500';
-          });
+          syncUnitSwitch();
           calculate();
         });
       });
@@ -959,6 +966,9 @@ if(window.Chart){
         state.unit = 'kg';
         meatWeightInput.value = '2.0';
         unitLabel.textContent = 'кг';
+        meatWeightInput.step = '0.1';
+        meatWeightInput.min = '0.1';
+        syncUnitSwitch();
         state.saltPct = 2.0;
         saltPctInput.value = 2.0;
         saltPctBadge.textContent = '2.0%';

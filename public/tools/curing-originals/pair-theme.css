@@ -89,3 +89,15 @@ body.curing-theme>header>div{display:flex;align-items:center;justify-content:spa
  .curing-theme #curing-results .text-2xl{font-size:clamp(16px,5.2vw,21px);line-height:1.2}
  .curing-theme #curing-results .tracking-wider{letter-spacing:.01em}
 }
+
+/* Segments share the app's moving highlight and one touch behavior. */
+.curing-theme .curing-unit-switch{width:calc(88px + 12px);flex:none}
+.curing-theme .tool-switch > button:is(.method-tab,.unit-btn,.dryform-btn,.injmode-btn){
+ background:transparent!important;border:0!important;box-shadow:none!important;color:var(--ui-muted)!important;
+}
+.curing-theme .tool-switch > button[aria-pressed="true"]{color:var(--ui-ink)!important}
+.curing-theme .tool-switch.tool-switch-pointer > button:focus{outline:none!important}
+.curing-theme .tool-switch > .method-tab svg{display:none}
+@media(max-width:480px){
+ .curing-theme .tool-switch > .method-tab{font-size:clamp(10px,3.15vw,13px);padding-inline:2px}
+}

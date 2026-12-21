@@ -187,7 +187,7 @@ function ToolFrame({ id, title, sandbox }) {
     <iframe
       className="sketch-tool-frame"
       data-loaded={loaded ? 'true' : 'false'}
-      src={`${import.meta.env.BASE_URL}tools/${id}.html?v=${id === 'curing-pair' ? 'pair-mobile2' : 'darkframe1'}`}
+      src={`${import.meta.env.BASE_URL}tools/${id}.html?v=${id === 'curing-pair' ? 'pair-swipe3' : 'darkframe1'}`}
       onLoad={() => setLoaded(true)}
       title={title}
       sandbox={sandbox}
