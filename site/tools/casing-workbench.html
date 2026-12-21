@@ -6,17 +6,19 @@
   <title>Оболочки и батоны</title>
   <link rel="stylesheet" href="./tool-theme.css">
   <link rel="stylesheet" href="./casing-tools.css">
-  <link rel="stylesheet" href="./casing-workbench.css?v=mobile21">
+  <link rel="stylesheet" href="./casing-workbench.css?v=unified22">
+  <link rel="stylesheet" href="./tool-ui.css?v=unified22">
+  <script defer src="./tool-switch.js?v=unified22"></script>
   <script defer src="./casing-workbench-engines.js?v=forms"></script>
-  <script defer src="./casing-workbench-tabs.js?v=mobile21"></script>
+  <script defer src="./casing-workbench-tabs.js?v=unified22"></script>
 </head>
 <body class="tool-page casing-tool casing-workbench">
-<main class="workbench">
-  <header class="workbench-head">
-    <div><p class="workbench-kicker">Инструменты · По-домашнему</p><h1>Оболочки и батоны</h1></div>
-    <img src="./logo-white.svg" alt="По-домашнему" width="58" height="58">
-  </header>
-  <div class="workbench-tabs" role="tablist" aria-label="Режим расчёта">
+<main class="workbench tool-workspace">
+  <div class="tool-heading">
+    <div><p class="tool-kicker">Инструменты · По-домашнему</p><h1>Оболочки и батоны</h1></div>
+    <img src="./logo-white.svg" alt="" width="53" height="53">
+  </div>
+  <div class="tool-switch" role="tablist" aria-label="Режим расчёта">
     <button id="tab-simple" type="button" role="tab" aria-selected="true" aria-controls="pane-simple">Простой</button>
     <button id="tab-pro" type="button" role="tab" aria-selected="false" aria-controls="pane-pro" tabindex="-1">ПРО</button>
   </div>

@@ -2,13 +2,6 @@
 .casing-workbench *, .casing-workbench *::before, .casing-workbench *::after { box-sizing: border-box; }
 .casing-workbench [hidden], .casing-workbench .hidden { display: none !important; }
 .workbench { max-width: 1020px; margin: auto; padding: 17px clamp(12px, 3vw, 28px) 24px; }
-.workbench-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 17px; }
-.workbench-head img { object-fit: contain; width: 53px; height: 53px; flex: none; }
-.workbench-head h1 { margin: 0; font-size: clamp(20px, 5vw, 34px); letter-spacing: -.02em; line-height: 1.12; }
-.workbench-kicker { color: var(--tool-gold); margin: 0 0 5px; font-size: 11px; font-weight: 700; letter-spacing: .045em; }
-.workbench-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #262421; border-radius: 17px; padding: 4px; }
-.workbench-tabs button { min-height: 44px; border: 0; background: transparent; color: #ded7ca; font-weight: 750; font-size: 15px; cursor: pointer; }
-.workbench-tabs button[aria-selected="true"] { background: var(--tool-gold); color: #201706; }
 .workbench-hint { color: var(--tool-muted); font-size: 13px; line-height: 1.35; margin: 12px 0; }
 .casing-workbench .casing-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 12px; }
 .casing-workbench .casing-panel { min-width: 0; padding: 15px; background: #22211f; border: 0; border-radius: 18px; }
@@ -45,8 +38,6 @@
 .casing-workbench .casing-result dt { min-width: 0; overflow-wrap: anywhere; }
 .casing-workbench #pro-copyFallback { min-height: 7rem; }
 .casing-workbench .workbench-hint { margin: 11px 0 12px; }
-.casing-workbench .workbench-tabs button { -webkit-tap-highlight-color: transparent; border: 0; background: transparent; }
-.casing-workbench .workbench-tabs button[aria-selected="true"] { background: var(--tool-gold); color: #201706; }
 
 /* Batch planner: original calculator data, different interaction. */
 .casing-workbench #pane-pro .casing-grid { align-items: start; }
