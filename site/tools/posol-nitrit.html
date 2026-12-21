@@ -40,6 +40,11 @@ label.field span{font-size:14px;font-weight:700}
 button{font:700 14px/1.2 system-ui;min-height:44px;color:inherit;cursor:pointer}
 .methods button,.reset{border:0;background:none;padding:4px}
 .methods button[aria-pressed=true]{color:var(--ink)}
+.methods button:disabled{opacity:.4;cursor:not-allowed}
+#duration-out .figure{font-size:clamp(24px,7vw,34px);line-height:1.17}
+#duration-out small{display:block;margin-bottom:3px}
+#method-group{margin-top:9px}
+.cure-options{margin-top:6px}
 .field[aria-invalid=true] input,.field input[aria-invalid=true]{border-color:var(--err)}
 .note{font-size:13px;margin-top:11px}
 .output{min-height:42px;margin-top:14px;padding:12px;border-radius:12px;background:#191919}
@@ -54,20 +59,39 @@ ul{padding-left:20px;color:var(--muted);margin:8px 0 0;font-size:14px}
 li+li{margin-top:6px}
 footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
 .reset{color:var(--gold);white-space:nowrap}
-@media(min-width:820px){main{padding-inline:24px}.layout{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.risk{grid-column:1/-1}.card{padding:20px}}
+@media(min-width:820px){main{padding-inline:24px}.layout{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.risk,.duration-card{grid-column:1/-1}.card{padding:20px}}
 @media(max-width:350px){main{padding-inline:12px}.card{padding:12px}.fields{gap:8px}.methods button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.methods::before{transition:none}}
 </style>
 </head>
 <body class="tool-page">
 <main>
-<header><div class="brand">По-домашнему · Инструменты</div><h1>Посол и нитрит</h1><p>Закладка, сценарий остатка и факторы образования нитрозаминов.</p></header>
+<header><div class="brand">По-домашнему · Инструменты</div><h1>Посол и нитрит</h1><p>Сколько держать мясо в посоле. Ниже: закладка соли, остаточный нитрит и риск нитрозаминов.</p></header>
 <form id="calc" novalidate autocomplete="off">
 <div class="layout">
+<section class="card duration-card" aria-labelledby="duration-title">
+<h2 id="duration-title">Сколько солить?</h2>
+<div id="cut-group" class="methods" role="group" aria-label="Что солим">
+<button type="button" data-cut="piece" aria-pressed="true">Цельный кусок</button><button type="button" data-cut="pieces" aria-pressed="false">Кусочки</button><button type="button" data-cut="mince" aria-pressed="false">Фарш</button>
+</div>
+<div id="method-group" class="methods" role="group" aria-label="Способ посола">
+<button type="button" data-method="dry" aria-pressed="true">Сухой</button><button type="button" data-method="wet" aria-pressed="false">В рассоле</button><button type="button" data-method="inj" aria-pressed="false">Шприцевание</button>
+</div>
+<div id="cut-fields">
+<div class="fields">
+<label class="field" id="whole-size"><span>Толщина куска, см</span><input id="thickness" inputmode="decimal" value="6"></label>
+<label class="field" id="pieces-size" hidden><span>Толщина самого крупного кусочка, см</span><input id="piecesThickness" inputmode="decimal" value="3"></label>
+<label class="field" id="fat-field"><span>Жирность</span><select id="fatLevel"><option value="lean">Постное</option><option value="medium">Средняя</option><option value="fat">Жирное</option></select></label>
+<label class="field" id="temp-field"><span>Температура посола</span><select id="temp"><option value="3">+3 °C</option><option value="2">+2 °C</option><option value="4">+4 °C</option></select></label>
+</div>
+<label class="check cure-options" id="bone-field"><input id="bone" type="checkbox">Кусок на кости</label>
+</div>
+<div id="duration-out" class="output" aria-live="polite"></div>
+<p class="note" id="duration-note"></p>
+</section>
+
 <section class="card" aria-labelledby="dose-title">
-<div class="eyebrow">01 · Закладка</div><h2 id="dose-title">Посол</h2>
-<div class="methods" role="group" aria-label="Способ посола">
-<button type="button" data-method="dry" aria-pressed="true">Сухой</button><button type="button" data-method="wet" aria-pressed="false">В рассоле</button><button type="button" data-method="inj" aria-pressed="false">Шприцевание</button></div>
+<div class="eyebrow">02 · Закладка</div><h2 id="dose-title">Сколько соли внести</h2>
 <div class="fields"><label class="field"><span>Мясо, кг</span><input id="meat" inputmode="decimal" value="1"></label><label class="field"><span>Общая доля соли, %</span><input id="salt" inputmode="decimal" value="2"></label></div>
 <div class="fields"><label class="field"><span>Расчёт нитритной соли 0,6%</span><select id="doseMode"><option value="recipe">По доле в рецепте</option><option value="manual">По известным граммам</option><option value="ppm">По заданному внесению</option></select></label><div id="recipe-dose"><label class="field"><span>Доля нитритной соли, %</span><input id="share" inputmode="decimal" value="100"></label></div></div>
 <div id="manual-dose" hidden><div class="fields"><label class="field"><span>Нитритная соль 0,6%, г</span><input id="manual" inputmode="decimal" value="20"></label></div></div>
@@ -75,16 +99,11 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 <div id="wet" hidden><div class="fields"><label class="field"><span>Вода от массы мяса, %</span><input id="wetPct" inputmode="decimal" value="45"></label></div></div>
 <div id="inj" hidden><div class="fields"><label class="field"><span>Вода для шприцевания, % от мяса</span><input id="injPct" inputmode="decimal" value="15"></label><label class="field"><span>Вода для заливки, % от мяса</span><input id="coverPct" inputmode="decimal" value="0"></label></div></div>
 <div id="dose-out" class="output" aria-live="polite"></div>
-<div id="duration-out" class="note"></div>
-<details><summary>Параметры посола и сроки</summary>
-<div id="dry-settings"><div class="fields"><label class="field"><span>Что солим</span><select id="dryForm"><option value="mince">Фарш или кусочки</option><option value="piece">Цельный кусок</option></select></label><label class="field"><span>Вода в фарш, % от мяса</span><input id="dryWater" inputmode="decimal" value="0"></label></div></div>
-<div class="fields"><label class="field"><span>Толщина куска, см</span><input id="thickness" inputmode="decimal" value="6"></label><label class="field"><span>Жирность куска</span><select id="fatLevel"><option value="lean">Постный</option><option value="medium">Средняя</option><option value="fat">Жирный</option></select></label><label class="field"><span>Температура посола</span><select id="temp"><option value="3">+3 °C</option><option value="2">+2 °C</option><option value="4">+4 °C</option><option value="6">+6 °C</option></select></label></div>
-<label class="check"><input id="bone" type="checkbox">Кусок на кости</label>
-</details>
+<details id="dry-settings"><summary>Вода по рецепту</summary><div class="fields"><label class="field"><span>Добавленная вода, % от мяса</span><input id="dryWater" inputmode="decimal" value="0"></label></div></details>
 </section>
 
 <section class="card" aria-labelledby="res-title">
-<div class="eyebrow">02 · Остаток</div><h2 id="res-title">Прогноз остаточного нитрита</h2>
+<div class="eyebrow">03 · Остаток</div><h2 id="res-title">Прогноз остаточного нитрита</h2>
 <div class="fields"><label class="field"><span>Заготовка настроек</span><select id="preset"><option value="custom">Свои параметры</option><option value="boiled">Варёное изделие</option><option value="semismoked">Полукопчёное</option><option value="salami">Салями</option><option value="wholecure">Цельномышечный сыровял</option></select></label><label class="field"><span>Основная обработка</span><select id="heatType"><option value="chamber">Термокамера</option><option value="sousvide">Су-вид</option><option value="raw">Сыровял</option></select></label></div>
 <ol id="chamberSteps" class="note" aria-label="Четыре этапа термокамеры"><li>Цветообразование</li><li>Обсушка</li><li>Обжарка в камере</li><li>Варка паром</li></ol>
 <label class="check" id="smoke-option"><input id="smoke" type="checkbox">На этапе обжарки подаю дым</label>
@@ -96,7 +115,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 </section>
 
 <section class="card risk" aria-labelledby="risk-title">
-<div class="eyebrow">03 · Риск</div><h2 id="risk-title">Риск нитрозаминов</h2>
+<div class="eyebrow">04 · Риск</div><h2 id="risk-title">Риск нитрозаминов</h2>
 <div id="risk-out" class="output" aria-live="polite"></div><ul id="risk-factors"></ul>
 <p class="note">Баллы исходной модели показывают разницу между сценариями. Это не вероятность, не концентрация нитрозаминов и не оценка безопасности продукта.</p>
 </section>
@@ -104,7 +123,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 <footer><small>Расчёт по заданной рецептуре, не подбор безопасной дозы. Не подтверждает безопасность или срок годности продукта.</small><button type="reset" class="reset">Сбросить</button></footer>
 </form>
 <details><summary>Как считается и на чём основано</summary>
-<p class="note">Формулы закладки и сроков взяты из калькулятора посола. Внесение по модели остатка считается на массу мяса с водой. 1 г нитритной соли 0,6% содержит 6 мг NaNO₂.</p>
+<p class="note">Формулы закладки и сроков взяты из калькулятора посола. Для кусочков используется та же формула по толщине, что для цельного мяса, но без поправки на кость. Срок фарша взят из исходной модели. Внесение по модели остатка считается на массу мяса с водой. 1 г нитритной соли 0,6% содержит 6 мг NaNO₂.</p>
 <p class="note">Прогноз остатка и условный балл расчётной модели взяты из калькулятора нитрита. Для заливки и шприцевания при расчёте на смесь предполагается распределение всей закладки; это не измеренное поглощение мясом.</p>
 <p class="note"><a href="https://efsa.onlinelibrary.wiley.com/doi/full/10.2903/j.efsa.2017.4786" target="_blank" rel="noopener noreferrer">EFSA: нитриты</a> · <a href="https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2023.7884" target="_blank" rel="noopener noreferrer">EFSA: нитрозамины</a> · <a href="https://docs.eaeunion.org/documents/418/7616/" target="_blank" rel="noopener noreferrer">ЕЭК: требования к посолочной смеси</a></p>
 </details>
@@ -214,8 +233,9 @@ function originalScore(p){
 
 'use strict';
 const by=id=>document.getElementById(id);
-const form=by('calc'), buttons=[...document.querySelectorAll('[data-method]')];
-let method='dry';
+const form=by('calc'), buttons=[...document.querySelectorAll('[data-method]')], cutButtons=[...document.querySelectorAll('[data-cut]')];
+let method='dry', cut='piece';
+const validMethod=(key)=>key==='dry'||(cut==='piece')||(cut==='pieces'&&key==='wet');
 const fmt=(v,places=1)=>new Intl.NumberFormat('ru-RU',{minimumFractionDigits:places,maximumFractionDigits:places}).format(v);
 const n=(v,u,p=1)=>fmt(v,p)+' '+u;
 const setHidden=(id,hide)=>{by(id).hidden=hide};
@@ -261,11 +281,21 @@ function dose(){
  return {onMix,water};
 }
 function duration(){
- const thickness=read('thickness',1,18);
- if(invalid(thickness)){say('duration-out','Укажи толщину от 1 до 18 см.','error');return}
- const d=computeDurations(thickness,checked('bone'),+value('temp'),value('dryForm'),value('fatLevel'));
- const label=method==='dry'?d.dryMin+'–'+d.dryMax+' суток':method==='wet'?d.wetMin+'–'+d.wetMax+' суток':d.injMinH+'–'+d.injMaxH+' ч';
- say('duration-out','Расчётный срок посола: '+label+'. Не критерий готовности.');
+ const mincemeat=cut==='mince';
+ const whole=cut==='piece';
+ const field=whole?'thickness':'piecesThickness';
+ const thickness=mincemeat?0:read(field,whole?1:.1,18);
+ say('duration-note',mincemeat
+  ?'Для фарша это выдержка после равномерного вымешивания с солью, а не время проникновения соли в цельный кусок.'
+  :method==='inj'
+   ?'Оценка предполагает равномерное шприцевание по всему куску.'
+   :whole
+    ?'Расчёт учитывает толщину, температуру, жирность и наличие кости.'
+    :'Срок рассчитывается по толщине крупнейшего кусочка, а не по общему весу.');
+ if(invalid(thickness)){say('duration-out',whole?'Укажи толщину от 1 до 18 см.':'Укажи толщину от 0,1 до 18 см.','error');return}
+ const d=computeDurations(thickness,whole&&checked('bone'),+value('temp'),mincemeat?'mince':'piece',value('fatLevel'));
+ const result=method==='dry'?[d.dryMin,d.dryMax,'суток']:method==='wet'?[d.wetMin,d.wetMax,'суток']:[d.injMinH,d.injMaxH,'ч'];
+ put('duration-out',[[result[0]+'-'+result[1]+' '+result[2],'figure'],['Ориентир по исходной модели, не проверка готовности или безопасности.']]);
 }
 function model(d){
  const p={ingoingNo2Ppm:d?.onMix,cureDays:read('cureDays',0,30),heatType:value('heatType')==='chamber'&&checked('smoke')?'hot_smoke':value('heatType')==='raw'?'raw':'cooked',shrinkPct:read('shrinkPct',0,50),ph:read('ph',4.5,6.4),storageDays:read('storageDays',0,60),ascorbatePpm:read('ascorbate',0,550),hasStarter:checked('starter'),hasPepper:checked('pepper'),fatPct:read('fatPct',0,60),postCook:'none'};
@@ -293,9 +323,12 @@ function render(){
  form.querySelectorAll('[aria-invalid=true]').forEach(e=>e.removeAttribute('aria-invalid'));
  setHidden('chamberSteps',value('heatType')!=='chamber');setHidden('smoke-option',value('heatType')!=='chamber');
  setHidden('wet',method!=='wet');setHidden('inj',method!=='inj');setHidden('dry-settings',method!=='dry');
+ setHidden('cut-fields',cut==='mince');setHidden('whole-size',cut!=='piece');setHidden('pieces-size',cut!=='pieces');
+ setHidden('bone-field',cut!=='piece');setHidden('fat-field',method==='inj');setHidden('temp-field',method==='inj');
+ setHidden('method-group',cut==='mince');
  setHidden('recipe-dose',value('doseMode')!=='recipe');setHidden('manual-dose',value('doseMode')!=='manual');setHidden('ppm-dose',value('doseMode')!=='ppm');
- buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.method===method)));
- buttons[0].parentElement.style.setProperty('--idx',buttons.findIndex(b=>b.dataset.method===method));
+ buttons.forEach(b=>{b.disabled=!validMethod(b.dataset.method);b.setAttribute('aria-pressed',String(b.dataset.method===method))});
+ setSelection(buttons,'method',method);setSelection(cutButtons,'cut',cut);
  const d=dose();duration();model(d);
 }
 const basicPresetKeys={targetSaltPct:'salt',waterPct:'dryWater',fatPct:'fatPct',cureDays:'cureDays',shrinkPct:'shrinkPct',phValue:'ph',storageDays:'storageDays',ascorbatePpm:'ascorbate',targetPpm:'targetPpm'};
@@ -307,23 +340,33 @@ function applyPreset(){
  by('starter').checked=p.hasStarter;by('pepper').checked=p.hasPepper;
  by('doseMode').value=p.dosingMode==='target_ppm'?'ppm':'recipe';by('share').value='100';
 }
-function choose(next){if(next!==method){method=next;by('preset').value='custom';render()}}
-buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.method)));
-let touch=null,swipedAt=-1000;
-const methods=buttons[0].parentElement;
-methods.addEventListener('pointerdown',e=>{swipedAt=-1000;if(e.pointerType==='touch')touch=[e.pointerId,e.clientX,e.clientY]});
-methods.addEventListener('pointercancel',()=>{touch=null});
-methods.addEventListener('pointerup',e=>{
- if(touch?.[0]!==e.pointerId)return;
- const dx=e.clientX-touch[1],dy=e.clientY-touch[2];touch=null;
- if(Math.abs(dx)<27||Math.abs(dx)<Math.abs(dy)*1.6)return;
- choose(buttons[Math.min(2,Math.max(0,buttons.findIndex(b=>b.dataset.method===method)+(dx<0?1:-1)))].dataset.method);swipedAt=performance.now();
-});
-methods.addEventListener('click',e=>{if(e.detail>0&&performance.now()-swipedAt<300){e.preventDefault();e.stopPropagation()}},true);
+function setSelection(group,key,selected){
+ group.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[key]===selected)));
+ group[0].parentElement.style.setProperty('--idx',group.findIndex(b=>b.dataset[key]===selected));
+}
+function chooseMethod(next){if(validMethod(next)&&next!==method){method=next;by('preset').value='custom';render()}}
+function chooseCut(next){if(next!==cut){cut=next;if(!validMethod(method))method='dry';render()}}
+function wireSegments(group,key,choose){
+ const node=group[0].parentElement;
+ group.forEach(b=>b.addEventListener('click',()=>choose(b.dataset[key])));
+ let touch=null,swipedAt=-1000;
+ node.addEventListener('pointerdown',e=>{swipedAt=-1000;if(e.pointerType==='touch')touch=[e.pointerId,e.clientX,e.clientY]});
+ node.addEventListener('pointercancel',()=>{touch=null});
+ node.addEventListener('pointerup',e=>{
+  if(touch?.[0]!==e.pointerId)return;
+  const dx=e.clientX-touch[1],dy=e.clientY-touch[2];touch=null;
+  if(Math.abs(dx)<27||Math.abs(dx)<Math.abs(dy)*1.6)return;
+  const active=group.filter(b=>!b.disabled);
+  const index=active.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+  choose(active[Math.min(active.length-1,Math.max(0,index+(dx<0?1:-1)))].dataset[key]);swipedAt=performance.now();
+ });
+ node.addEventListener('click',e=>{if(e.detail>0&&performance.now()-swipedAt<300){e.preventDefault();e.stopPropagation()}},true);
+}
+wireSegments(buttons,'method',chooseMethod);wireSegments(cutButtons,'cut',chooseCut);
 form.addEventListener('input',e=>{if(e.target.id!=='preset')by('preset').value='custom';render()});
 form.addEventListener('change',e=>{if(e.target.id==='preset')applyPreset();render()});
 form.addEventListener('submit',e=>e.preventDefault());
-form.addEventListener('reset',()=>setTimeout(()=>{method='dry';render()},0));
+form.addEventListener('reset',()=>setTimeout(()=>{method='dry';cut='piece';render()},0));
 render();
 
 </script>
