@@ -187,6 +187,21 @@ function ToolHeader({ title, onBack }) {
   );
 }
 
+function ToolFrame({ id, title, sandbox }) {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <iframe
+      className="sketch-tool-frame"
+      data-loaded={loaded ? 'true' : 'false'}
+      src={`${import.meta.env.BASE_URL}tools/${id}.html?v=darkframe1`}
+      onLoad={() => setLoaded(true)}
+      title={title}
+      sandbox={sandbox}
+    />
+  );
+}
+
 export default function App() {
   const [entryStory] = useState(() =>
     new URLSearchParams(window.location.search).get('section') === 'tools' ? 'tools' : 'home'
@@ -431,12 +446,7 @@ export default function App() {
         <View id={id} key={id} activePanel={id}>
           <Panel id={id}>
             <ToolHeader title={title} onBack={goBack} />
-            <iframe
-              className="sketch-tool-frame"
-              src={`${import.meta.env.BASE_URL}tools/${id}.html?v=align27`}
-              title={title}
-              sandbox={sandbox}
-            />
+            <ToolFrame id={id} title={title} sandbox={sandbox} />
           </Panel>
         </View>
       ))}

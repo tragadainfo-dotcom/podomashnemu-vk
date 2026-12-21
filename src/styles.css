@@ -659,9 +659,11 @@ textarea.adm-in { resize: vertical; }
 .post:has(> .sketch-tool):active { transform: none; }
 .sketch-tool-frame {
   display: block; width: 100%; border: 0;
+  color-scheme: dark; background: var(--slate-deep);
   height: calc(100dvh - var(--vkui_internal--panel_header_height, 56px) - var(--vkui_internal--tabbar_height, 48px)
     - var(--vkui_internal--safe_area_inset_top, 0px) - var(--vkui_internal--safe_area_inset_bottom, 0px) - 2px);
 }
+.sketch-tool-frame[data-loaded="false"] { visibility: hidden; }
 @media (hover: hover) {
   #root :is(button:not(.calc-sheet-backdrop), [role="button"], .donut a, .gate-btn, .rd-open):not(:disabled, [aria-disabled="true"], .sketch-bottom-nav *, .tool-switch > button):hover {
     box-shadow: inset 0 0 0 1px var(--control-hover);
