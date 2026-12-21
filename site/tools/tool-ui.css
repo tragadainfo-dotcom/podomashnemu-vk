@@ -259,7 +259,6 @@
 
 #root .tool-switch-compact > button { font-size:13px; }
 #root .home-tool-switch, #root .content-tool-switch { width:calc(100% - 24px); margin-inline:12px; }
-#root .home-tool-switch { position:sticky; top:env(safe-area-inset-top,0px); z-index:4; }
 #root .content-tool-switch { margin-bottom:10px; }
 #root .calc { box-sizing:border-box; width:100%; max-width:var(--ui-max); margin-inline:auto; padding-inline:var(--ui-gutter); }
 .tool-page .tool-switch-detail .seg-title { font-size:13px; }
