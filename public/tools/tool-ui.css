@@ -199,7 +199,7 @@
 
 /* The highlight is one moving layer, not separate animated button backgrounds. */
 @supports selector(:has(button)) {
-  .tool-switch, #root .tool-switch {
+  .tool-switch {
     position:relative;
     isolation:isolate;
     --switch-step:0;
@@ -207,7 +207,7 @@
   }
   .tool-switch:has(> button:nth-child(3)) { --switch-count:3; }
   .tool-switch:has(> button:nth-child(4)) { --switch-count:4; }
-  :is(.tool-switch,#root .tool-switch):has(> button:nth-child(2):is([aria-pressed="true"],[aria-selected="true"])) {
+  .tool-switch:has(> button:nth-child(2):is([aria-pressed="true"],[aria-selected="true"])) {
     --switch-step:1;
   }
   .tool-switch:has(> button:nth-child(3):is([aria-pressed="true"],[aria-selected="true"])) { --switch-step:2; }

@@ -341,7 +341,7 @@ export default function App() {
             )}
             {homeSection === 'Инструменты' && (
               <div>
-                <ToolRow title="Калькулятор" description="Пересчитать на свою массу" onClick={() => go({ story: 'calc' })}>
+                <ToolRow title="Калькулятор рецептов" description="Пересчитать на свою массу" onClick={() => go({ story: 'calc' })}>
                   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
                     <rect x="5" y="3" width="14" height="18" rx="2" />
                     <path d="M8 8h8M8.5 12h1m5 0h1m-7 4h1m5 0h1" />
@@ -402,7 +402,7 @@ export default function App() {
       {/* ===== Калькулятор ===== */}
       <View id="calc" activePanel="calc">
         <Panel id="calc">
-          <ToolHeader title="Калькулятор" onBack={goBack} />
+          <ToolHeader title="Калькулятор рецептов" onBack={goBack} />
           <Calculator incoming={calcInput} />
         </Panel>
       </View>
@@ -413,7 +413,7 @@ export default function App() {
             <ToolHeader title={title} onBack={goBack} />
             <iframe
               className="sketch-tool-frame"
-              src={`${import.meta.env.BASE_URL}tools/${id}.html`}
+              src={`${import.meta.env.BASE_URL}tools/${id}.html?v=align27`}
               title={title}
               sandbox={sandbox}
             />

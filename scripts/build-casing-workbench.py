@@ -50,7 +50,7 @@ html = f'''<!doctype html>
   <link rel="stylesheet" href="./tool-theme.css">
   <link rel="stylesheet" href="./casing-tools.css">
   <link rel="stylesheet" href="./casing-workbench.css?v=unified22">
-  <link rel="stylesheet" href="./tool-ui.css?v=headers26">
+  <link rel="stylesheet" href="./tool-ui.css?v=align27">
   <script defer src="./tool-swipe.js?v=unified25"></script>
   <script defer src="./tool-navigation.js?v=headers26"></script>
   <script defer src="./tool-switch.js?v=unified22"></script>
@@ -59,10 +59,6 @@ html = f'''<!doctype html>
 </head>
 <body class="tool-page casing-tool casing-workbench">
 <main class="workbench tool-workspace">
-  <div class="tool-heading">
-    <div><p class="tool-kicker">Инструменты · По-домашнему</p><h1>Оболочки и батоны</h1></div>
-    <img src="./logo-white.svg" alt="" width="53" height="53">
-  </div>
   <div class="tool-switch" role="tablist" aria-label="Режим расчёта">
     <button id="tab-simple" type="button" role="tab" aria-selected="true" aria-controls="pane-simple">Простой</button>
     <button id="tab-pro" type="button" role="tab" aria-selected="false" aria-controls="pane-pro" tabindex="-1">ПРО</button>
