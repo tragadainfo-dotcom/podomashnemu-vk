@@ -16,6 +16,7 @@ import Admin from './Admin.jsx';
 import { CONFIG } from './config.js';
 import { useBookmarks } from './bookmarks.js';
 import Calculator from './Calculator.jsx';
+import FreshHero from './FreshHero.jsx';
 import Reader from './Reader.jsx';
 import { hasArticle } from './articles.js';
 import cover from './assets/cover.jpg';
@@ -293,9 +294,8 @@ export default function App() {
         <Panel id="home">
           <PanelHeader className="hero-header" delimiter="none" />
           <header className="hero">
-            <div className="hero-media" ref={watch}>
-              <img className="hero-cover" src={cover} alt={`${CONFIG.title}, ${CONFIG.subtitle}`} />
-            </div>
+            <FreshHero cover={cover} coverTitle={`${CONFIG.title}, ${CONFIG.subtitle}`} posts={fresh}
+              rubricById={rubricById} onOpen={openArticle} enabled={story === 'home' && !rubricId && !articleId} />
             <button className="hero-search" onClick={() => go({ story: 'search' })}>
               <Icon24SearchOutline aria-hidden="true" />
               Найти рецепт
