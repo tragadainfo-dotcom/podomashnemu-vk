@@ -159,10 +159,11 @@ function ToolRow({ title, description, children, onClick }) {
 
 function ToolHeader({ title, onBack }) {
   return (
-    <PanelHeader delimiter="none" before={
-      <button type="button" className="tool-nav-back" onClick={onBack}>Назад</button>
-    }>
-      <span className="page-title">{title}</span>
+    <PanelHeader className="tool-screen-header" delimiter="none">
+      <div className="tool-screen-bar">
+        <button type="button" className="tool-nav-back" onClick={onBack}>Назад</button>
+        <h1 className="tool-bar-title">{title}</h1>
+      </div>
     </PanelHeader>
   );
 }

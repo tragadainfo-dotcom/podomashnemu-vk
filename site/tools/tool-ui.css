@@ -270,3 +270,57 @@
   font-weight:750;
   box-shadow:none;
 }
+
+/* A single title row, independent of title width or VKUI centering rules. */
+.tool-screen-bar {
+  box-sizing:border-box;
+  display:grid;
+  grid-template-columns:88px minmax(0,1fr);
+  align-items:center;
+  width:100%;
+  gap:8px;
+  min-height:48px;
+  padding:0 8px;
+  text-align:left;
+}
+#root .tool-screen-header .vkuiPanelHeader__content,
+#root .tool-screen-header .vkuiPanelHeader__content-in {
+  width:100%;
+  flex:1 1 100%;
+  min-width:0;
+  margin:0;
+  padding:0;
+}
+.tool-screen-bar .tool-nav-back { justify-self:start; }
+.tool-screen-bar .tool-bar-title, #root .tool-screen-bar .tool-bar-title {
+  margin:0;
+  font-family:var(--tool-brand-font,'Russo One',system-ui,sans-serif);
+  line-height:1.2;
+  font-weight:400;
+  font-size:clamp(15px,4.8vw,22px);
+  color:#f2f1f0;
+  text-align:left;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.tool-direct-nav { padding-inline:0; min-height:48px; }
+.tool-navigation-ready .tool-heading { display:none; }
+.tool-navigation-ready .tool-sv-head { padding-top:12px; }
+.tool-navigation-ready .workbench { padding-top:12px; }
+.tool-navigation-ready .casing-toolbar > img { display:none; }
+.tool-navigation-ready .casing-toolbar { justify-content:flex-end; }
+.tool-journal.tool-navigation-ready > header {
+  position:static;
+  border:0;
+}
+.tool-journal.tool-navigation-ready > header > div {
+  width:min(100%,var(--ui-max));
+  height:auto;
+  padding:12px var(--ui-gutter) 0;
+}
+.tool-journal.tool-navigation-ready .journal-actions { justify-content:space-between; }
+.tool-journal.tool-navigation-ready main { padding-top:12px; }
+#root .calc { padding-top:12px; }
+.tool-direct-nav .tool-screen-bar { padding-inline:12px; }
+.tool-screen-bar .tool-nav-back { width:88px; letter-spacing:normal; }

@@ -120,6 +120,11 @@ export default function Calculator({ incoming }) {
 
   return (
     <div className="calc">
+
+      <div className="tool-switch" role="tablist" aria-label="Режим калькулятора">
+        <button type="button" role="tab" tabIndex={mode === 'custom' ? 0 : -1} aria-selected={mode === 'custom'} onClick={() => switchMode('custom')}>Свой рецепт</button>
+        <button type="button" role="tab" tabIndex={mode === 'preset' ? 0 : -1} aria-selected={mode === 'preset'} onClick={() => switchMode('preset')}>Готовые смеси</button>
+      </div>
       <p className="calc-lead">Пряности и пищевые добавки на вашу массу сырья.</p>
 
       <button
@@ -140,10 +145,6 @@ export default function Calculator({ incoming }) {
         </ol>
       )}
 
-      <div className="tool-switch" role="tablist" aria-label="Режим калькулятора">
-        <button type="button" role="tab" tabIndex={mode === 'custom' ? 0 : -1} aria-selected={mode === 'custom'} onClick={() => switchMode('custom')}>Свой рецепт</button>
-        <button type="button" role="tab" tabIndex={mode === 'preset' ? 0 : -1} aria-selected={mode === 'preset'} onClick={() => switchMode('preset')}>Готовые смеси</button>
-      </div>
 
       {mode === 'preset' && (<>
       <span className="calc-label" id="calc-recipe-label">Рецептура</span>
