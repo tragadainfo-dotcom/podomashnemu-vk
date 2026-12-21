@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор посола колбас и мясных изделий</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#fdf2f2',
+              100: '#fbe6e6',
+              200: '#f6d0d0',
+              500: '#c83e3b',
+              600: '#a92c29',
+              700: '#8c2220',
+              900: '#4a1413',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f6f7f9;
+      color: #0f172a;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 1;
+    }
+    .tab-active {
+      background-color: #a92c29;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(169, 44, 41, 0.25);
+    }
+    .tab-inactive {
+      background-color: #ffffff;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    .tab-inactive:hover {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .range-accent {
+      accent-color: #a92c29;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl transition-all duration-300">
+    <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400"></i>
+    <span id="toast-msg">Скопировано</span>
+  </div>
+
+  <!-- Header -->
+  <header class="border-b border-slate-200 bg-white/90 backdrop-blur sticky top-0 z-30">
+    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
+          <i data-lucide="scale" class="h-5 w-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="truncate text-base font-bold text-slate-900 sm:text-lg">Калькулятор посола мяса и колбас</h1>
+          <p class="truncate text-xs text-slate-500">Равновесный расчёт: сухой, мокрый, шприцевание и сроки выдержки</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-guide" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+          <i data-lucide="book-open" class="h-4 w-4 text-brand-600"></i>
+          <span class="hidden sm:inline">Шпаргалка</span>
+        </button>
+        <button id="btn-copy" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">
+          <i data-lucide="copy" class="h-4 w-4"></i>
+          <span class="hidden sm:inline">Копировать расчёт</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+    <!-- Quick Presets -->
+    <section class="mb-6">
+      <div class="mb-2 flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Быстрые пресеты изделий</span>
+        <button id="btn-reset" type="button" class="text-xs font-medium text-brand-600 hover:underline">Сбросить</button>
+      </div>
+      <div class="flex flex-wrap gap-2" id="presets-container">
+        <button type="button" data-preset="ham" class="preset-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-500 hover:text-brand-600 transition">Ветчина / Карбонад (шприцевание)</button>
+        <button type="button" data-preset="cooked" class="preset-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-500 hover:text-brand-600 transition">Варёная / Полукопчёная (фарш)</button>
+        <button type="button" data-preset="dry_cured" class="preset-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-500 hover:text-brand-600 transition">Сыровял цельномышечный</button>
+        <button type="button" data-preset="bacon" class="preset-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-500 hover:text-brand-600 transition">Грудинка / Бекон (мокрый)</button>
+        <button type="button" data-preset="knuckle" class="preset-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-500 hover:text-brand-600 transition">Рулька на кости (шприцевание + рассол)</button>
+      </div>
+    </section>
+
+    <!-- Method Tabs -->
+    <section class="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
+      <button type="button" data-method="dry" class="method-tab tab-active flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-bold transition sm:text-sm">
+        <i data-lucide="sparkles" class="h-4 w-4 shrink-0"></i>
+        <span>Сухой посол</span>
+      </button>
+      <button type="button" data-method="wet" class="method-tab tab-inactive flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-bold transition sm:text-sm">
+        <i data-lucide="droplets" class="h-4 w-4 shrink-0"></i>
+        <span>Мокрый посол</span>
+      </button>
+      <button type="button" data-method="injection" class="method-tab tab-inactive flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-bold transition sm:text-sm">
+        <i data-lucide="syringe" class="h-4 w-4 shrink-0"></i>
+        <span>Шприцевание</span>
+      </button>
+    </section>
+
+    <!-- Main 2-column grid -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+
+      <!-- Left: Inputs -->
+      <div class="space-y-5 lg:col-span-5">
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 class="mb-4 flex items-center gap-2 text-base font-bold text-slate-900">
+            <i data-lucide="sliders-horizontal" class="h-4 w-4 text-brand-600"></i>
+            Параметры сырья и рецепта
+          </h2>
+
+          <!-- Meat Weight -->
+          <div class="mb-4">
+            <div class="mb-1.5 flex items-center justify-between">
+              <label for="meat-weight" class="text-xs font-semibold text-slate-700">Вес мясного сырья</label>
+              <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+                <button type="button" data-unit="kg" class="unit-btn rounded-md bg-white px-2 py-0.5 font-semibold text-slate-900 shadow-sm">кг</button>
+                <button type="button" data-unit="g" class="unit-btn rounded-md px-2 py-0.5 font-medium text-slate-500">г</button>
+              </div>
+            </div>
+            <div class="relative">
+              <input id="meat-weight" type="number" min="0.1" step="0.1" value="2.0" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-12 text-base font-semibold text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+              <span id="unit-label" class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">кг</span>
+            </div>
+          </div>
+
+          <!-- Target Salt % -->
+          <div class="mb-4">
+            <div class="mb-1.5 flex items-center justify-between">
+              <label for="salt-pct" class="text-xs font-semibold text-slate-700">Целевая солёность</label>
+              <span id="salt-pct-badge" class="rounded-md bg-brand-50 px-2 py-0.5 text-xs font-bold text-brand-700">2.0%</span>
+            </div>
+            <input id="salt-pct" type="range" min="1.2" max="3.5" step="0.1" value="2.0" class="range-accent w-full cursor-pointer" />
+            <div class="mt-1 flex justify-between text-[11px] text-slate-400">
+              <span>1.2% (слабосол)</span>
+              <span>2.0% (стандарт)</span>
+              <span>3.5% (сыровял)</span>
+            </div>
+          </div>
+
+          <!-- Salt Type -->
+          <div class="mb-4">
+            <label for="salt-type" class="mb-1.5 block text-xs font-semibold text-slate-700">Тип соли</label>
+            <select id="salt-type" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20">
+              <option value="nitrite">Нитритная соль 0.6% NaNO₂ (100%)</option>
+              <option value="mix50">Смесь 50/50 (нитритная + поваренная)</option>
+              <option value="regular">Поваренная соль (без нитрита)</option>
+              <option value="custom">Своя пропорция нитритной соли</option>
+            </select>
+          </div>
+
+          <!-- Custom Nitrite Share -->
+          <div id="custom-nitrite-wrap" class="mb-4 hidden rounded-xl border border-slate-200 bg-slate-50 p-3">
+            <div class="mb-1 flex items-center justify-between">
+              <label for="custom-nitrite-pct" class="text-xs font-semibold text-slate-700">Доля нитритной соли в смеси</label>
+              <span id="custom-nitrite-val" class="text-xs font-bold text-brand-700">70%</span>
+            </div>
+            <input id="custom-nitrite-pct" type="range" min="10" max="90" step="5" value="70" class="range-accent w-full cursor-pointer" />
+          </div>
+
+          <!-- Sugar & Ascorbate -->
+          <div class="mb-4 grid grid-cols-2 gap-3">
+            <div>
+              <label for="sugar-pct" class="mb-1.5 block text-xs font-semibold text-slate-700">Сахар / декстроза (%)</label>
+              <input id="sugar-pct" type="number" min="0" max="2" step="0.1" value="0.2" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-brand-600 focus:outline-none" />
+            </div>
+            <div>
+              <label for="ascorbate-toggle" class="mb-1.5 block text-xs font-semibold text-slate-700">Аскорбат натрия</label>
+              <select id="ascorbate-toggle" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-brand-600 focus:outline-none">
+                <option value="0">Без аскорбата</option>
+                <option value="0.05" selected>0.5 г/кг (0.05%)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Method-specific controls -->
+          <!-- DRY: Cut type -->
+          <div id="section-dry" class="space-y-3 border-t border-slate-100 pt-4">
+            <label class="block text-xs font-semibold text-slate-700">Форма сырья для сухого посола</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-dryform="piece" class="dryform-btn rounded-xl border border-brand-600 bg-brand-50 px-3 py-2 text-xs font-bold text-brand-700">Цельный кусок</button>
+              <button type="button" data-dryform="mince" class="dryform-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600">Фарш / нарезка</button>
+            </div>
+          </div>
+
+          <!-- WET: Brine water % -->
+          <div id="section-wet" class="hidden space-y-3 border-t border-slate-100 pt-4">
+            <div class="flex items-center justify-between">
+              <label for="wet-water-pct" class="text-xs font-semibold text-slate-700">Вода для рассола (% от веса мяса)</label>
+              <span id="wet-water-badge" class="rounded-md bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-700">45%</span>
+            </div>
+            <input id="wet-water-pct" type="range" min="25" max="100" step="5" value="45" class="range-accent w-full cursor-pointer" />
+            <p class="text-[11px] text-slate-500">Обычно 40–50% достаточно, чтобы полностью покрыть мясо в узкой ёмкости. Соль рассчитывается на сумму «мясо + вода» (равновесный посол).</p>
+          </div>
+
+          <!-- INJECTION: Injection % + Cover brine -->
+          <div id="section-injection" class="hidden space-y-4 border-t border-slate-100 pt-4">
+            <div>
+              <div class="mb-1 flex items-center justify-between">
+                <label for="inj-pct" class="text-xs font-semibold text-slate-700">Процент шприцевания</label>
+                <span id="inj-pct-badge" class="rounded-md bg-brand-50 px-2 py-0.5 text-xs font-bold text-brand-700">15%</span>
+              </div>
+              <input id="inj-pct" type="range" min="5" max="40" step="1" value="15" class="range-accent w-full cursor-pointer" />
+            </div>
+
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-700">Режим досола после шприцевания</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-injmode="vacuum" class="injmode-btn rounded-xl border border-brand-600 bg-brand-50 px-2.5 py-2 text-xs font-bold text-brand-700">В пакете / вакууме</button>
+                <button type="button" data-injmode="brine" class="injmode-btn rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600">В заливочном рассоле</button>
+              </div>
+            </div>
+
+            <div id="inj-cover-wrap" class="hidden">
+              <div class="mb-1 flex items-center justify-between">
+                <label for="inj-cover-pct" class="text-xs font-semibold text-slate-700">Заливочный рассол (% от веса мяса)</label>
+                <span id="inj-cover-badge" class="rounded-md bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-700">35%</span>
+              </div>
+              <input id="inj-cover-pct" type="range" min="20" max="80" step="5" value="35" class="range-accent w-full cursor-pointer" />
+            </div>
+          </div>
+
+          <!-- Thickness, Bone, Temp, Start Date -->
+          <div class="mt-4 space-y-3 border-t border-slate-100 pt-4">
+            <div id="thickness-wrap">
+              <div class="mb-1 flex items-center justify-between">
+                <label for="thickness-cm" class="text-xs font-semibold text-slate-700">Толщина самого толстого места (см)</label>
+                <span id="thickness-badge" class="text-xs font-bold text-slate-900">6 см</span>
+              </div>
+              <input id="thickness-cm" type="range" min="1" max="18" step="0.5" value="6" class="range-accent w-full cursor-pointer" />
+            </div>
+
+            <div id="fat-wrap">
+              <label for="fat-level" class="mb-1 block text-xs font-semibold text-slate-700">Тип отруба (жирность)</label>
+              <select id="fat-level" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-brand-600 focus:outline-none">
+                <option value="lean" selected>Постный кусок (вырезка, карбонад, окорок)</option>
+                <option value="medium">Средняя жирность (шея, лопатка)</option>
+                <option value="fat">Жирный / с прослойкой сала (грудинка, бекон)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="temp-c" class="mb-1 block text-xs font-semibold text-slate-700">Температура (°C)</label>
+                <select id="temp-c" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-brand-600 focus:outline-none">
+                  <option value="2">+2 °C (идеально)</option>
+                  <option value="3" selected>+3 °C (холодильник)</option>
+                  <option value="4">+4 °C (стандарт)</option>
+                  <option value="6">+6 °C (верхний порог)</option>
+                </select>
+              </div>
+              <div>
+                <label for="start-date" class="mb-1 block text-xs font-semibold text-slate-700">Дата начала</label>
+                <input id="start-date" type="date" class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-semibold text-slate-900 focus:border-brand-600 focus:outline-none" />
+              </div>
+            </div>
+
+            <label id="bone-wrap" class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+              <input id="has-bone" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+              <span class="text-xs font-medium text-slate-700">Мясо на кости (+25% ко времени посола)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Results & Charts -->
+      <div class="space-y-5 lg:col-span-7">
+
+        <!-- Key Recipe Cards -->
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Нитритная соль</div>
+            <div id="res-nitrite" class="mt-1 text-2xl font-extrabold text-brand-600">40.0 г</div>
+            <div id="res-nitrite-sub" class="mt-0.5 text-[11px] text-slate-500">0.6% NaNO₂</div>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Поваренная соль</div>
+            <div id="res-regular" class="mt-1 text-2xl font-extrabold text-slate-900">0.0 г</div>
+            <div id="res-total-salt-sub" class="mt-0.5 text-[11px] text-slate-500">Всего соли: 40.0 г</div>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Вода (рассол)</div>
+            <div id="res-water" class="mt-1 text-2xl font-extrabold text-sky-600">0 мл</div>
+            <div id="res-brine-conc" class="mt-0.5 text-[11px] text-slate-500">Сухая смесь</div>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Длительность</div>
+            <div id="res-days" class="mt-1 text-2xl font-extrabold text-emerald-700">12–14 дн.</div>
+            <div id="res-ready-date" class="mt-0.5 text-[11px] font-medium text-slate-500">Готово: —</div>
+          </div>
+        </div>
+
+        <!-- Secondary Ingredients & Safety Banner -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+            <div class="flex flex-wrap gap-4">
+              <div>
+                <span class="block text-[11px] font-semibold uppercase text-slate-400">Сахар / декстроза</span>
+                <span id="res-sugar" class="text-base font-bold text-slate-900">4.0 г</span>
+              </div>
+              <div>
+                <span class="block text-[11px] font-semibold uppercase text-slate-400">Аскорбат натрия</span>
+                <span id="res-ascorbate" class="text-base font-bold text-slate-900">1.0 г</span>
+              </div>
+              <div>
+                <span class="block text-[11px] font-semibold uppercase text-slate-400">Общий вес закладки</span>
+                <span id="res-total-mass" class="text-base font-bold text-slate-900">2045 г</span>
+              </div>
+            </div>
+            <div id="nitrite-badge" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
+              <span id="nitrite-ppm">NaNO₂: 120 мг/кг</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Warnings -->
+          <div id="warning-box" class="mt-3 hidden rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+            <div class="flex items-start gap-2">
+              <i data-lucide="alert-triangle" class="mt-0.5 h-4 w-4 shrink-0 text-amber-600"></i>
+              <span id="warning-text"></span>
+            </div>
+          </div>
+
+          <!-- Step-by-step Instructions -->
+          <div class="mt-4">
+            <h3 class="mb-2.5 text-sm font-bold text-slate-900">Порядок действий и график посола</h3>
+            <ol id="steps-list" class="space-y-2 text-xs leading-relaxed text-slate-700"></ol>
+          </div>
+        </div>
+
+        <!-- Comparison Chart: Duration by Method -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div class="mb-3 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Сравнение длительности посола для вашего куска</h3>
+              <p class="text-xs text-slate-500">Оценка срока выдержки при текущей толщине и температуре (в днях)</p>
+            </div>
+          </div>
+          <div class="relative h-56 w-full">
+            <canvas id="durationChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Guide Modal -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div class="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">Шпаргалка технолога по посолу</h2>
+        <button id="btn-close-guide" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+      <div class="space-y-4 text-xs leading-relaxed text-slate-700">
+        <div>
+          <h3 class="mb-1 text-sm font-bold text-slate-900">1. Температурный режим</h3>
+          <p>Оптимальная температура посола — <strong>+2…+4 °C</strong>. При температуре выше +6 °C резко возрастает риск развития нежелательной микрофлоры и закисания рассола, особенно при шприцевании.</p>
+        </div>
+        <div>
+          <h3 class="mb-1 text-sm font-bold text-slate-900">2. Нормы солёности</h3>
+          <ul class="list-disc space-y-1 pl-4">
+            <li><strong>1.8–2.0%</strong> — варёные колбасы, ветчины, карбонад, нежные деликатесы.</li>
+            <li><strong>2.0–2.2%</strong> — полукопчёные и варёно-копчёные колбасы, грудинка.</li>
+            <li><strong>2.5–3.0%</strong> — сыровяленые колбасы и цельномышечные изделия.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="mb-1 text-sm font-bold text-slate-900">3. Нитритная соль и безопасность</h3>
+          <p>Стандартная нитритная соль содержит <strong>0.5–0.6% нитрита натрия (NaNO₂)</strong>. При закладке 2.0% нитритной соли вносится около 120 мг/кг NaNO₂ (допустимая норма закладки в мясной промышленности — до 150 мг/кг). Для сыровяленых изделий с 2.6–3.0% соли рекомендуется смешивать нитритную соль с поваренной <strong>50/50</strong>.</p>
+        </div>
+        <div>
+          <h3 class="mb-1 text-sm font-bold text-slate-900">4. Равновесный принцип</h3>
+          <p>В отличие от «тузлучного» посола на глаз, равновесный посол гарантирует, что продукт не пересолится даже при увеличении времени выдержки: вся соль рассчитывается точно на общий вес системы (мясо + вода/рассол).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const state = {
+        method: 'dry', // 'dry' | 'wet' | 'injection'
+        unit: 'kg',    // 'kg' | 'g'
+        weight: 2.0,
+        saltPct: 2.0,
+        saltType: 'nitrite', // 'nitrite' | 'mix50' | 'regular' | 'custom'
+        customNitritePct: 70,
+        sugarPct: 0.2,
+        ascorbatePct: 0.05,
+        dryForm: 'piece', // 'piece' | 'mince'
+        wetWaterPct: 45,
+        injPct: 15,
+        injMode: 'vacuum', // 'vacuum' | 'brine'
+        injCoverPct: 35,
+        thicknessCm: 6,
+        fatLevel: 'lean',
+        tempC: 3,
+        hasBone: false,
+        startDate: new Date().toISOString().split('T')[0],
+      };
+
+      let chartInstance = null;
+
+      // DOM elements
+      const el = (id) => document.getElementById(id);
+      const meatWeightInput = el('meat-weight');
+      const unitLabel = el('unit-label');
+      const saltPctInput = el('salt-pct');
+      const saltPctBadge = el('salt-pct-badge');
+      const saltTypeSelect = el('salt-type');
+      const customNitriteWrap = el('custom-nitrite-wrap');
+      const customNitriteInput = el('custom-nitrite-pct');
+      const customNitriteVal = el('custom-nitrite-val');
+      const sugarPctInput = el('sugar-pct');
+      const ascorbateSelect = el('ascorbate-toggle');
+      const wetWaterInput = el('wet-water-pct');
+      const wetWaterBadge = el('wet-water-badge');
+      const injPctInput = el('inj-pct');
+      const injPctBadge = el('inj-pct-badge');
+      const injCoverWrap = el('inj-cover-wrap');
+      const injCoverInput = el('inj-cover-pct');
+      const injCoverBadge = el('inj-cover-badge');
+      const thicknessWrap = el('thickness-wrap');
+      const thicknessInput = el('thickness-cm');
+      const thicknessBadge = el('thickness-badge');
+      const fatWrap = el('fat-wrap');
+      const fatLevelSelect = el('fat-level');
+      const tempSelect = el('temp-c');
+      const startDateInput = el('start-date');
+      const hasBoneCheck = el('has-bone');
+      const boneWrap = el('bone-wrap');
+
+      startDateInput.value = state.startDate;
+
+      function getMeatGrams() {
+        const val = Math.max(0, parseFloat(meatWeightInput.value) || 0);
+        return state.unit === 'kg' ? val * 1000 : val;
+      }
+
+      function getNitriteShare() {
+        if (state.saltType === 'nitrite') return 1.0;
+        if (state.saltType === 'mix50') return 0.5;
+        if (state.saltType === 'regular') return 0.0;
+        return (state.customNitritePct || 0) / 100;
+      }
+
+      function computeDurations(thicknessCm, hasBone, tempC, dryForm, fatLevel) {
+        const boneFactor = hasBone ? 1.25 : 1.0;
+        const tempFactor = tempC >= 5 ? 0.9 : (tempC <= 2 ? 1.1 : 1.0);
+        const fatRates = {
+          lean:   { dryMin: 1.0, dryMax: 1.3, wetMin: 1.15, wetMax: 1.45 },
+          medium: { dryMin: 1.3, dryMax: 1.65, wetMin: 1.45, wetMax: 1.8 },
+          fat:    { dryMin: 1.7, dryMax: 2.1, wetMin: 1.85, wetMax: 2.3 },
+        };
+        const r = fatRates[fatLevel] || fatRates.lean;
+
+        // Dry curing (days)
+        let dryMin, dryMax;
+        if (dryForm === 'mince') {
+          dryMin = 1;
+          dryMax = 2;
+        } else {
+          dryMin = Math.max(2, Math.round(thicknessCm * r.dryMin * boneFactor * tempFactor));
+          dryMax = Math.max(dryMin + 1, Math.round(thicknessCm * r.dryMax * boneFactor * tempFactor));
+        }
+
+        // Wet curing (days)
+        const wetMin = Math.max(3, Math.round(thicknessCm * r.wetMin * boneFactor * tempFactor));
+        const wetMax = Math.max(wetMin + 1, Math.round(thicknessCm * r.wetMax * boneFactor * tempFactor));
+
+        // Injection curing (hours, 12-24h standard even for bone-in cuts like knuckle)
+        let injMinH = 12;
+        let injMaxH = 24;
+        if (hasBone || thicknessCm > 10) {
+          injMinH = 18;
+          injMaxH = 24;
+        }
+        const injMin = +(injMinH / 24).toFixed(1);
+        const injMax = +(injMaxH / 24).toFixed(1);
+
+        return { dryMin, dryMax, wetMin, wetMax, injMin, injMax, injMinH, injMaxH };
+      }
+
+      function addDays(dateStr, days) {
+        const d = dateStr ? new Date(dateStr + 'T12:00:00') : new Date();
+        if (isNaN(d.getTime())) return '—';
+        d.setDate(d.getDate() + days);
+        return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+      }
+
+      function calculate() {
+        const meatG = getMeatGrams();
+        const saltPct = state.saltPct;
+        const sugarPct = Math.max(0, parseFloat(sugarPctInput.value) || 0);
+        const ascPct = parseFloat(ascorbateSelect.value) || 0;
+        const nitriteShare = getNitriteShare();
+
+        let injWaterG = 0;
+        let coverWaterG = 0;
+        let totalWaterG = 0;
+
+        if (state.method === 'wet') {
+          totalWaterG = meatG * (state.wetWaterPct / 100);
+        } else if (state.method === 'injection') {
+          injWaterG = meatG * (state.injPct / 100);
+          if (state.injMode === 'brine') {
+            coverWaterG = meatG * (state.injCoverPct / 100);
+          }
+          totalWaterG = injWaterG + coverWaterG;
+        }
+
+        const systemBaseG = meatG + totalWaterG;
+        const totalSaltG = systemBaseG * (saltPct / 100);
+        const nitriteSaltG = totalSaltG * nitriteShare;
+        const regularSaltG = totalSaltG - nitriteSaltG;
+        const sugarG = systemBaseG * (sugarPct / 100);
+        const ascorbateG = meatG * (ascPct / 100);
+        const totalMassG = systemBaseG + totalSaltG + sugarG + ascorbateG;
+
+        // Nitrite ppm relative to meat weight (standard regulatory check)
+        const meatKg = meatG / 1000;
+        const nano2Mg = nitriteSaltG * 0.006 * 1000; // 0.6% = 6 mg per 1 g salt
+        const ppm = meatKg > 0 ? (nano2Mg / meatKg) : 0;
+
+        // Brine concentration (%)
+        const brineConc = totalWaterG > 0 ? (totalSaltG / (totalWaterG + totalSaltG)) * 100 : 0;
+
+        // Durations
+        const dur = computeDurations(state.thicknessCm, state.hasBone, state.tempC, state.dryForm, state.fatLevel);
+        let minDays, maxDays, durationLabel, readyLabel;
+        if (state.method === 'dry') {
+          minDays = dur.dryMin;
+          maxDays = dur.dryMax;
+          durationLabel = `${minDays}–${maxDays} дн.`;
+          readyLabel = `Готово: ${addDays(state.startDate, minDays)} – ${addDays(state.startDate, maxDays)}`;
+        } else if (state.method === 'wet') {
+          minDays = dur.wetMin;
+          maxDays = dur.wetMax;
+          durationLabel = `${minDays}–${maxDays} дн.`;
+          readyLabel = `Готово: ${addDays(state.startDate, minDays)} – ${addDays(state.startDate, maxDays)}`;
+        } else {
+          minDays = dur.injMin;
+          maxDays = dur.injMax;
+          durationLabel = `${dur.injMinH}–${dur.injMaxH} ч`;
+          const endDays = Math.ceil(dur.injMaxH / 24);
+          readyLabel = `Готово: ${addDays(state.startDate, endDays)} (до 1 сут.)`;
+        }
+
+        // Update KPI cards
+        el('res-nitrite').textContent = `${nitriteSaltG.toFixed(1)} г`;
+        el('res-nitrite-sub').textContent = state.saltType === 'regular' ? 'Не используется' : '0.6% NaNO₂';
+        el('res-regular').textContent = `${regularSaltG.toFixed(1)} г`;
+        el('res-total-salt-sub').textContent = `Всего соли: ${totalSaltG.toFixed(1)} г`;
+
+        if (state.method === 'dry') {
+          el('res-water').textContent = '0 мл';
+          el('res-brine-conc').textContent = 'Сухая смесь';
+        } else {
+          el('res-water').textContent = `${Math.round(totalWaterG)} мл`;
+          el('res-brine-conc').textContent = `Рассол: ${brineConc.toFixed(1)}% соли`;
+        }
+
+        el('res-days').textContent = durationLabel;
+        el('res-ready-date').textContent = readyLabel;
+
+        el('res-sugar').textContent = `${sugarG.toFixed(1)} г`;
+        el('res-ascorbate').textContent = `${ascorbateG.toFixed(2)} г`;
+        el('res-total-mass').textContent = `${Math.round(totalMassG)} г`;
+
+        // Safety badge
+        const nitriteBadge = el('nitrite-badge');
+        const nitritePpmEl = el('nitrite-ppm');
+        if (nitriteShare === 0) {
+          nitriteBadge.className = 'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600';
+          nitritePpmEl.textContent = 'Без нитрита натрия';
+        } else if (ppm <= 150) {
+          nitriteBadge.className = 'inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700';
+          nitritePpmEl.textContent = `NaNO₂: ${Math.round(ppm)} мг/кг`;
+        } else {
+          nitriteBadge.className = 'inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800';
+          nitritePpmEl.textContent = `NaNO₂: ${Math.round(ppm)} мг/кг (>150 мг/кг)`;
+        }
+
+        // Warnings
+        const warnings = [];
+        if (ppm > 150) {
+          warnings.push(`Расчётная концентрация нитрита натрия (${Math.round(ppm)} мг/кг) превышает стандартный порог 150 мг/кг. Рекомендуем выбрать «Смесь 50/50» или снизить долю нитритной соли.`);
+        }
+        if (state.method !== 'dry' && brineConc > 24) {
+          warnings.push(`Концентрация рассола (${brineConc.toFixed(1)}%) близка к пределу растворимости соли в холодной воде (~26%). Увеличьте процент воды/шприцевания.`);
+        }
+        if (state.tempC >= 6) {
+          warnings.push(`При +${state.tempC} °C посол идёт на верхней границе безопасной температуры. Контролируйте свежесть и запах рассола.`);
+        }
+        const warningBox = el('warning-box');
+        if (warnings.length > 0) {
+          warningBox.classList.remove('hidden');
+          el('warning-text').textContent = warnings.join(' ');
+        } else {
+          warningBox.classList.add('hidden');
+        }
+
+        // Steps
+        renderSteps({
+          meatG, totalSaltG, nitriteSaltG, regularSaltG, sugarG, ascorbateG,
+          injWaterG, coverWaterG, totalWaterG, brineConc, minDays, maxDays,
+          injMinH: dur.injMinH, injMaxH: dur.injMaxH
+        });
+
+        // Chart
+        updateChart(dur);
+      }
+
+      function renderSteps(d) {
+        const steps = [];
+        const saltText = d.regularSaltG > 0 && d.nitriteSaltG > 0
+          ? `<strong>${d.nitriteSaltG.toFixed(1)} г</strong> нитритной соли + <strong>${d.regularSaltG.toFixed(1)} г</strong> поваренной`
+          : (d.nitriteSaltG > 0 ? `<strong>${d.nitriteSaltG.toFixed(1)} г</strong> нитритной соли` : `<strong>${d.regularSaltG.toFixed(1)} г</strong> поваренной соли`);
+
+        if (state.method === 'dry') {
+          steps.push(`1. Смешайте ${saltText}${d.sugarG > 0 ? `, сахар (${d.sugarG.toFixed(1)} г)` : ''}${d.ascorbateG > 0 ? ` и аскорбат (${d.ascorbateG.toFixed(2)} г)` : ''}.`);
+          if (state.dryForm === 'mince') {
+            steps.push(`2. Равномерно вмешайте посолочную смесь в фарш или кусочки (${Math.round(d.meatG)} г), плотно утрамбуйте без воздушных карманов.`);
+            steps.push(`3. Выдержите в холодильнике при +${state.tempC} °C в течение <strong>${d.minDays}–${d.maxDays} суток</strong> до созревания фарша.`);
+          } else {
+            steps.push(`2. Натрите кусок (${Math.round(d.meatG)} г) со всех сторон, поместите в вакуум-пакет или плотный контейнер вместе с остатками соли.`);
+            steps.push(`3. Выдержите при +${state.tempC} °C <strong>${d.minDays}–${d.maxDays} суток</strong> (ориентир готовности: ${addDays(state.startDate, d.minDays)}), переворачивая каждые 2–3 дня.`);
+          }
+        } else if (state.method === 'wet') {
+          steps.push(`1. Полностью растворите ${saltText}${d.sugarG > 0 ? ` и сахар (${d.sugarG.toFixed(1)} г)` : ''} в <strong>${Math.round(d.totalWaterG)} мл</strong> холодной кипячёной воды (+2…+4 °C).`);
+          steps.push(`2. Погрузите мясо (${Math.round(d.meatG)} г) в рассол (крепость ${d.brineConc.toFixed(1)}%) так, чтобы оно было полностью покрыто (при необходимости используйте гнёт).`);
+          steps.push(`3. Выдержите при +${state.tempC} °C <strong>${d.minDays}–${d.maxDays} суток</strong> (до ${addDays(state.startDate, d.maxDays)}). После посола обсушите поверхность перед термообработкой.`);
+        } else {
+          steps.push(`1. Приготовьте единый холодный рассол: растворите ${saltText}${d.sugarG > 0 ? `, сахар (${d.sugarG.toFixed(1)} г)` : ''}${d.ascorbateG > 0 ? ` и аскорбат (${d.ascorbateG.toFixed(2)} г)` : ''} в <strong>${Math.round(d.totalWaterG)} мл</strong> ледяной воды.`);
+          steps.push(`2. Наберите в шприц <strong>${Math.round(d.injWaterG)} мл</strong> рассола и равномерно нашприцуйте кусок (${Math.round(d.meatG)} г) с шагом проколов 2–3 см вглубь волокон.`);
+          if (state.injMode === 'brine') {
+            steps.push(`3. Поместите нашприцованное мясо в ёмкость и залейте оставшимся рассолом (<strong>${Math.round(d.coverWaterG)} мл</strong>).`);
+          } else {
+            steps.push(`3. Поместите нашприцованное мясо в вакуум-пакет или плотно обмотайте плёнкой, собрав вытекший рассол внутрь.`);
+          }
+          steps.push(`4. Выдержите при +${state.tempC} °C <strong>${d.injMinH}–${d.injMaxH} часов</strong> (до ${addDays(state.startDate, Math.ceil(d.injMaxH / 24))}) для выравнивания солёности. Не держите шприцованное мясо дольше 24–36 ч во избежание закисания.`);
+        }
+
+        el('steps-list').innerHTML = steps.map(s => `<li class="rounded-xl bg-slate-50 px-3.5 py-2.5 border border-slate-100">${s}</li>`).join('');
+      }
+
+      function updateChart(dur) {
+        const ctx = el('durationChart').getContext('2d');
+        const dataVals = [dur.dryMax, dur.wetMax, dur.injMax];
+        const bgColors = [
+          state.method === 'dry' ? '#a92c29' : '#cbd5e1',
+          state.method === 'wet' ? '#0284c7' : '#cbd5e1',
+          state.method === 'injection' ? '#059669' : '#cbd5e1',
+        ];
+
+        if (chartInstance) {
+          chartInstance.data.datasets[0].data = dataVals;
+          chartInstance.data.datasets[0].backgroundColor = bgColors;
+          chartInstance.update();
+          return;
+        }
+
+        chartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: ['Сухой посол', 'Мокрый посол', 'Шприцевание'],
+            datasets: [{
+              label: 'Рекомендуемый срок (дней)',
+              data: dataVals,
+              backgroundColor: bgColors,
+              borderRadius: 8,
+              barPercentage: 0.55,
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` ${ctx.parsed.x} дн.`
+                }
+              }
+            },
+            scales: {
+              x: {
+                beginAtZero: true,
+                title: { display: true, text: 'Дней при +' + state.tempC + ' °C', font: { size: 11 } },
+                grid: { color: '#f1f5f9' }
+              },
+              y: {
+                grid: { display: false },
+                ticks: { font: { weight: '600', size: 12 } }
+              }
+            }
+          }
+        });
+      }
+
+      function syncMethodUI() {
+        document.querySelectorAll('.method-tab').forEach(btn => {
+          const active = btn.dataset.method === state.method;
+          btn.classList.toggle('tab-active', active);
+          btn.classList.toggle('tab-inactive', !active);
+        });
+        el('section-dry').classList.toggle('hidden', state.method !== 'dry');
+        el('section-wet').classList.toggle('hidden', state.method !== 'wet');
+        el('section-injection').classList.toggle('hidden', state.method !== 'injection');
+
+        const hideThickness = state.method === 'dry' && state.dryForm === 'mince';
+        thicknessWrap.classList.toggle('hidden', hideThickness);
+        fatWrap.classList.toggle('hidden', hideThickness);
+        boneWrap.classList.toggle('hidden', hideThickness);
+
+        injCoverWrap.classList.toggle('hidden', !(state.method === 'injection' && state.injMode === 'brine'));
+      }
+
+      // Event Listeners
+      document.querySelectorAll('.method-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.method = btn.dataset.method;
+          syncMethodUI();
+          calculate();
+        });
+      });
+
+      document.querySelectorAll('.unit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const newUnit = btn.dataset.unit;
+          if (newUnit === state.unit) return;
+          const currentVal = parseFloat(meatWeightInput.value) || 0;
+          if (newUnit === 'g') {
+            meatWeightInput.value = Math.round(currentVal * 1000);
+            meatWeightInput.step = '50';
+            meatWeightInput.min = '100';
+          } else {
+            meatWeightInput.value = (currentVal / 1000).toFixed(2).replace(/\.?0+$/, '');
+            meatWeightInput.step = '0.1';
+            meatWeightInput.min = '0.1';
+          }
+          state.unit = newUnit;
+          unitLabel.textContent = newUnit;
+          document.querySelectorAll('.unit-btn').forEach(b => {
+            const act = b.dataset.unit === newUnit;
+            b.className = act
+              ? 'unit-btn rounded-md bg-white px-2 py-0.5 font-semibold text-slate-900 shadow-sm'
+              : 'unit-btn rounded-md px-2 py-0.5 font-medium text-slate-500';
+          });
+          calculate();
+        });
+      });
+
+      meatWeightInput.addEventListener('input', calculate);
+      saltPctInput.addEventListener('input', () => {
+        state.saltPct = parseFloat(saltPctInput.value);
+        saltPctBadge.textContent = `${state.saltPct.toFixed(1)}%`;
+        calculate();
+      });
+
+      saltTypeSelect.addEventListener('change', () => {
+        state.saltType = saltTypeSelect.value;
+        customNitriteWrap.classList.toggle('hidden', state.saltType !== 'custom');
+        calculate();
+      });
+
+      customNitriteInput.addEventListener('input', () => {
+        state.customNitritePct = parseInt(customNitriteInput.value, 10);
+        customNitriteVal.textContent = `${state.customNitritePct}%`;
+        calculate();
+      });
+
+      sugarPctInput.addEventListener('input', calculate);
+      ascorbateSelect.addEventListener('change', calculate);
+
+      document.querySelectorAll('.dryform-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dryForm = btn.dataset.dryform;
+          document.querySelectorAll('.dryform-btn').forEach(b => {
+            const act = b.dataset.dryform === state.dryForm;
+            b.className = act
+              ? 'dryform-btn rounded-xl border border-brand-600 bg-brand-50 px-3 py-2 text-xs font-bold text-brand-700'
+              : 'dryform-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600';
+          });
+          syncMethodUI();
+          calculate();
+        });
+      });
+
+      wetWaterInput.addEventListener('input', () => {
+        state.wetWaterPct = parseInt(wetWaterInput.value, 10);
+        wetWaterBadge.textContent = `${state.wetWaterPct}%`;
+        calculate();
+      });
+
+      injPctInput.addEventListener('input', () => {
+        state.injPct = parseInt(injPctInput.value, 10);
+        injPctBadge.textContent = `${state.injPct}%`;
+        calculate();
+      });
+
+      document.querySelectorAll('.injmode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.injMode = btn.dataset.injmode;
+          document.querySelectorAll('.injmode-btn').forEach(b => {
+            const act = b.dataset.injmode === state.injMode;
+            b.className = act
+              ? 'injmode-btn rounded-xl border border-brand-600 bg-brand-50 px-2.5 py-2 text-xs font-bold text-brand-700'
+              : 'injmode-btn rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600';
+          });
+          syncMethodUI();
+          calculate();
+        });
+      });
+
+      injCoverInput.addEventListener('input', () => {
+        state.injCoverPct = parseInt(injCoverInput.value, 10);
+        injCoverBadge.textContent = `${state.injCoverPct}%`;
+        calculate();
+      });
+
+      thicknessInput.addEventListener('input', () => {
+        state.thicknessCm = parseFloat(thicknessInput.value);
+        thicknessBadge.textContent = `${state.thicknessCm} см`;
+        calculate();
+      });
+
+      tempSelect.addEventListener('change', () => {
+        state.tempC = parseInt(tempSelect.value, 10);
+        if (chartInstance) {
+          chartInstance.options.scales.x.title.text = 'Дней при +' + state.tempC + ' °C';
+        }
+        calculate();
+      });
+
+      startDateInput.addEventListener('change', () => {
+        state.startDate = startDateInput.value;
+        calculate();
+      });
+
+      hasBoneCheck.addEventListener('change', () => {
+        state.hasBone = hasBoneCheck.checked;
+        calculate();
+      });
+
+      fatLevelSelect.addEventListener('change', () => {
+        state.fatLevel = fatLevelSelect.value;
+        calculate();
+      });
+
+      // Presets
+      const PRESETS = {
+        ham: { method: 'injection', fatLevel: 'lean', saltPct: 2.0, saltType: 'nitrite', sugarPct: 0.3, injPct: 15, injMode: 'vacuum', thicknessCm: 8, hasBone: false },
+        cooked: { method: 'dry', dryForm: 'mince', fatLevel: 'medium', saltPct: 2.0, saltType: 'nitrite', sugarPct: 0.2, thicknessCm: 6, hasBone: false },
+        dry_cured: { method: 'dry', dryForm: 'piece', fatLevel: 'lean', saltPct: 2.7, saltType: 'mix50', sugarPct: 0.5, thicknessCm: 7, hasBone: false },
+        bacon: { method: 'wet', fatLevel: 'fat', wetWaterPct: 45, saltPct: 2.2, saltType: 'nitrite', sugarPct: 0.4, thicknessCm: 5, hasBone: false },
+        knuckle: { method: 'injection', fatLevel: 'medium', injPct: 20, injMode: 'brine', injCoverPct: 40, saltPct: 2.1, saltType: 'nitrite', sugarPct: 0.2, thicknessCm: 10, hasBone: true },
+      };
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = PRESETS[btn.dataset.preset];
+          if (!p) return;
+          Object.assign(state, p);
+
+          saltPctInput.value = state.saltPct;
+          saltPctBadge.textContent = `${state.saltPct.toFixed(1)}%`;
+          saltTypeSelect.value = state.saltType;
+          customNitriteWrap.classList.toggle('hidden', state.saltType !== 'custom');
+          sugarPctInput.value = state.sugarPct;
+          thicknessInput.value = state.thicknessCm;
+          thicknessBadge.textContent = `${state.thicknessCm} см`;
+          fatLevelSelect.value = state.fatLevel;
+          hasBoneCheck.checked = state.hasBone;
+
+          if (p.wetWaterPct) {
+            wetWaterInput.value = p.wetWaterPct;
+            wetWaterBadge.textContent = `${p.wetWaterPct}%`;
+          }
+          if (p.injPct) {
+            injPctInput.value = p.injPct;
+            injPctBadge.textContent = `${p.injPct}%`;
+          }
+          if (p.injCoverPct) {
+            injCoverInput.value = p.injCoverPct;
+            injCoverBadge.textContent = `${p.injCoverPct}%`;
+          }
+
+          document.querySelectorAll('.dryform-btn').forEach(b => {
+            const act = b.dataset.dryform === state.dryForm;
+            b.className = act
+              ? 'dryform-btn rounded-xl border border-brand-600 bg-brand-50 px-3 py-2 text-xs font-bold text-brand-700'
+              : 'dryform-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600';
+          });
+          document.querySelectorAll('.injmode-btn').forEach(b => {
+            const act = b.dataset.injmode === state.injMode;
+            b.className = act
+              ? 'injmode-btn rounded-xl border border-brand-600 bg-brand-50 px-2.5 py-2 text-xs font-bold text-brand-700'
+              : 'injmode-btn rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600';
+          });
+
+          syncMethodUI();
+          calculate();
+          showToast('Применён пресет: ' + btn.textContent.split('(')[0].trim());
+        });
+      });
+
+      el('btn-reset').addEventListener('click', () => {
+        state.method = 'dry';
+        state.unit = 'kg';
+        meatWeightInput.value = '2.0';
+        unitLabel.textContent = 'кг';
+        state.saltPct = 2.0;
+        saltPctInput.value = 2.0;
+        saltPctBadge.textContent = '2.0%';
+        state.saltType = 'nitrite';
+        saltTypeSelect.value = 'nitrite';
+        customNitriteWrap.classList.add('hidden');
+        sugarPctInput.value = 0.2;
+        ascorbateSelect.value = '0.05';
+        state.dryForm = 'piece';
+        state.thicknessCm = 6;
+        thicknessInput.value = 6;
+        thicknessBadge.textContent = '6 см';
+        state.fatLevel = 'lean';
+        fatLevelSelect.value = 'lean';
+        state.hasBone = false;
+        hasBoneCheck.checked = false;
+        syncMethodUI();
+        calculate();
+        showToast('Параметры сброшены');
+      });
+
+      // Modal
+      const guideModal = el('guide-modal');
+      el('btn-guide').addEventListener('click', () => {
+        guideModal.classList.remove('hidden');
+        guideModal.classList.add('flex');
+      });
+      el('btn-close-guide').addEventListener('click', () => {
+        guideModal.classList.add('hidden');
+        guideModal.classList.remove('flex');
+      });
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal) {
+          guideModal.classList.add('hidden');
+          guideModal.classList.remove('flex');
+        }
+      });
+
+      // Copy recipe
+      el('btn-copy').addEventListener('click', () => {
+        const methodNames = { dry: 'Сухой посол', wet: 'Мокрый посол', injection: 'Шприцевание' };
+        const meatG = getMeatGrams();
+        const text = [
+          `Рецепт посола (${methodNames[state.method]})`,
+          `Мясо: ${Math.round(meatG)} г | Солёность: ${state.saltPct.toFixed(1)}%`,
+          `Нитритная соль: ${el('res-nitrite').textContent}`,
+          `Поваренная соль: ${el('res-regular').textContent}`,
+          `Вода для рассола: ${el('res-water').textContent}`,
+          `Сахар: ${el('res-sugar').textContent} | Аскорбат: ${el('res-ascorbate').textContent}`,
+          `Срок выдержки: ${el('res-days').textContent} при +${state.tempC} °C (${el('res-ready-date').textContent})`
+        ].join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('Расчёт скопирован')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Расчёт скопирован');
+        } catch (err) {
+          showToast('Не удалось скопировать');
+        }
+        document.body.removeChild(ta);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = el('toast');
+        el('toast-msg').textContent = msg;
+        t.classList.remove('hidden');
+        t.classList.add('flex');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          t.classList.add('hidden');
+          t.classList.remove('flex');
+        }, 2500);
+      }
+
+      // Init
+      lucide.createIcons();
+      syncMethodUI();
+      calculate();
+    })();
+  </script>
+</body>
+</html>

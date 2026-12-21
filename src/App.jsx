@@ -53,6 +53,13 @@ const EXTRA_TOOLS = [
     sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
   },
   {
+    id: 'curing-pair',
+    title: 'Посол: два калькулятора',
+    description: 'Исходные расчёты посола и нитрита в одном экране',
+    icon: Icon28BookSpreadOutline,
+    sandbox: 'allow-scripts',
+  },
+  {
     id: 'posol-time',
     title: 'Время посола',
     description: 'Цельный кусок и кусочки',

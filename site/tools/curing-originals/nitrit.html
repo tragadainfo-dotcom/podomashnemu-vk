@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Калькулятор нитритной соли, остаточного нитрита и риска нитрозаминов</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    input[type="range"] { accent-color: #9a3412; }
+    .tab-active { background-color: #7c2d12; color: #ffffff; }
+    .tab-inactive { background-color: #f5f5f4; color: #44403c; }
+    .tab-inactive:hover { background-color: #e7e5e4; }
+  </style>
+<style>
+#regBadge, #botulinumBox, #listeriaBox, #naAdvice,
+div:has(> #regEaeuText), div:has(> #regEuText){display:none!important}
+</style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased min-h-screen">
+  <header class="bg-gradient-to-r from-red-950 via-red-900 to-amber-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 text-amber-200 text-xs font-semibold uppercase tracking-wider">
+          <i data-lucide="flask-conical" class="w-4 h-4"></i>
+          <span>Технологический расчёт · Базовый стандарт 0,6% NaNO₂</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold mt-1">Калькулятор нитритной соли и остаточного нитрита</h1>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-medium transition">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          Сброс (0,6% варёная)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <!-- Process Presets -->
+    <section class="mb-6">
+      <div class="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">Быстрый выбор технологии (пресеты)</div>
+      <div id="presetBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+        <button type="button" data-preset="boiled" class="preset-btn tab-active px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium transition shadow-sm border border-stone-200">
+          <div class="font-bold">Варёная колбаса</div>
+          <div class="text-[11px] opacity-80">72 °C · усушка 0%</div>
+        </button>
+        <button type="button" data-preset="semismoked" class="preset-btn tab-inactive px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium transition shadow-sm border border-stone-200">
+          <div class="font-bold">Полукопчёная</div>
+          <div class="text-[11px] opacity-80">72 °C · усушка 20%</div>
+        </button>
+        <button type="button" data-preset="salami" class="preset-btn tab-inactive px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium transition shadow-sm border border-stone-200">
+          <div class="font-bold">Сыровяленая (салями)</div>
+          <div class="text-[11px] opacity-80">Ферментация · усушка 35%</div>
+        </button>
+        <button type="button" data-preset="wholecure" class="preset-btn tab-inactive px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium transition shadow-sm border border-stone-200">
+          <div class="font-bold">Цельнокусковая</div>
+          <div class="text-[11px] opacity-80">Сухой посол · усушка 35%</div>
+        </button>
+        <button type="button" data-preset="bacon" class="preset-btn tab-inactive px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium transition shadow-sm border border-stone-200">
+          <div class="font-bold">Бекон / Ветчина</div>
+          <div class="text-[11px] opacity-80">Рассол + опция жарки</div>
+        </button>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left Column: Inputs -->
+      <div class="lg:col-span-5 space-y-5">
+        <!-- Card 1: Salt & Dosing -->
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5">
+          <h2 class="text-base font-bold text-stone-900 flex items-center gap-2 mb-4">
+            <i data-lucide="scale" class="w-4 h-4 text-red-800"></i>
+            1. Посолочная смесь и сырьё
+          </h2>
+
+          <div class="space-y-4">
+            <div>
+              <label for="saltType" class="block text-xs font-semibold text-stone-600 mb-1">Тип нитритной соли (рыночный стандарт)</label>
+              <select id="saltType" class="w-full rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-800">
+                <option value="0.6_0" selected>Нитритная соль 0,6% NaNO₂ (по умолчанию · РФ/ЕАЭС/ЕС)</option>
+                <option value="0.45_0">Нитритная соль 0,45% NaNO₂ (мягкий стандарт ЕС)</option>
+                <option value="0.5_0">Нитритная соль 0,5% NaNO₂ (Nitritpökelsalz)</option>
+                <option value="0.9_0">Нитритная соль 0,9% NaNO₂ (промышленная)</option>
+                <option value="6.25_0">Prague Powder #1 / Insta Cure #1 (6,25% NaNO₂)</option>
+                <option value="6.25_4">Prague Powder #2 / Insta Cure #2 (6,25% NaNO₂ + 4% NaNO₃)</option>
+                <option value="0.5_0.5">Morton Tender Quick (0,5% NaNO₂ + 0,5% NaNO₃)</option>
+                <option value="100_0">Чистый нитрит натрия E250 (100% NaNO₂)</option>
+                <option value="custom">Своя смесь (указать % вручную)</option>
+              </select>
+            </div>
+
+            <div id="customSaltBox" class="hidden grid grid-cols-2 gap-3 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+              <div>
+                <label for="customNo2" class="block text-xs font-medium text-stone-700 mb-1">% NaNO₂ в смеси</label>
+                <input id="customNo2" type="number" step="0.05" min="0" max="100" value="0.6" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm">
+              </div>
+              <div>
+                <label for="customNo3" class="block text-xs font-medium text-stone-700 mb-1">% NaNO₃ в смеси</label>
+                <input id="customNo3" type="number" step="0.1" min="0" max="100" value="0" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="meatWeight" class="block text-xs font-semibold text-stone-600 mb-1">Масса мяса (г)</label>
+                <input id="meatWeight" type="number" min="100" step="50" value="1000" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-800">
+              </div>
+              <div>
+                <label for="waterPct" class="block text-xs font-semibold text-stone-600 mb-1">Вода / лёд / рассол (%)</label>
+                <input id="waterPct" type="number" min="0" max="60" step="1" value="15" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-800">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="targetSaltPct" class="block text-xs font-semibold text-stone-600 mb-1">Общая солёность (% NaCl)</label>
+                <input id="targetSaltPct" type="number" min="0.5" max="6" step="0.1" value="2.0" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-800">
+              </div>
+              <div>
+                <label for="fatPct" class="block text-xs font-semibold text-stone-600 mb-1">Жирность сырья (%)</label>
+                <input id="fatPct" type="number" min="2" max="60" step="1" value="20" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-800">
+              </div>
+            </div>
+
+            <div>
+              <label for="dosingMode" class="block text-xs font-semibold text-stone-600 mb-1">Режим внесения нитритной соли</label>
+              <select id="dosingMode" class="w-full rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-800">
+                <option value="full" selected>100% нитритной солью (для 0,6%–0,45%)</option>
+                <option value="half">50/50 с поваренной солью</option>
+                <option value="target_ppm">По целевой дозе нитрита (мг/кг = ppm)</option>
+                <option value="manual_g">Задать массу нитритной соли вручную (г)</option>
+              </select>
+            </div>
+
+            <div id="targetPpmBox" class="hidden">
+              <div class="flex justify-between text-xs font-medium text-stone-700 mb-1">
+                <span>Целевое внесение NaNO₂</span>
+                <span id="targetPpmLabel" class="font-bold text-red-900">120 мг/кг (ppm)</span>
+              </div>
+              <input id="targetPpm" type="range" min="20" max="200" step="5" value="120" class="w-full">
+            </div>
+
+            <div id="manualGramsBox" class="hidden">
+              <label for="manualGrams" class="block text-xs font-medium text-stone-700 mb-1">Нитритная соль вручную (г)</label>
+              <input id="manualGrams" type="number" min="0" step="0.1" value="20" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+            </div>
+
+            <div id="safetyAlert" class="hidden rounded-xl bg-red-50 border border-red-300 p-3 text-xs text-red-900 flex gap-2 items-start">
+              <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5 text-red-700"></i>
+              <span id="safetyAlertText"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Process Parameters -->
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5">
+          <h2 class="text-base font-bold text-stone-900 flex items-center gap-2 mb-4">
+            <i data-lucide="thermometer" class="w-4 h-4 text-red-800"></i>
+            2. Параметры процесса, сушки и хранения
+          </h2>
+
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-xs font-medium text-stone-700 mb-1">
+                <span>Выдержка в посоле / ферментация (сутки)</span>
+                <span id="cureDaysLabel" class="font-bold text-stone-900">1 сут.</span>
+              </div>
+              <input id="cureDays" type="range" min="0" max="30" step="1" value="1" class="w-full">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 items-end">
+              <div>
+                <label for="heatType" class="block text-xs font-semibold text-stone-600 mb-1">Термообработка</label>
+                <select id="heatType" class="w-full rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-2 text-xs sm:text-sm">
+                  <option value="cooked" selected>Варка / пастеризация (68–75 °C)</option>
+                  <option value="hot_smoke">Горячее копчение (75–85 °C)</option>
+                  <option value="raw">Без термообработки (сыровяление)</option>
+                  <option value="sterilized">Стерилизация (консервы &gt;115 °C)</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium text-stone-700 mb-1">
+                  <span>Усушка (%)</span>
+                  <span id="shrinkLabel" class="font-bold text-stone-900">0%</span>
+                </div>
+                <input id="shrinkPct" type="range" min="0" max="50" step="1" value="0" class="w-full">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <div class="flex justify-between text-xs font-medium text-stone-700 mb-1">
+                  <span>Конечный pH</span>
+                  <span id="phLabel" class="font-bold text-stone-900">5.9</span>
+                </div>
+                <input id="phValue" type="range" min="4.5" max="6.4" step="0.1" value="5.9" class="w-full">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-medium text-stone-700 mb-1">
+                  <span>Хранение (сутки)</span>
+                  <span id="storageDaysLabel" class="font-bold text-stone-900">7 сут.</span>
+                </div>
+                <input id="storageDays" type="range" min="0" max="60" step="1" value="7" class="w-full">
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-medium text-stone-700 mb-1">
+                <span>Аскорбат / Эриторбат натрия (E301/E316)</span>
+                <span id="ascorbateLabel" class="font-bold text-teal-800">500 мг/кг</span>
+              </div>
+              <input id="ascorbatePpm" type="range" min="0" max="550" step="50" value="500" class="w-full">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <label for="postCook" class="block text-xs font-semibold text-stone-600 mb-1">Кулинарная обработка дома</label>
+                <select id="postCook" class="w-full rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-2 text-xs sm:text-sm">
+                  <option value="none" selected>Без жарки (готово к употреблению)</option>
+                  <option value="pan">Лёгкая жарка / сковорода (~140–160 °C)</option>
+                  <option value="grill">Сильная жарка / гриль (&gt;180–200 °C)</option>
+                </select>
+              </div>
+              <div class="flex flex-col justify-end gap-2 pb-1">
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer">
+                  <input id="hasPepper" type="checkbox" checked class="rounded border-stone-300 text-red-800 focus:ring-red-800">
+                  <span>Чёрный перец в рецепте (пиперидин)</span>
+                </label>
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-stone-700 cursor-pointer">
+                  <input id="hasStarter" type="checkbox" class="rounded border-stone-300 text-red-800 focus:ring-red-800">
+                  <span>Стартовые культуры (для сыровяления)</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Results, Chart & Nitrosamines -->
+      <div class="lg:col-span-7 space-y-5">
+        <!-- Top KPI Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Нитритная соль</div>
+            <div id="kpiNitriteSalt" class="text-2xl font-extrabold text-red-900 mt-1">23.0 г</div>
+            <div id="kpiNitriteSaltSub" class="text-xs text-stone-500 mt-0.5">20.0 г/кг сырья</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Поваренная соль</div>
+            <div id="kpiTableSalt" class="text-2xl font-extrabold text-stone-800 mt-1">0.0 г</div>
+            <div id="kpiTableSaltSub" class="text-xs text-stone-500 mt-0.5">Итого: 2.0% NaCl</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Внесено NaNO₂</div>
+            <div id="kpiIngoing" class="text-2xl font-extrabold text-amber-800 mt-1">120 мг/кг</div>
+            <div id="kpiIngoingIon" class="text-xs text-stone-500 mt-0.5">80.4 мг/кг иона NO₂⁻</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Остаток (выход)</div>
+            <div id="kpiResidualOut" class="text-2xl font-extrabold text-teal-800 mt-1">36.0 мг/кг</div>
+            <div id="kpiResidualStored" class="text-xs text-stone-500 mt-0.5">Через 7 сут: 26.2 мг/кг</div>
+          </div>
+        </div>
+
+        <!-- Detailed Dosing & Regulatory Compliance -->
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-stone-900 flex items-center gap-2">
+              <i data-lucide="shield-check" class="w-4 h-4 text-red-800"></i>
+              Расчёт массы и цветообразования
+            </h2>
+            <span id="regBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+              Соответствует ТР ТС 029/2012 и ЕС 2023/2108
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs mb-4">
+            <div class="bg-stone-50 rounded-xl p-3 border border-stone-200">
+              <div class="font-semibold text-stone-600 mb-1">ТР ТС 029/2012 (ЕАЭС)</div>
+              <div id="regEaeuText" class="text-stone-800 font-medium">Остаток ≤ 50 мг/кг NaNO₂</div>
+            </div>
+            <div class="bg-stone-50 rounded-xl p-3 border border-stone-200">
+              <div class="font-semibold text-stone-600 mb-1">ЕС 2023/2108 (с 10.2025)</div>
+              <div id="regEuText" class="text-stone-800 font-medium">Внес. ≤ 80 / Ост. ≤ 45 NO₂⁻</div>
+            </div>
+            <div class="bg-stone-50 rounded-xl p-3 border border-stone-200">
+              <div class="font-semibold text-stone-600 mb-1">Аскорбат + Итоговая масса</div>
+              <div id="batchSummaryText" class="text-stone-800 font-medium">Аскорбат: 0.58 г · Выход: 1150 г</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div id="botulinumBox" class="rounded-xl p-3 border">
+              <div class="font-bold mb-0.5">Clostridium botulinum</div>
+              <div id="botulinumText"></div>
+            </div>
+            <div id="listeriaBox" class="rounded-xl p-3 border">
+              <div class="font-bold mb-0.5">Listeria monocytogenes</div>
+              <div id="listeriaText"></div>
+            </div>
+            <div id="colorBox" class="rounded-xl p-3 border">
+              <div class="font-bold mb-0.5">Цветообразование</div>
+              <div id="colorText"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kinetics Chart -->
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-base font-bold text-stone-900 flex items-center gap-2">
+              <i data-lucide="trending-down" class="w-4 h-4 text-red-800"></i>
+              Кинетика расходования и остатка нитрита (мг/кг NaNO₂)
+            </h2>
+            <span id="nitrateNote" class="text-xs text-stone-500"></span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="kineticsChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Nitrosamine Risk Panel -->
+        <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <h2 class="text-base font-bold text-stone-900 flex items-center gap-2">
+              <i data-lucide="flame" class="w-4 h-4 text-red-800"></i>
+              Факторы и риск образования нитрозаминов (NDMA, NPYR, NPIP)
+            </h2>
+            <span id="naRiskBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+              Низкий риск (12 / 100)
+            </span>
+          </div>
+
+          <div class="w-full bg-stone-200 rounded-full h-2.5 mb-4 overflow-hidden">
+            <div id="naRiskBar" class="h-2.5 rounded-full bg-emerald-600 transition-all duration-300" style="width: 12%"></div>
+          </div>
+
+          <div id="naFactorsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs mb-3"></div>
+
+          <div id="naAdvice" class="rounded-xl bg-stone-50 border border-stone-200 p-3 text-xs text-stone-700"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const PRESETS = {
+      boiled: {
+        waterPct: 15, targetSaltPct: 2.0, fatPct: 20, cureDays: 1,
+        heatType: 'cooked', shrinkPct: 0, phValue: 5.9, storageDays: 7,
+        ascorbatePpm: 500, postCook: 'none', hasPepper: true, hasStarter: false, dosingMode: 'full'
+      },
+      semismoked: {
+        waterPct: 5, targetSaltPct: 2.3, fatPct: 25, cureDays: 2,
+        heatType: 'hot_smoke', shrinkPct: 20, phValue: 5.7, storageDays: 14,
+        ascorbatePpm: 500, postCook: 'none', hasPepper: true, hasStarter: false, dosingMode: 'full'
+      },
+      salami: {
+        waterPct: 0, targetSaltPct: 2.6, fatPct: 28, cureDays: 4,
+        heatType: 'raw', shrinkPct: 35, phValue: 4.9, storageDays: 30,
+        ascorbatePpm: 500, postCook: 'none', hasPepper: true, hasStarter: true, dosingMode: 'full'
+      },
+      wholecure: {
+        waterPct: 0, targetSaltPct: 2.8, fatPct: 15, cureDays: 10,
+        heatType: 'raw', shrinkPct: 35, phValue: 5.5, storageDays: 30,
+        ascorbatePpm: 300, postCook: 'none', hasPepper: true, hasStarter: false, dosingMode: 'full'
+      },
+      bacon: {
+        waterPct: 15, targetSaltPct: 2.2, fatPct: 35, cureDays: 5,
+        heatType: 'cooked', shrinkPct: 5, phValue: 5.8, storageDays: 14,
+        ascorbatePpm: 500, postCook: 'pan', hasPepper: false, hasStarter: false, dosingMode: 'target_ppm', targetPpm: 120
+      }
+    };
+
+    const els = {
+      saltType: document.getElementById('saltType'),
+      customSaltBox: document.getElementById('customSaltBox'),
+      customNo2: document.getElementById('customNo2'),
+      customNo3: document.getElementById('customNo3'),
+      meatWeight: document.getElementById('meatWeight'),
+      waterPct: document.getElementById('waterPct'),
+      targetSaltPct: document.getElementById('targetSaltPct'),
+      fatPct: document.getElementById('fatPct'),
+      dosingMode: document.getElementById('dosingMode'),
+      targetPpmBox: document.getElementById('targetPpmBox'),
+      targetPpm: document.getElementById('targetPpm'),
+      targetPpmLabel: document.getElementById('targetPpmLabel'),
+      manualGramsBox: document.getElementById('manualGramsBox'),
+      manualGrams: document.getElementById('manualGrams'),
+      safetyAlert: document.getElementById('safetyAlert'),
+      safetyAlertText: document.getElementById('safetyAlertText'),
+      cureDays: document.getElementById('cureDays'),
+      cureDaysLabel: document.getElementById('cureDaysLabel'),
+      heatType: document.getElementById('heatType'),
+      shrinkPct: document.getElementById('shrinkPct'),
+      shrinkLabel: document.getElementById('shrinkLabel'),
+      phValue: document.getElementById('phValue'),
+      phLabel: document.getElementById('phLabel'),
+      storageDays: document.getElementById('storageDays'),
+      storageDaysLabel: document.getElementById('storageDaysLabel'),
+      ascorbatePpm: document.getElementById('ascorbatePpm'),
+      ascorbateLabel: document.getElementById('ascorbateLabel'),
+      postCook: document.getElementById('postCook'),
+      hasPepper: document.getElementById('hasPepper'),
+      hasStarter: document.getElementById('hasStarter'),
+      kpiNitriteSalt: document.getElementById('kpiNitriteSalt'),
+      kpiNitriteSaltSub: document.getElementById('kpiNitriteSaltSub'),
+      kpiTableSalt: document.getElementById('kpiTableSalt'),
+      kpiTableSaltSub: document.getElementById('kpiTableSaltSub'),
+      kpiIngoing: document.getElementById('kpiIngoing'),
+      kpiIngoingIon: document.getElementById('kpiIngoingIon'),
+      kpiResidualOut: document.getElementById('kpiResidualOut'),
+      kpiResidualStored: document.getElementById('kpiResidualStored'),
+      regBadge: document.getElementById('regBadge'),
+      regEaeuText: document.getElementById('regEaeuText'),
+      regEuText: document.getElementById('regEuText'),
+      batchSummaryText: document.getElementById('batchSummaryText'),
+      botulinumBox: document.getElementById('botulinumBox'),
+      botulinumText: document.getElementById('botulinumText'),
+      listeriaBox: document.getElementById('listeriaBox'),
+      listeriaText: document.getElementById('listeriaText'),
+      colorBox: document.getElementById('colorBox'),
+      colorText: document.getElementById('colorText'),
+      nitrateNote: document.getElementById('nitrateNote'),
+      naRiskBadge: document.getElementById('naRiskBadge'),
+      naRiskBar: document.getElementById('naRiskBar'),
+      naFactorsGrid: document.getElementById('naFactorsGrid'),
+      naAdvice: document.getElementById('naAdvice'),
+      btnReset: document.getElementById('btnReset')
+    };
+
+    let chartInstance = null;
+
+    function getSaltComposition() {
+      const val = els.saltType.value;
+      if (val === 'custom') {
+        return {
+          no2Pct: Math.max(0, Math.min(100, parseFloat(els.customNo2.value) || 0)),
+          no3Pct: Math.max(0, Math.min(100, parseFloat(els.customNo3.value) || 0))
+        };
+      }
+      const [n2, n3] = val.split('_').map(Number);
+      return { no2Pct: n2, no3Pct: n3 };
+    }
+
+    function applyPreset(name) {
+      const p = PRESETS[name];
+      if (!p) return;
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        if (b.dataset.preset === name) {
+          b.classList.remove('tab-inactive');
+          b.classList.add('tab-active');
+        } else {
+          b.classList.remove('tab-active');
+          b.classList.add('tab-inactive');
+        }
+      });
+      els.waterPct.value = p.waterPct;
+      els.targetSaltPct.value = p.targetSaltPct;
+      els.fatPct.value = p.fatPct;
+      els.cureDays.value = p.cureDays;
+      els.heatType.value = p.heatType;
+      els.shrinkPct.value = p.shrinkPct;
+      els.phValue.value = p.phValue;
+      els.storageDays.value = p.storageDays;
+      els.ascorbatePpm.value = p.ascorbatePpm;
+      els.postCook.value = p.postCook;
+      els.hasPepper.checked = p.hasPepper;
+      els.hasStarter.checked = p.hasStarter;
+      if (p.dosingMode) els.dosingMode.value = p.dosingMode;
+      if (p.targetPpm) els.targetPpm.value = p.targetPpm;
+      calculate();
+    }
+
+    function calculate() {
+      const comp = getSaltComposition();
+      els.customSaltBox.classList.toggle('hidden', els.saltType.value !== 'custom');
+
+      const meatG = Math.max(1, parseFloat(els.meatWeight.value) || 1000);
+      const waterPct = Math.max(0, parseFloat(els.waterPct.value) || 0);
+      const totalRawMassG = meatG * (1 + waterPct / 100);
+      const targetSaltPct = Math.max(0, parseFloat(els.targetSaltPct.value) || 2.0);
+      const totalSaltNeededG = totalRawMassG * (targetSaltPct / 100);
+      const fatPct = Math.max(0, Math.min(80, parseFloat(els.fatPct.value) || 20));
+
+      const mode = els.dosingMode.value;
+      els.targetPpmBox.classList.toggle('hidden', mode !== 'target_ppm');
+      els.manualGramsBox.classList.toggle('hidden', mode !== 'manual_g');
+
+      let nitriteSaltG = 0;
+      if (mode === 'full') {
+        nitriteSaltG = totalSaltNeededG;
+      } else if (mode === 'half') {
+        nitriteSaltG = totalSaltNeededG * 0.5;
+      } else if (mode === 'target_ppm') {
+        const tPpm = parseFloat(els.targetPpm.value) || 120;
+        els.targetPpmLabel.textContent = `${tPpm} мг/кг (ppm)`;
+        const neededNo2Mg = (totalRawMassG / 1000) * tPpm;
+        nitriteSaltG = comp.no2Pct > 0 ? neededNo2Mg / (comp.no2Pct * 10) : 0;
+      } else {
+        nitriteSaltG = Math.max(0, parseFloat(els.manualGrams.value) || 0);
+      }
+
+      const naclInNitriteSaltG = nitriteSaltG * Math.max(0, 1 - (comp.no2Pct + comp.no3Pct) / 100);
+      const tableSaltG = Math.max(0, totalSaltNeededG - naclInNitriteSaltG);
+      const actualTotalSaltG = naclInNitriteSaltG + tableSaltG;
+
+      const ingoingNo2Mg = nitriteSaltG * comp.no2Pct * 10;
+      const ingoingNo3Mg = nitriteSaltG * comp.no3Pct * 10;
+      const ingoingNo2Ppm = ingoingNo2Mg / (totalRawMassG / 1000);
+      const ingoingNo3Ppm = ingoingNo3Mg / (totalRawMassG / 1000);
+      const ingoingIonPpm = ingoingNo2Ppm * 0.67;
+
+      // Safety guard for concentrated salts
+      if (ingoingNo2Ppm > 220) {
+        els.safetyAlert.classList.remove('hidden');
+        els.safetyAlertText.textContent = `Внимание! Внесение ${ingoingNo2Ppm.toFixed(0)} мг/кг NaNO₂ превышает безопасные технологические нормы (120–156 мг/кг). Для концентрированных смесей (Prague Powder #1/#2, E250) используйте режим «По целевой дозе нитрита».`;
+      } else {
+        els.safetyAlert.classList.add('hidden');
+      }
+
+      // Process & Depletion model
+      const cureDays = parseInt(els.cureDays.value, 10);
+      const heatType = els.heatType.value;
+      const shrinkPct = parseInt(els.shrinkPct.value, 10);
+      const ph = parseFloat(els.phValue.value);
+      const storageDays = parseInt(els.storageDays.value, 10);
+      const ascorbatePpm = parseInt(els.ascorbatePpm.value, 10);
+      const postCook = els.postCook.value;
+      const hasPepper = els.hasPepper.checked;
+      const hasStarter = els.hasStarter.checked;
+
+      els.cureDaysLabel.textContent = `${cureDays} сут.`;
+      els.shrinkLabel.textContent = `${shrinkPct}%`;
+      els.phLabel.textContent = ph.toFixed(1);
+      els.storageDaysLabel.textContent = `${storageDays} сут.`;
+      els.ascorbateLabel.textContent = `${ascorbatePpm} мг/кг`;
+
+      // Depletion kinetics grounded in Cassens / Oh et al. / DMRI / PMC8564306
+      // 1. Curing/Fermentation retention
+      const phFactor = Math.exp((5.9 - ph) * 0.65); // lower pH accelerates HNO2 decay
+      const ascCureFactor = 1 - (ascorbatePpm / 550) * 0.22;
+      const kCure = 0.14 * phFactor * (hasStarter ? 1.35 : 1.0);
+      const afterCureFraction = Math.max(0.15, Math.exp(-kCure * Math.min(cureDays, 15)) * ascCureFactor);
+      const afterCurePpm = ingoingNo2Ppm * afterCureFraction;
+
+      // 2. Heat treatment or dry-curing loss
+      let heatRetention = 1.0;
+      if (heatType === 'cooked') {
+        heatRetention = 0.52 * (1 - (ascorbatePpm / 550) * 0.30); // ~45-52% without asc, ~32-36% with 500 ppm asc
+      } else if (heatType === 'hot_smoke') {
+        heatRetention = 0.45 * (1 - (ascorbatePpm / 550) * 0.30);
+      } else if (heatType === 'sterilized') {
+        heatRetention = 0.35 * (1 - (ascorbatePpm / 550) * 0.25);
+      } else {
+        // raw dry-curing: extended drying depletes nitrite further, even before concentration
+        heatRetention = 0.32 * (1 - (ascorbatePpm / 550) * 0.20);
+      }
+
+      // Nitrate contribution if NaNO3 is present and starter/raw cure
+      let nitrateBonusPpm = 0;
+      if (ingoingNo3Ppm > 0 && (heatType === 'raw' || cureDays >= 5)) {
+        const conversionRate = hasStarter ? 0.28 : 0.15;
+        nitrateBonusPpm = ingoingNo3Ppm * 0.81 * conversionRate * 0.25;
+      }
+
+      const yieldFactor = Math.max(0.4, 1 - shrinkPct / 100);
+      const finishedMassG = totalRawMassG * yieldFactor;
+      const finishedSaltPct = (actualTotalSaltG / finishedMassG) * 100;
+
+      // Concentration effect of drying (shrinkage concentrates remaining mg per kg of finished product)
+      const residualOutPpm = Math.max(0, (afterCurePpm * heatRetention + nitrateBonusPpm) / yieldFactor);
+
+      // 3. Storage decay (exponential decay over cold storage)
+      const kStorage = 0.032 * (1 + (ascorbatePpm / 550) * 0.25) * (ph < 5.3 ? 1.25 : 1.0);
+      const residualStoredPpm = residualOutPpm * Math.exp(-kStorage * storageDays);
+      const residualOutIon = residualOutPpm * 0.67;
+
+      // Update KPI cards
+      els.kpiNitriteSalt.textContent = `${nitriteSaltG.toFixed(1)} г`;
+      els.kpiNitriteSaltSub.textContent = `${(nitriteSaltG / (meatG / 1000)).toFixed(1)} г/кг мяса`;
+      els.kpiTableSalt.textContent = `${tableSaltG.toFixed(1)} г`;
+      els.kpiTableSaltSub.textContent = `Готовый продукт: ${finishedSaltPct.toFixed(2)}% NaCl`;
+      els.kpiIngoing.textContent = `${ingoingNo2Ppm.toFixed(0)} мг/кг`;
+      els.kpiIngoingIon.textContent = `${ingoingIonPpm.toFixed(1)} мг/кг иона NO₂⁻`;
+      els.kpiResidualOut.textContent = `${residualOutPpm.toFixed(1)} мг/кг`;
+      els.kpiResidualStored.textContent = `Через ${storageDays} сут: ${residualStoredPpm.toFixed(1)} мг/кг`;
+
+      const ascGrams = (totalRawMassG / 1000) * (ascorbatePpm / 1000);
+      els.batchSummaryText.textContent = `Аскорбат: ${ascGrams.toFixed(2)} г · Выход: ${finishedMassG.toFixed(0)} г`;
+      els.nitrateNote.textContent = ingoingNo3Ppm > 0 ? `+ внесено ${ingoingNo3Ppm.toFixed(0)} мг/кг NaNO₃` : '';
+
+      // Regulatory compliance
+      const passEaeu = residualOutPpm <= 50.0;
+      const maxEuIngoing = heatType === 'sterilized' ? 55 : 80;
+      const passEuIngoing = ingoingIonPpm <= maxEuIngoing;
+      const passEuRes = residualOutIon <= 45.0;
+
+      els.regEaeuText.textContent = passEaeu
+        ? `OK (${residualOutPpm.toFixed(1)} ≤ 50 мг/кг)`
+        : `Превышение (${residualOutPpm.toFixed(1)} > 50 мг/кг)`;
+      els.regEuText.textContent = (passEuIngoing && passEuRes)
+        ? `OK (${ingoingIonPpm.toFixed(0)} ≤ ${maxEuIngoing} / ост. ${residualOutIon.toFixed(0)} ≤ 45)`
+        : `Превышение (внес. ${ingoingIonPpm.toFixed(0)} / ост. ${residualOutIon.toFixed(0)} NO₂⁻)`;
+
+      if (passEaeu && passEuIngoing && passEuRes) {
+        els.regBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+        els.regBadge.textContent = 'Соответствует ТР ТС 029/2012 и ЕС 2023/2108';
+      } else if (passEaeu) {
+        els.regBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900';
+        els.regBadge.textContent = 'Норма ЕАЭС соблюдена · Превышен лимит ЕС 2023/2108';
+      } else {
+        els.regBadge.className = 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-800';
+        els.regBadge.textContent = 'Превышение остатка > 50 мг/кг NaNO₂';
+      }
+
+      // Microbiological & Color indicators
+      if (ingoingNo2Ppm >= 100 || (ingoingNo2Ppm >= 72 && (ph <= 5.2 || finishedSaltPct >= 3.0))) {
+        els.botulinumBox.className = 'rounded-xl p-3 border bg-emerald-50 border-emerald-200 text-emerald-900';
+        els.botulinumText.textContent = `Надёжный барьер (${ingoingNo2Ppm.toFixed(0)} ppm при внесении).`;
+      } else if (ingoingNo2Ppm >= 60) {
+        els.botulinumBox.className = 'rounded-xl p-3 border bg-amber-50 border-amber-200 text-amber-900';
+        els.botulinumText.textContent = `Умеренная защита: желателен лактат или холод ≤4 °C.`;
+      } else {
+        els.botulinumBox.className = 'rounded-xl p-3 border bg-red-50 border-red-200 text-red-900';
+        els.botulinumText.textContent = `Слабая защита (<60 ppm): риск при анаэробном хранении.`;
+      }
+
+      if (residualOutPpm >= 25 || ph <= 5.0) {
+        els.listeriaBox.className = 'rounded-xl p-3 border bg-emerald-50 border-emerald-200 text-emerald-900';
+        els.listeriaText.textContent = `Сдерживание за счёт остатка (${residualOutPpm.toFixed(1)} ppm) / pH.`;
+      } else {
+        els.listeriaBox.className = 'rounded-xl p-3 border bg-amber-50 border-amber-200 text-amber-900';
+        els.listeriaText.textContent = `Низкий остаток (${residualOutPpm.toFixed(1)} ppm): сокращённый срок годности.`;
+      }
+
+      if (ingoingNo2Ppm >= 45 && residualOutPpm >= 10) {
+        els.colorBox.className = 'rounded-xl p-3 border bg-emerald-50 border-emerald-200 text-emerald-900';
+        els.colorText.textContent = `Стабильный розовый цвет (резерв ${residualOutPpm.toFixed(1)} ppm).`;
+      } else if (ingoingNo2Ppm >= 25) {
+        els.colorBox.className = 'rounded-xl p-3 border bg-amber-50 border-amber-200 text-amber-900';
+        els.colorText.textContent = `Цвет сформируется, но возможно быстрое выцветание.`;
+      } else {
+        els.colorBox.className = 'rounded-xl p-3 border bg-red-50 border-red-200 text-red-900';
+        els.colorText.textContent = `Недостаточно нитрита (<25 ppm) для ровного цвета.`;
+      }
+
+      // Update Chart
+      updateChart(ingoingNo2Ppm, afterCurePpm, residualOutPpm, residualStoredPpm, storageDays);
+
+      // Nitrosamine Risk Model
+      calculateNitrosamines({
+        residualOutPpm,
+        ascorbatePpm,
+        postCook,
+        heatType,
+        ph,
+        fatPct,
+        hasPepper,
+        cureDays,
+        shrinkPct
+      });
+    }
+
+    function calculateNitrosamines(params) {
+      let score = 5;
+      const factors = [];
+
+      // 1. High-temperature frying / grilling (>130°C)
+      if (params.postCook === 'grill') {
+        score += 42;
+        factors.push({ title: 'Жарка / гриль >180 °C', status: 'Критично (+42)', tone: 'red', desc: 'Резкий рост NDMA и NPYR (из пролина) выше 130–200 °C.' });
+      } else if (params.postCook === 'pan') {
+        score += 26;
+        factors.push({ title: 'Сковорода ~140–160 °C', status: 'Повышает (+26)', tone: 'amber', desc: 'Превышен порог 130 °C; образуются летучие NDMA и NPYR.' });
+      } else if (params.heatType === 'hot_smoke') {
+        score += 10;
+        factors.push({ title: 'Горячее копчение', status: 'Умеренно (+10)', tone: 'amber', desc: 'Оксиды азота дыма усиливают поверхностное нитрозирование.' });
+      } else {
+        factors.push({ title: 'Температура обработки', status: 'Безопасно (0)', tone: 'green', desc: 'Нагрев ≤75 °C или сушка не запускают термический синтез.' });
+      }
+
+      // 2. Residual nitrite before heating/consumption
+      if (params.residualOutPpm > 50) {
+        score += 22;
+        factors.push({ title: 'Высокий остаток нитрита', status: `${params.residualOutPpm.toFixed(0)} ppm (+22)`, tone: 'red', desc: 'Избыток свободного NO₂⁻ служит субстратом нитрозирования.' });
+      } else if (params.residualOutPpm > 25) {
+        score += 10;
+        factors.push({ title: 'Остаточный нитрит', status: `${params.residualOutPpm.toFixed(0)} ppm (+10)`, tone: 'amber', desc: 'Умеренный пул свободного нитрита.' });
+      } else {
+        factors.push({ title: 'Низкий остаток нитрита', status: `${params.residualOutPpm.toFixed(0)} ppm (0)`, tone: 'green', desc: 'Мало свободного нитрита для реакции с аминами.' });
+      }
+
+      // 3. Ascorbate / Erythorbate inhibition
+      if (params.ascorbatePpm >= 450) {
+        score -= 18;
+        factors.push({ title: 'Аскорбат / Эриторбат', status: `${params.ascorbatePpm} ppm (-18)`, tone: 'green', desc: 'Блокирует N₂O₃ и восстанавливает его до безопасного NO•.' });
+      } else if (params.ascorbatePpm >= 200) {
+        score -= 8;
+        factors.push({ title: 'Аскорбат (частично)', status: `${params.ascorbatePpm} ppm (-8)`, tone: 'amber', desc: 'Частичное подавление нитрозирования.' });
+      } else {
+        score += 14;
+        factors.push({ title: 'Без ингибитора (0 ppm)', status: 'Риск (+14)', tone: 'red', desc: 'Отсутствие аскорбата облегчает образование нитрозаминов.' });
+      }
+
+      // 4. Piperidine from black pepper (NPIP) + amines from proteolysis/fat
+      let amineAdd = 0;
+      if (params.hasPepper) amineAdd += 8;
+      if (params.fatPct >= 25) amineAdd += 7;
+      if (params.cureDays >= 7 || params.shrinkPct >= 25) amineAdd += 7;
+      score += amineAdd;
+      factors.push({
+        title: 'Вторичные амины и жир',
+        status: amineAdd >= 15 ? `Высокий пул (+${amineAdd})` : `Умеренно (+${amineAdd})`,
+        tone: amineAdd >= 15 ? 'amber' : 'green',
+        desc: `${params.hasPepper ? 'Чёрный перец (пиперидин → NPIP), ' : ''}жир ${params.fatPct}% и протеолиз при созревании.`
+      });
+
+      score = Math.max(2, Math.min(98, Math.round(score)));
+
+      let badgeClass = 'bg-emerald-100 text-emerald-800';
+      let barClass = 'bg-emerald-600';
+      let label = `Низкий риск (${score} / 100)`;
+      if (score >= 65) {
+        badgeClass = 'bg-red-100 text-red-800';
+        barClass = 'bg-red-600';
+        label = `Высокий риск (${score} / 100)`;
+      } else if (score >= 35) {
+        badgeClass = 'bg-amber-100 text-amber-900';
+        barClass = 'bg-amber-500';
+        label = `Умеренный риск (${score} / 100)`;
+      }
+
+      els.naRiskBadge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${badgeClass}`;
+      els.naRiskBadge.textContent = label;
+      els.naRiskBar.className = `h-2.5 rounded-full transition-all duration-300 ${barClass}`;
+      els.naRiskBar.style.width = `${score}%`;
+
+      const toneStyles = {
+        green: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+        amber: 'bg-amber-50 border-amber-200 text-amber-900',
+        red: 'bg-red-50 border-red-200 text-red-900'
+      };
+
+      els.naFactorsGrid.innerHTML = factors.map(f => `
+        <div class="rounded-xl p-2.5 border ${toneStyles[f.tone]}">
+          <div class="flex justify-between items-center font-bold mb-0.5">
+            <span>${f.title}</span>
+            <span>${f.status}</span>
+          </div>
+          <div class="opacity-90">${f.desc}</div>
+        </div>
+      `).join('');
+
+      const tips = [];
+      if (params.ascorbatePpm < 450) tips.push('добавьте 450–550 мг/кг аскорбата или эриторбата натрия');
+      if (params.postCook !== 'none') tips.push('избегайте жарки выше 130 °C (предпочтительны варка, СВЧ или тушение)');
+      if (params.residualOutPpm > 40) tips.push('снизьте начальную закладку нитрита или увеличьте время выдержки перед жаркой');
+      els.naAdvice.innerHTML = tips.length
+        ? `<strong>Как снизить риск:</strong> ${tips.join('; ')}.`
+        : '<strong>Рекомендация:</strong> Текущие параметры оптимально сдерживают образование летучих нитрозаминов.';
+    }
+
+    function updateChart(ingoing, afterCure, residualOut, residualStored, storageDays) {
+      const ctx = document.getElementById('kineticsChart').getContext('2d');
+      const labels = ['Внесение', 'После посола', 'Выход процесса', `Хранение (${storageDays} сут.)`];
+      const dataVals = [
+        Number(ingoing.toFixed(1)),
+        Number(afterCure.toFixed(1)),
+        Number(residualOut.toFixed(1)),
+        Number(residualStored.toFixed(1))
+      ];
+      const limitLine = [50, 50, 50, 50];
+
+      if (chartInstance) {
+        chartInstance.data.labels = labels;
+        chartInstance.data.datasets[0].data = dataVals;
+        chartInstance.update();
+        return;
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Концентрация NaNO₂ (мг/кг)',
+              data: dataVals,
+              borderColor: '#7c2d12',
+              backgroundColor: 'rgba(124, 45, 18, 0.12)',
+              borderWidth: 2.5,
+              pointRadius: 5,
+              pointBackgroundColor: '#7c2d12',
+              fill: true,
+              tension: 0.25
+            },
+            {
+              label: 'Лимит остатка ТР ТС 029/2012 (50 мг/кг)',
+              data: limitLine,
+              borderColor: '#dc2626',
+              borderDash: [6, 4],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } }
+          },
+          scales: {
+            y: { beginAtZero: true, title: { display: true, text: 'мг/кг (ppm)' } }
+          }
+        }
+      });
+    }
+
+    // Event listeners
+    document.querySelectorAll('input, select').forEach(el => {
+      el.addEventListener('input', calculate);
+      el.addEventListener('change', calculate);
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+    });
+
+    els.btnReset.addEventListener('click', () => {
+      els.saltType.value = '0.6_0';
+      els.meatWeight.value = 1000;
+      applyPreset('boiled');
+    });
+
+    window.addEventListener('load', () => {
+      if (window.lucide) lucide.createIcons();
+      calculate();
+    });
+  </script>
+</body>
+</html>
