@@ -24,6 +24,13 @@ import { Splash, stag, watch, Count, useMotion, PhRotate, usePill, reduceMotion 
 const FRESH_COUNT = 5;
 const EXTRA_TOOLS = [
   {
+    id: 'casing-workbench',
+    title: 'Оболочки и батоны',
+    description: 'Простой расчёт и ПРО в одном инструменте',
+    icon: Icon28ListNumberOutline,
+    sandbox: 'allow-scripts',
+  },
+  {
     id: 'sous-vide',
     title: 'Калькулятор су-вид',
     description: 'Расчёт термообработки',
