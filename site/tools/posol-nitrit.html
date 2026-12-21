@@ -85,7 +85,9 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 
 <section class="card" aria-labelledby="res-title">
 <div class="eyebrow">02 · Остаток</div><h2 id="res-title">Прогноз остаточного нитрита</h2>
-<div class="fields"><label class="field"><span>Заготовка настроек</span><select id="preset"><option value="custom">Свои параметры</option><option value="boiled">Варёное изделие</option><option value="semismoked">Полукопчёное</option><option value="salami">Салями</option><option value="wholecure">Цельномышечный сыровял</option><option value="bacon">Бекон</option></select></label><label class="field"><span>Основная обработка</span><select id="heatType"><option value="cooked">Варка / пастеризация</option><option value="hot_smoke">Горячее копчение</option><option value="raw">Сыровяление</option><option value="sterilized">Стерилизация</option></select></label></div>
+<div class="fields"><label class="field"><span>Заготовка настроек</span><select id="preset"><option value="custom">Свои параметры</option><option value="boiled">Варёное изделие</option><option value="semismoked">Полукопчёное</option><option value="salami">Салями</option><option value="wholecure">Цельномышечный сыровял</option></select></label><label class="field"><span>Основная обработка</span><select id="heatType"><option value="chamber">Термокамера</option><option value="sousvide">Су-вид</option><option value="raw">Сыровял</option></select></label></div>
+<ol id="chamberSteps" class="note" aria-label="Четыре этапа термокамеры"><li>Цветообразование</li><li>Обсушка</li><li>Обжарка в камере</li><li>Варка паром</li></ol>
+<label class="check" id="smoke-option"><input id="smoke" type="checkbox">На этапе обжарки подаю дым</label>
 <div id="res-out" class="output" aria-live="polite"></div>
 <details><summary>Время, усушка, pH и добавки</summary>
 <div class="fields"><label class="field"><span>Дни посола для модели</span><input id="cureDays" inputmode="decimal" value="1"></label><label class="field"><span>Усушка, %</span><input id="shrinkPct" inputmode="decimal" value="0"></label><label class="field"><span>pH</span><input id="ph" inputmode="decimal" value="5,9"></label><label class="field"><span>Хранение, суток</span><input id="storageDays" inputmode="decimal" value="7"></label><label class="field"><span>Аскорбат / эриторбат, мг/кг</span><input id="ascorbate" inputmode="decimal" value="500"></label><label class="field"><span>Жир в сырье, %</span><input id="fatPct" inputmode="decimal" value="20"></label></div>
@@ -95,7 +97,6 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 
 <section class="card risk" aria-labelledby="risk-title">
 <div class="eyebrow">03 · Риск</div><h2 id="risk-title">Риск нитрозаминов</h2>
-<div class="fields"><label class="field"><span>После основной обработки</span><select id="postCook"><option value="none">Не жарю</option><option value="pan">Сковорода</option><option value="grill">Сильная жарка / гриль</option></select></label></div>
 <div id="risk-out" class="output" aria-live="polite"></div><ul id="risk-factors"></ul>
 <p class="note">Баллы исходной модели показывают разницу между сценариями. Это не вероятность, не концентрация нитрозаминов и не оценка безопасности продукта.</p>
 </section>
@@ -267,7 +268,7 @@ function duration(){
  say('duration-out','Расчётный срок посола: '+label+'. Не критерий готовности.');
 }
 function model(d){
- const p={ingoingNo2Ppm:d?.onMix,cureDays:read('cureDays',0,30),heatType:value('heatType'),shrinkPct:read('shrinkPct',0,50),ph:read('ph',4.5,6.4),storageDays:read('storageDays',0,60),ascorbatePpm:read('ascorbate',0,550),hasStarter:checked('starter'),hasPepper:checked('pepper'),fatPct:read('fatPct',0,60),postCook:value('postCook')};
+ const p={ingoingNo2Ppm:d?.onMix,cureDays:read('cureDays',0,30),heatType:value('heatType')==='chamber'&&checked('smoke')?'hot_smoke':value('heatType')==='raw'?'raw':'cooked',shrinkPct:read('shrinkPct',0,50),ph:read('ph',4.5,6.4),storageDays:read('storageDays',0,60),ascorbatePpm:read('ascorbate',0,550),hasStarter:checked('starter'),hasPepper:checked('pepper'),fatPct:read('fatPct',0,60),postCook:'none'};
  if(!d||invalid(p.cureDays,p.shrinkPct,p.ph,p.storageDays,p.ascorbatePpm,p.fatPct)||(method!=='dry'&&!d.water)){
   say('res-out','Заполни параметры посола и обработки.'); say('risk-out','Нужны данные для прогноза остатка.'); put('risk-factors',[]); return;
  }
@@ -286,21 +287,23 @@ function model(d){
  const k=originalScore({...p,residualOut:r.residualOut});
  put('risk-out',[[k.band+' балл модели: '+k.score+' / 100','figure']]);
  const signed=x=>x>0?'+'+x:x<0?'−'+Math.abs(x):'0';
- put('risk-factors',[[ 'Обработка и жарка: '+signed(k.heat) ],[ 'Прогноз остатка: '+signed(k.residual) ],[ 'Аскорбат / эриторбат: '+signed(k.asc) ],[ 'Перец, жир и созревание: '+signed(k.amines) ]]);
+ put('risk-factors',[[ 'Копчение в камере: '+signed(k.heat) ],[ 'Прогноз остатка: '+signed(k.residual) ],[ 'Аскорбат / эриторбат: '+signed(k.asc) ],[ 'Перец, жир и созревание: '+signed(k.amines) ]]);
 }
 function render(){
  form.querySelectorAll('[aria-invalid=true]').forEach(e=>e.removeAttribute('aria-invalid'));
+ setHidden('chamberSteps',value('heatType')!=='chamber');setHidden('smoke-option',value('heatType')!=='chamber');
  setHidden('wet',method!=='wet');setHidden('inj',method!=='inj');setHidden('dry-settings',method!=='dry');
  setHidden('recipe-dose',value('doseMode')!=='recipe');setHidden('manual-dose',value('doseMode')!=='manual');setHidden('ppm-dose',value('doseMode')!=='ppm');
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.method===method)));
  buttons[0].parentElement.style.setProperty('--idx',buttons.findIndex(b=>b.dataset.method===method));
  const d=dose();duration();model(d);
 }
-const basicPresetKeys={targetSaltPct:'salt',waterPct:'dryWater',fatPct:'fatPct',cureDays:'cureDays',heatType:'heatType',shrinkPct:'shrinkPct',phValue:'ph',storageDays:'storageDays',ascorbatePpm:'ascorbate',postCook:'postCook',targetPpm:'targetPpm'};
+const basicPresetKeys={targetSaltPct:'salt',waterPct:'dryWater',fatPct:'fatPct',cureDays:'cureDays',shrinkPct:'shrinkPct',phValue:'ph',storageDays:'storageDays',ascorbatePpm:'ascorbate',targetPpm:'targetPpm'};
 function applyPreset(){
  const p=PRESETS[value('preset')];if(!p)return;
  method='dry';
  for(const [key,id] of Object.entries(basicPresetKeys))if(p[key]!==undefined)by(id).value=p[key];
+ by('heatType').value=p.heatType==='raw'?'raw':p.heatType==='hot_smoke'?'chamber':'sousvide';by('smoke').checked=p.heatType==='hot_smoke';
  by('starter').checked=p.hasStarter;by('pepper').checked=p.hasPepper;
  by('doseMode').value=p.dosingMode==='target_ppm'?'ppm':'recipe';by('share').value='100';
 }
