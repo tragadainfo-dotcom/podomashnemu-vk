@@ -24,6 +24,20 @@ def scoped(filename, prefix):
 
 simple, simple_js = scoped('sausage-batons.html', 'simple')
 pro, pro_js = scoped('casing-capacity.html', 'pro')
+labels = (root / 'scripts/casing-display-labels.js').read_text()
+pro = pro.replace('<select id="pro-casingSelect"></select>',
+                  '<select id="pro-casingSelect"></select><p id="pro-casingDetail" class="casing-muted workbench-casing-detail"></p>')
+pro_js = pro_js.replace('(() => {\n', '(() => {\n' + labels + '\n', 1)
+pro_js = pro_js.replace("const groupTitle = item.section === '1. НАТУРАЛЬНЫЕ'\n            ? '1. НАТУРАЛЬНЫЕ'\n            : `2. ИСКУССТВЕННЫЕ — ${item.subsection}`;",
+                        'const groupTitle = item.filterKey;')
+pro_js = pro_js.replace("`${item.caliber.replace(/^калибр /, '')} · ${item.name}`", 'casingOptionLabel(item)')
+pro_js = pro_js.replace('function updateDensityUI(casing, currentCapacityKg) {',
+                        "function updateDensityUI(casing, currentCapacityKg) {\n      document.getElementById('pro-casingDetail').textContent = casingDisplay(casing).detail;")
+pro_js = pro_js.replace('`Оболочка: ${casing.name} (${casing.caliber})`', '`Оболочка: ${casingOptionLabel(casing)}`')
+pro_js = pro_js.replace("        `Раздел: ${casing.section === '1. НАТУРАЛЬНЫЕ' ? 'Натуральные' : casing.subsection}`,\n", '')
+assert pro_js.count('opt.textContent = casingOptionLabel(item);') == 2
+assert 'const groupTitle = item.filterKey;' in pro_js
+
 pro = re.sub(r'<dl (class="[^"]+" id="pro-(?:meter|piece)ResultsBlock")>(.*?)</dl>',
              r'<div \1>\2</div>', pro, flags=re.S)
 
@@ -35,9 +49,9 @@ html = f'''<!doctype html>
   <title>Оболочки и батоны</title>
   <link rel="stylesheet" href="./tool-theme.css">
   <link rel="stylesheet" href="./casing-tools.css">
-  <link rel="stylesheet" href="./casing-workbench.css?v=batch">
-  <script defer src="./casing-workbench-engines.js"></script>
-  <script defer src="./casing-workbench-tabs.js?v=batch"></script>
+  <link rel="stylesheet" href="./casing-workbench.css?v=labels">
+  <script defer src="./casing-workbench-engines.js?v=labels"></script>
+  <script defer src="./casing-workbench-tabs.js?v=labels"></script>
 </head>
 <body class="tool-page casing-tool casing-workbench">
 <main class="workbench">

@@ -67,7 +67,7 @@
   const category = get('categoryFilterSelect').closest('.casing-select');
   const casing = get('casingSelect').closest('.casing-select');
   const casingLabel = casing.querySelector('label');
-  casingLabel.textContent = 'Калибр и вид';
+  casingLabel.textContent = 'Материал и калибр';
   const density = get('densitySlider').closest('.casing-density');
   const reserve = get('wastePctInput').closest('.casing-field');
   const allowance = get('allowanceRow');

@@ -74,3 +74,9 @@
 .casing-workbench .workbench-stat dd { color:#f7eee1; font-size:20px; line-height:1.25; font-weight:700; margin-top:3px; }
 .casing-workbench .workbench-stat p { font-size:11px; line-height:1.2; margin-top:3px; }
 .casing-workbench .workbench-pro-result .workbench-actions { margin-top:10px; }
+.casing-workbench .workbench-casing-detail {
+  margin: 5px 0 0;
+  min-height: 1.3em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
