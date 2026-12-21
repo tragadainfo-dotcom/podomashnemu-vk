@@ -219,7 +219,7 @@
     width:calc((100% - (var(--switch-count) + 1) * 4px) / var(--switch-count));
     border-radius:var(--ui-radius);
     background:var(--ui-gold);
-    transform:translateX(calc(var(--switch-step) * (100% + 4px)));
+    transform:translateX(calc(var(--switch-step) * (100% + 4px) + var(--switch-drag, 0px)));
     transition:transform 260ms cubic-bezier(.22,.7,.25,1);
   }
   .tool-page .tool-switch > button, #root .calc .calc-tabs > button {
@@ -235,3 +235,6 @@
     :is(.tool-switch,#root .calc .calc-tabs)::before { transition:none !important; }
   }
 }
+
+.tool-switch, #root .calc .calc-tabs { touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none; }
+:is(.tool-switch,#root .calc .calc-tabs).tool-swipe-dragging::before { transition:none !important; }
