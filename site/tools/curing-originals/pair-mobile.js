@@ -28,3 +28,17 @@
   results.scrollIntoView({ block: 'start' });
  });
 })();
+
+(() => {
+ const ranges = [...document.querySelectorAll('input[type=range]')];
+ const paint = () => {
+  for (const input of ranges) {
+   const min = Number(input.min), max = Number(input.max);
+   input.style.setProperty('--curing-fill', ((input.valueAsNumber - min) / (max-min) * 100) + '%');
+  }
+ };
+ paint();
+ document.addEventListener('input', paint);
+ document.addEventListener('change', paint);
+ document.addEventListener('click', paint);
+})();

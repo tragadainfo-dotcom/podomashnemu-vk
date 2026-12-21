@@ -62,7 +62,7 @@
   </style>
 <link rel="stylesheet" href="../tool-theme.css">
 <link rel="stylesheet" href="../tool-ui.css?v=flow28">
-<link rel="stylesheet" href="./pair-theme.css?v=grams4">
+<link rel="stylesheet" href="./pair-theme.css?v=dose5">
 <script defer src="../tool-swipe.js?v=unified25"></script>
 <script>
 if(window.Chart){
@@ -70,7 +70,7 @@ if(window.Chart){
  Chart.defaults.borderColor='rgba(245,237,224,.16)';
 }
 </script>
-<script src="./pair-mobile.js?v=mobile2" defer></script>
+<script src="./pair-mobile.js?v=dose5" defer></script>
 </head>
 <body class="tool-page curing-theme min-h-screen antialiased">
 
@@ -172,16 +172,32 @@ if(window.Chart){
           </div>
 
           <div class="mb-4">
-            <label for="salt-grams" class="mb-1.5 block text-xs font-semibold text-slate-700">Нитритная соль 0,6% (г)</label>
+            <label for="salt-grams" class="mb-1.5 block text-xs font-semibold text-slate-700">Всего соли (г)</label>
             <input id="salt-grams" aria-describedby="salt-grams-hint" type="number" inputmode="decimal" min="0" step="any" placeholder="Введите граммы" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base font-semibold" />
             <p id="salt-grams-hint" class="mt-1 text-xs text-slate-500">На всю партию. При смене веса или способа значение не меняется.</p>
+          </div>
+
+          <div class="mb-4">
+            <label for="salt-type" class="mb-1.5 block text-xs font-semibold text-slate-700">Тип соли</label>
+            <select id="salt-type" class="w-full rounded-xl border border-slate-300 px-3 py-2.5">
+              <option value="nitrite">Нитритная соль 0,6%</option>
+              <option value="regular">Поваренная соль</option>
+              <option value="custom">Своя пропорция</option>
+            </select>
+          </div>
+          <div id="custom-nitrite-wrap" class="mb-4 hidden rounded-xl border border-slate-200 p-3">
+            <div class="flex justify-between gap-2 text-xs">
+              <label for="custom-nitrite-pct">Доля нитритной соли 0,6%</label>
+              <output id="custom-nitrite-val" for="custom-nitrite-pct">70%</output>
+            </div>
+            <input id="custom-nitrite-pct" type="range" min="10" max="90" step="5" value="70" class="w-full" />
           </div>
 
           <!-- Sugar & Ascorbate -->
           <div class="mb-4 grid grid-cols-2 gap-3">
             <div>
-              <label for="sugar-pct" class="mb-1.5 block text-xs font-semibold text-slate-700">Сахар / декстроза (%)</label>
-              <input id="sugar-pct" type="number" min="0" max="2" step="0.1" value="0.2" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-brand-600 focus:outline-none" />
+              <label for="sugar-grams" class="mb-1.5 block text-xs font-semibold text-slate-700">Сахар / декстроза (г)</label>
+              <input id="sugar-grams" type="number" inputmode="decimal" min="0" step="any" placeholder="0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-brand-600 focus:outline-none" />
             </div>
             <div>
               <label for="ascorbate-toggle" class="mb-1.5 block text-xs font-semibold text-slate-700">Аскорбат натрия</label>
@@ -252,9 +268,9 @@ if(window.Chart){
             <div id="fat-wrap">
               <label for="fat-level" class="mb-1 block text-xs font-semibold text-slate-700">Тип отруба (жирность)</label>
               <select id="fat-level" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-brand-600 focus:outline-none">
-                <option value="lean" selected>Постный кусок (вырезка, карбонад, окорок)</option>
-                <option value="medium">Средняя жирность (шея, лопатка)</option>
-                <option value="fat">Жирный / с прослойкой сала (грудинка, бекон)</option>
+                <option value="lean" selected>Постное</option>
+                <option value="medium">Средней жирности</option>
+                <option value="fat">Жирное</option>
               </select>
             </div>
 
@@ -262,10 +278,10 @@ if(window.Chart){
               <div>
                 <label for="temp-c" class="mb-1 block text-xs font-semibold text-slate-700">Температура (°C)</label>
                 <select id="temp-c" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-brand-600 focus:outline-none">
-                  <option value="2">+2 °C (идеально)</option>
-                  <option value="3" selected>+3 °C (холодильник)</option>
-                  <option value="4">+4 °C (стандарт)</option>
-                  <option value="6">+6 °C (верхний порог)</option>
+                  <option value="2">+2 °C</option>
+                  <option value="3" selected>+3 °C</option>
+                  <option value="4">+4 °C</option>
+                  <option value="6">+6 °C</option>
                 </select>
               </div>
               <div>
@@ -286,11 +302,15 @@ if(window.Chart){
       <div class="space-y-5 lg:col-span-7">
 
         <!-- Key Recipe Cards -->
-        <div id="curing-results" role="region" aria-label="Результаты расчёта" tabindex="-1" class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div id="curing-results" role="region" aria-label="Результаты расчёта" tabindex="-1" class="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Нитритная соль</div>
             <div id="res-nitrite" class="mt-1 text-2xl font-extrabold text-brand-600">…</div>
             <div id="res-nitrite-sub" class="mt-0.5 text-[11px] text-slate-500">0.6% NaNO₂</div>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Поваренная соль</div>
+            <div id="res-regular" class="mt-1 text-2xl font-extrabold text-slate-900">…</div>
           </div>
           <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Вода (рассол)</div>
@@ -380,7 +400,7 @@ if(window.Chart){
         </div>
         <div>
           <h3 class="mb-1 text-sm font-bold text-slate-900">3. Нитритная соль и безопасность</h3>
-          <p>Введите массу нитритной соли 0,6% на всю партию. Показатель NaNO₂ отражает внесение, а не остаток в продукте.</p>
+          <p>Введите массу соли на всю партию и выберите её состав. Показатель NaNO₂ отражает внесение, а не остаток в продукте.</p>
         </div>
         <div>
           <h3 class="mb-1 text-sm font-bold text-slate-900">4. Равновесный принцип</h3>
@@ -396,7 +416,8 @@ if(window.Chart){
         method: 'dry', // 'dry' | 'wet' | 'injection'
         unit: 'kg',    // 'kg' | 'g'
         weight: 2.0,
-        sugarPct: 0.2,
+        saltType: 'nitrite',
+        customNitritePct: 70,
         ascorbatePct: 0.05,
         dryForm: 'piece', // 'piece' | 'pieces'
         wetWaterPct: 45,
@@ -417,7 +438,9 @@ if(window.Chart){
       const meatWeightInput = el('meat-weight');
       const unitLabel = el('unit-label');
       const saltGramsInput = el('salt-grams');
-      const sugarPctInput = el('sugar-pct');
+      const sugarGramsInput = el('sugar-grams');
+      const saltTypeSelect = el('salt-type');
+      const customNitriteInput = el('custom-nitrite-pct');
       const ascorbateSelect = el('ascorbate-toggle');
       const wetWaterInput = el('wet-water-pct');
       const wetWaterBadge = el('wet-water-badge');
@@ -490,7 +513,8 @@ if(window.Chart){
         const meatG = getMeatGrams();
         const enteredSalt = saltGramsInput.valueAsNumber;
         const hasSalt = Number.isFinite(enteredSalt) && enteredSalt > 0 && meatG > 0;
-        const sugarPct = Math.max(0, parseFloat(sugarPctInput.value) || 0);
+        const sugarG = Math.max(0, sugarGramsInput.valueAsNumber || 0);
+        const share = state.saltType === 'regular' ? 0 : state.saltType === 'custom' ? state.customNitritePct / 100 : 1;
         const ascPct = parseFloat(ascorbateSelect.value) || 0;
 
         let injWaterG = 0;
@@ -508,9 +532,9 @@ if(window.Chart){
         }
 
         const systemBaseG = meatG + totalWaterG;
-        const nitriteSaltG = hasSalt ? enteredSalt : 0;
-        const totalSaltG = nitriteSaltG;
-        const sugarG = systemBaseG * (sugarPct / 100);
+        const totalSaltG = hasSalt ? enteredSalt : 0;
+        const nitriteSaltG = totalSaltG * share;
+        const regularSaltG = totalSaltG - nitriteSaltG;
         const ascorbateG = meatG * (ascPct / 100);
         const totalMassG = systemBaseG + totalSaltG + sugarG + ascorbateG;
 
@@ -547,6 +571,7 @@ if(window.Chart){
 
         // Update KPI cards
         el('res-nitrite').textContent = hasSalt ? `${nitriteSaltG.toLocaleString('ru-RU', {maximumFractionDigits: 2})} г` : '…';
+        el('res-regular').textContent = hasSalt ? `${regularSaltG.toLocaleString('ru-RU', {maximumFractionDigits: 2})} г` : '…';
         if (state.method === 'dry') {
           el('res-water').textContent = '0 мл';
           el('res-brine-conc').textContent = 'Сухая смесь';
@@ -583,7 +608,7 @@ if(window.Chart){
 
         // Steps
         renderSteps({
-          meatG, nitriteSaltG, hasSalt, sugarG, ascorbateG,
+          meatG, nitriteSaltG, regularSaltG, hasSalt, sugarG, ascorbateG,
           injWaterG, coverWaterG, totalWaterG, brineConc, minDays, maxDays,
           injMinH: dur.injMinH, injMaxH: dur.injMaxH
         });
@@ -595,10 +620,14 @@ if(window.Chart){
       function renderSteps(d) {
         const steps = [];
         if (!d.hasSalt) {
-          el('steps-list').textContent = 'Укажите массу мяса и нитритной соли.';
+          el('steps-list').textContent = 'Укажите массу мяса и соли.';
           return;
         }
-        const saltText = `<strong>${d.nitriteSaltG.toLocaleString('ru-RU', {maximumFractionDigits: 2})} г</strong> нитритной соли 0,6%`;
+        const format = grams => grams.toLocaleString('ru-RU', {maximumFractionDigits: 2});
+        const saltText = [
+          d.nitriteSaltG > 0 ? `<strong>${format(d.nitriteSaltG)} г</strong> нитритной соли 0,6%` : '',
+          d.regularSaltG > 0 ? `<strong>${format(d.regularSaltG)} г</strong> поваренной соли` : ''
+        ].filter(Boolean).join(' + ');
 
         if (state.method === 'dry') {
           steps.push(`1. Смешайте ${saltText}${d.sugarG > 0 ? `, сахар (${d.sugarG.toFixed(1)} г)` : ''}${d.ascorbateG > 0 ? ` и аскорбат (${d.ascorbateG.toFixed(2)} г)` : ''}.`);
@@ -746,7 +775,23 @@ if(window.Chart){
       meatWeightInput.addEventListener('input', calculate);
       saltGramsInput.addEventListener('input', calculate);
 
-      sugarPctInput.addEventListener('input', calculate);
+      sugarGramsInput.addEventListener('input', calculate);
+      function syncSaltType() {
+        el('custom-nitrite-wrap').classList.toggle('hidden', state.saltType !== 'custom');
+        el('custom-nitrite-val').textContent = `${state.customNitritePct}%`;
+      }
+      saltTypeSelect.addEventListener('change', () => {
+        state.saltType = saltTypeSelect.value;
+        syncSaltType();
+        calculate();
+      });
+      customNitriteInput.addEventListener('input', () => {
+        const value = customNitriteInput.valueAsNumber;
+        state.customNitritePct = value === 50 ? (state.customNitritePct < 50 ? 55 : 45) : value;
+        customNitriteInput.value = state.customNitritePct;
+        syncSaltType();
+        calculate();
+      });
       ascorbateSelect.addEventListener('change', calculate);
 
       document.querySelectorAll('.dryform-btn').forEach(btn => {
@@ -826,11 +871,11 @@ if(window.Chart){
 
       // Presets
       const PRESETS = {
-        ham: { method: 'injection', fatLevel: 'lean', sugarPct: 0.3, injPct: 15, injMode: 'vacuum', thicknessCm: 8, hasBone: false },
-        cooked: { method: 'dry', dryForm: 'pieces', fatLevel: 'medium', sugarPct: 0.2, thicknessCm: 5, hasBone: false },
-        dry_cured: { method: 'dry', dryForm: 'piece', fatLevel: 'lean', sugarPct: 0.5, thicknessCm: 7, hasBone: false },
-        bacon: { method: 'wet', fatLevel: 'fat', wetWaterPct: 45, sugarPct: 0.4, thicknessCm: 5, hasBone: false },
-        knuckle: { method: 'injection', fatLevel: 'medium', injPct: 20, injMode: 'brine', injCoverPct: 40, sugarPct: 0.2, thicknessCm: 10, hasBone: true },
+        ham: { method: 'injection', fatLevel: 'lean', injPct: 15, injMode: 'vacuum', thicknessCm: 8, hasBone: false },
+        cooked: { method: 'dry', dryForm: 'pieces', fatLevel: 'medium', thicknessCm: 5, hasBone: false },
+        dry_cured: { method: 'dry', dryForm: 'piece', fatLevel: 'lean', thicknessCm: 7, hasBone: false },
+        bacon: { method: 'wet', fatLevel: 'fat', wetWaterPct: 45, thicknessCm: 5, hasBone: false },
+        knuckle: { method: 'injection', fatLevel: 'medium', injPct: 20, injMode: 'brine', injCoverPct: 40, thicknessCm: 10, hasBone: true },
       };
 
       document.querySelectorAll('.preset-btn').forEach(btn => {
@@ -839,7 +884,6 @@ if(window.Chart){
           if (!p) return;
           Object.assign(state, p);
 
-          sugarPctInput.value = state.sugarPct;
           thicknessInput.value = state.thicknessCm;
           thicknessBadge.textContent = `${state.thicknessCm} см`;
           fatLevelSelect.value = state.fatLevel;
@@ -886,7 +930,10 @@ if(window.Chart){
         meatWeightInput.min = '0.1';
         syncUnitSwitch();
         saltGramsInput.value = '';
-        sugarPctInput.value = 0.2;
+        sugarGramsInput.value = '';
+        state.saltType = saltTypeSelect.value = 'nitrite';
+        state.customNitritePct = customNitriteInput.value = 70;
+        syncSaltType();
         ascorbateSelect.value = '0.05';
         state.dryForm = 'piece';
         state.thicknessCm = 6;
@@ -927,6 +974,7 @@ if(window.Chart){
           `Рецепт посола (${methodNames[state.method]})`,
           `Мясо: ${Math.round(meatG)} г`,
           `Нитритная соль: ${el('res-nitrite').textContent}`,
+          `Поваренная соль: ${el('res-regular').textContent}`,
           `Вода для рассола: ${el('res-water').textContent}`,
           `Сахар: ${el('res-sugar').textContent} | Аскорбат: ${el('res-ascorbate').textContent}`,
           `Срок выдержки: ${el('res-days').textContent} при +${state.tempC} °C (${el('res-ready-date').textContent})`

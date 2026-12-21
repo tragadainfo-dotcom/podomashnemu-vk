@@ -114,3 +114,26 @@ body.curing-theme>header>div{display:flex;align-items:center;justify-content:spa
  .curing-theme #thickness-label{min-width:0}
  .curing-theme #thickness-badge{flex:none;margin-left:6px}
 }
+
+/* Keep native date and temperature controls inside the iPhone card. */
+.curing-theme .curing-date-grid > div{min-width:0}
+.curing-theme .curing-date-grid input[type=date]{
+ -webkit-appearance:none;appearance:none;inline-size:100%;max-inline-size:100%;min-inline-size:0;min-block-size:44px;
+}
+@media(max-width:700px){
+ .curing-theme main .curing-date-grid{display:grid;grid-template-columns:minmax(0,1fr)!important}
+}
+.curing-theme input[type=range]{
+ -webkit-appearance:none;appearance:none;display:block;inline-size:100%;min-width:0;height:44px;padding:0;
+ border:0;background:transparent;cursor:pointer;accent-color:var(--c-gold)
+}
+.curing-theme input[type=range]::-webkit-slider-runnable-track{
+ height:8px;border-radius:999px;background:linear-gradient(to right,var(--c-gold) 0 var(--curing-fill,0%),#45413a var(--curing-fill,0%) 100%)
+}
+.curing-theme input[type=range]::-webkit-slider-thumb{
+ -webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--c-gold);border:2px solid var(--c-bg)
+}
+.curing-theme input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#45413a}
+.curing-theme input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--c-gold)}
+.curing-theme input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--c-gold);border:2px solid var(--c-bg)}
+.curing-theme.nitrite-no-dose .nitrite-needs-dose{display:none}
