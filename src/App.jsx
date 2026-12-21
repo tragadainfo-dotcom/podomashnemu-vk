@@ -46,25 +46,11 @@ const EXTRA_TOOLS = [
     sandbox: 'allow-scripts allow-same-origin allow-forms',
   },
   {
-    id: 'posol-nitrit',
-    title: 'Посол и нитрит',
-    description: 'Закладка, остаточный нитрит и факторы риска',
-    icon: Icon28BookSpreadOutline,
-    sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
-  },
-  {
     id: 'curing-pair',
     title: 'Посол: два калькулятора',
     description: 'Исходные расчёты посола и нитрита в одном экране',
     icon: Icon28BookSpreadOutline,
     sandbox: 'allow-scripts',
-  },
-  {
-    id: 'posol-time',
-    title: 'Время посола',
-    description: 'Цельный кусок и кусочки',
-    icon: Icon28NotebookCheckOutline,
-    sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
   },
 ];
 // всё, что считается из списка материалов (из облака или встроенного)
@@ -201,7 +187,7 @@ function ToolFrame({ id, title, sandbox }) {
     <iframe
       className="sketch-tool-frame"
       data-loaded={loaded ? 'true' : 'false'}
-      src={`${import.meta.env.BASE_URL}tools/${id}.html?v=${id === 'posol-nitrit' ? 'curing-time1' : id === 'posol-time' ? 'author-rule1' : id === 'curing-pair' ? 'pair-mobile2' : 'darkframe1'}`}
+      src={`${import.meta.env.BASE_URL}tools/${id}.html?v=${id === 'curing-pair' ? 'pair-mobile2' : 'darkframe1'}`}
       onLoad={() => setLoaded(true)}
       title={title}
       sandbox={sandbox}
