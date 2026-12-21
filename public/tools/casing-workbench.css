@@ -97,21 +97,33 @@
 .workbench-ruler-caption output { font-weight:800; color:#ffc64f; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .workbench-ruler-track { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:7px; }
 .casing-workbench .workbench-ruler-track button { min-width:44px; padding:0; border:0; background:#49381f; color:#ffc64f; font-size:21px; line-height:1; }
-.casing-workbench .workbench-ruler-track input[type=range] {
-  -webkit-appearance:none; appearance:none; width:100%; min-width:0; height:44px; background:transparent; cursor:ew-resize; touch-action:pan-y;
+
+.workbench-ruler-window { position:relative; min-width:0; }
+.workbench-ruler-scroll {
+  height:48px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory;
+  overscroll-behavior-inline:contain; scrollbar-width:none; border-radius:6px;
+  cursor:grab; user-select:none; background:#302416; touch-action:pan-x pan-y;
 }
-.workbench-ruler-track input[type=range]::-webkit-slider-runnable-track {
-  height:20px; border-radius:4px;
-  background: repeating-linear-gradient(90deg,#c79a50 0 1px,transparent 1px 10px) center / 100% 9px no-repeat,#302416;
+.workbench-ruler-scroll::-webkit-scrollbar { display:none; }
+.workbench-ruler-scroll.is-dragging { scroll-snap-type:none; cursor:grabbing; }
+.workbench-ruler-scroll:focus-visible { outline:2px solid #ffc64f; outline-offset:2px; }
+.workbench-ruler-tape { display:flex; width:max-content; height:100%; padding-inline:calc(50% - 5px); }
+.workbench-ruler-tick {
+  display:block; position:relative; flex:0 0 10px; width:10px; scroll-snap-align:center;
 }
-.workbench-ruler-track input[type=range]::-moz-range-track {
-  height:20px; border-radius:4px;
-  background: repeating-linear-gradient(90deg,#c79a50 0 1px,transparent 1px 10px) center / 100% 9px no-repeat,#302416;
+.workbench-ruler-tick::before {
+  position:absolute; content:''; top:13px; left:50%; width:1px; height:9px; background:#a67e40;
 }
-.workbench-ruler-track input[type=range]::-webkit-slider-thumb {
-  -webkit-appearance:none; appearance:none; margin-top:-5px; height:30px; width:18px;
-  border:1px solid #382a17; border-radius:6px; background:#ffc64f;
+.workbench-ruler-tick.medium::before { top:10px; height:12px; }
+.workbench-ruler-tick:has(span)::before { top:7px; height:15px; background:#f0c479; }
+.workbench-ruler-tick span {
+  position:absolute; top:24px; left:50%; transform:translateX(-50%); white-space:nowrap; font-size:10px; color:#f2d9a2;
 }
-.workbench-ruler-track input[type=range]::-moz-range-thumb {
-  height:30px; width:18px; border:1px solid #382a17; border-radius:6px; background:#ffc64f;
+.workbench-ruler-index {
+  pointer-events:none; position:absolute; z-index:1; top:2px; left:50%;
+  width:2px; height:21px; transform:translateX(-50%); border-radius:2px; background:#ffd166;
+}
+.workbench-ruler-index::before {
+  content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:10px; height:5px;
+  border-radius:2px; background:#ffd166;
 }
