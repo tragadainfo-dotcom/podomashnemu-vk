@@ -56,7 +56,6 @@ html = f'''<!doctype html>
   <section id="pane-pro" role="tabpanel" aria-labelledby="tab-pro" hidden>
     <p class="workbench-hint">По типу оболочки, калибру и плотности набивки.</p>
     {pro}
-    <details class="workbench-source"><summary>Откуда нормы фаршеёмкости</summary><p>Справочная таблица «Емколбаски». Значения сохранены из исходного калькулятора.</p></details>
   </section>
 </main>
 </body>
