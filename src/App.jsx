@@ -159,9 +159,21 @@ function ToolRow({ title, description, children, onClick }) {
   );
 }
 
+function ToolHeader({ title, onBack }) {
+  return (
+    <PanelHeader delimiter="none" before={
+      <button type="button" className="tool-nav-back" onClick={onBack}>Назад</button>
+    }>
+      <span className="page-title">{title}</span>
+    </PanelHeader>
+  );
+}
+
 export default function App() {
   const [story, setStory] = useState('home');
-  const [homeSection, setHomeSection] = useState('Свежее');
+  const [homeSection, setHomeSection] = useState(() =>
+    new URLSearchParams(window.location.search).get('section') === 'tools' ? 'Инструменты' : 'Свежее'
+  );
   const [rubricId, setRubricId] = useState(null);
   const [articleId, setArticleId] = useState(null);
   const [calcInput, setCalcInput] = useState(null); // рецепт из статьи для калькулятора
@@ -391,7 +403,7 @@ export default function App() {
       {/* ===== Калькулятор ===== */}
       <View id="calc" activePanel="calc">
         <Panel id="calc">
-          <PanelHeader delimiter="none"><span className="page-title">Калькулятор</span></PanelHeader>
+          <ToolHeader title="Калькулятор" onBack={goBack} />
           <Calculator incoming={calcInput} />
         </Panel>
       </View>
@@ -399,9 +411,7 @@ export default function App() {
       {EXTRA_TOOLS.map(({ id, title, sandbox }) => (
         <View id={id} key={id} activePanel={id}>
           <Panel id={id}>
-            <PanelHeader before={<PanelHeaderBack onClick={goBack} />} delimiter="none">
-              <span className="page-title">{title}</span>
-            </PanelHeader>
+            <ToolHeader title={title} onBack={goBack} />
             <iframe
               className="sketch-tool-frame"
               src={`${import.meta.env.BASE_URL}tools/${id}.html`}
