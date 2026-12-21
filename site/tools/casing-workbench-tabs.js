@@ -234,4 +234,12 @@
   layOut(piece, row('resPieceCount'), [row('resPieceAvgLoad'),row('resPieceCapacityKg')], 'Диапазон и длина отрезков');
   const actions = pane.querySelector('.workbench-actions');
   resultPanel.append(actions);
+  // On phones show the result before optional settings, without duplicating inputs.
+  const phone = window.matchMedia('(max-width: 700px)');
+  function placeSettings() {
+    if (phone.matches) resultPanel.insertBefore(settings, actions);
+    else fields.append(settings);
+  }
+  placeSettings();
+  phone.addEventListener('change', placeSettings);
 })();

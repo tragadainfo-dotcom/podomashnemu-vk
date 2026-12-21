@@ -4,41 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Журнал вяления — контроль усушки, климата и сроков</title>
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            white: '#1f1f1f',
-            stone: {
-              50: '#2a2826', 100: '#161616', 200: '#3a3733', 300: '#55504a',
-              400: '#aaa49a', 500: '#b6b0a7', 600: '#c8c1b6', 700: '#ded8cf',
-              800: '#eee9e2', 900: '#ffffff'
-            },
-            rose: {
-              50: '#3a301d', 200: '#6b5328', 300: '#a07e3c', 400: '#c89846',
-              500: '#ffc64f', 600: '#ffc64f', 700: '#ffc64f', 800: '#ffda87',
-              900: '#ffe6ad', 950: '#fff0cc'
-            },
-            amber: {
-              50: '#382c19', 100: '#46371f', 200: '#624d2a', 300: '#916d35',
-              500: '#e9b65c', 600: '#efc178', 700: '#ffd68d', 800: '#ffdc9b',
-              900: '#ffe6b7', 950: '#fff1d2'
-            },
-            emerald: {
-              50: '#193025', 100: '#203c2e', 200: '#3b5f49', 300: '#587e63',
-              400: '#87dba2', 500: '#6ac28a', 600: '#69ce8d', 700: '#83dca2',
-              800: '#a6e8b9', 900: '#c0efcd', 950: '#dbf7e3'
-            },
-            blue: { 50: '#1b303a', 200: '#395665', 600: '#88c4dd', 900: '#cae7f2', 950: '#e2f2f8' }
-          }
-        }
-      }
-    };
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="./curing-journal-layout.css?v=1">
+  <script src="./curing-journal-chart.js"></script>
+  <script src="./curing-journal-icons.js"></script>
   <style>
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -50,6 +18,27 @@
       .cal-day {
         min-height: 68px;
       }
+    }
+    .tool-journal :is(.edit-log-btn, .del-log-btn, #btnAddLogTable, #btnAddLogTop) { min-height:44px; }
+    .tool-journal :is(.edit-log-btn, .del-log-btn) { min-width:44px; }
+    .tool-journal #chartUnavailable { margin: 12px 0; }
+    @media (max-width: 639px) {
+      .tool-journal #calendarGrid button { min-width: 0; font-size: 12px; }
+      .tool-journal #calendarGrid button span { max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+      .tool-journal :is(.filter-btn,.close-modal,#batchForm button,#logForm button) { min-height:44px; }
+      .tool-journal :is(#batchForm,#logForm) :is(input,select,textarea):not([type=hidden],[type=range]) { min-width:0; min-height:44px; font-size:16px; }
+      .tool-journal .logs-history thead { position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; }
+      .tool-journal .logs-history, .tool-journal .logs-history tbody { display:block; }
+      .tool-journal .logs-history tr {
+        display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px 10px;
+        margin-block:0 10px; padding:12px; border:1px solid #3a3733; border-radius:12px; background:#252321;
+      }
+      .tool-journal .logs-history tr:last-child { margin-bottom:0; }
+      .tool-journal .logs-history td { display:block; min-width:0; padding:2px 0; white-space:normal; text-overflow:clip; overflow-wrap:anywhere; }
+      .tool-journal .logs-history td[data-label]::before { content:attr(data-label); display:block; color:#b6b0a7; font-size:12px; }
+      .tool-journal .logs-history :is(td.log-note,td.log-actions,td[colspan]) { grid-column:1/-1; max-width:none; }
+      .tool-journal .logs-history td.log-actions { display:flex; gap:8px; justify-content:flex-end; }
+      .tool-journal .log-actions button { border:1px solid #3a3733; border-radius:8px; display:grid; place-items:center; }
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
@@ -227,6 +216,7 @@
             </div>
             <div class="relative h-72 w-full">
               <canvas id="lossChart"></canvas>
+              <p id="chartUnavailable" class="hidden" role="status">График недоступен. Замеры и журнал работают.</p>
             </div>
           </div>
 
@@ -275,7 +265,7 @@
           </div>
 
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
+            <table class="logs-history w-full text-left border-collapse text-sm" role="table">
               <thead>
                 <tr class="border-b border-stone-200 text-xs font-semibold text-stone-500 uppercase">
                   <th class="py-2.5 pr-3">Дата</th>
@@ -288,7 +278,7 @@
                   <th class="py-2.5 pl-3 text-right">Действия</th>
                 </tr>
               </thead>
-              <tbody id="logsTableBody" class="divide-y divide-stone-100">
+              <tbody role="rowgroup" id="logsTableBody" class="divide-y divide-stone-100">
                 <!-- Rendered by JS -->
               </tbody>
             </table>
@@ -1066,7 +1056,12 @@
     }
 
     function renderChart(batch, stats) {
-      const ctx = document.getElementById('lossChart').getContext('2d');
+      const canvas = document.getElementById('lossChart');
+      const available = typeof window.Chart === 'function';
+      canvas.classList.toggle('hidden', !available);
+      document.getElementById('chartUnavailable').classList.toggle('hidden', available);
+      if (!available) return;
+      const ctx = canvas.getContext('2d');
       if (chartInstance) {
         chartInstance.destroy();
       }
@@ -1307,19 +1302,19 @@
         const rhStr = (l.humidity !== null && l.humidity !== undefined && l.humidity !== '') ? `${l.humidity}%` : '—';
 
         return `
-          <tr class="hover:bg-stone-50/80 transition">
-            <td class="py-2.5 pr-3 font-medium text-stone-900 whitespace-nowrap">${formatDateRu(l.date)}</td>
-            <td class="py-2.5 px-3 text-stone-500 whitespace-nowrap">${dayNum >= 0 ? dayNum + ' д.' : '—'}</td>
-            <td class="py-2.5 px-3 font-semibold text-stone-900 whitespace-nowrap">${Math.round(w)} г</td>
-            <td class="py-2.5 px-3 font-semibold text-rose-700 whitespace-nowrap">-${loss.toFixed(1)}%</td>
-            <td class="py-2.5 px-3 text-stone-600 whitespace-nowrap">${tempStr}</td>
-            <td class="py-2.5 px-3 text-stone-600 whitespace-nowrap">${rhStr}</td>
-            <td class="py-2.5 px-3 text-stone-500 max-w-[200px] truncate">${escapeHtml(l.note || '—')}</td>
-            <td class="py-2.5 pl-3 text-right whitespace-nowrap">
-              <button type="button" class="edit-log-btn p-1 text-stone-400 hover:text-stone-800 transition" data-log-id="${l.id}" title="Редактировать">
+          <tr role="row" class="hover:bg-stone-50/80 transition">
+            <td role="cell" data-label="Дата" class="py-2.5 pr-3 font-medium text-stone-900 whitespace-nowrap">${formatDateRu(l.date)}</td>
+            <td role="cell" data-label="День" class="py-2.5 px-3 text-stone-500 whitespace-nowrap">${dayNum >= 0 ? dayNum + ' д.' : '—'}</td>
+            <td role="cell" data-label="Вес" class="py-2.5 px-3 font-semibold text-stone-900 whitespace-nowrap">${Math.round(w)} г</td>
+            <td role="cell" data-label="Потеря" class="py-2.5 px-3 font-semibold text-rose-700 whitespace-nowrap">-${loss.toFixed(1)}%</td>
+            <td role="cell" data-label="Температура" class="py-2.5 px-3 text-stone-600 whitespace-nowrap">${tempStr}</td>
+            <td role="cell" data-label="Влажность" class="py-2.5 px-3 text-stone-600 whitespace-nowrap">${rhStr}</td>
+            <td role="cell" data-label="Заметка" class="log-note py-2.5 px-3 text-stone-500 max-w-[200px] truncate">${escapeHtml(l.note || '—')}</td>
+            <td role="cell" class="log-actions py-2.5 pl-3 text-right whitespace-nowrap">
+              <button type="button" class="edit-log-btn p-1 text-stone-400 hover:text-stone-800 transition" data-log-id="${l.id}" title="Редактировать" aria-label="Редактировать замер">
                 <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
               </button>
-              <button type="button" class="del-log-btn p-1 text-stone-400 hover:text-rose-700 transition" data-log-id="${l.id}" title="Удалить">
+              <button type="button" class="del-log-btn p-1 text-stone-400 hover:text-rose-700 transition" data-log-id="${l.id}" title="Удалить" aria-label="Удалить замер">
                 <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
               </button>
             </td>

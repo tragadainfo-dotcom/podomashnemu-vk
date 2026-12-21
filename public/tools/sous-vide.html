@@ -711,6 +711,17 @@
     .lite-stages .step-box:last-child .step-time { color: var(--accent-amber); }
     .lite-note { color: var(--text-muted); font-size: 13px; }
     .formula-note { color: var(--text-muted); font-size: 13px; margin-bottom: 12px; }
+    .view-switch .seg-btn, .summary-copy .copy-btn { min-height: 44px; }
+    .summary-copy { margin: 0 0 14px; }
+    .summary-copy p { color: var(--text-muted); margin: 8px 0; }
+    .summary-copy p:empty { display: none; }
+    .summary-copy textarea { display: block; width: 100%; min-width: 0; font: inherit; font-size: 16px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--tool-raised); color: var(--text-main); }
+    @media (max-width: 700px) {
+      .tool-sous-vide .caliber-btn, .tool-sous-vide .preset-btn { min-height: 44px; }
+      .tool-sous-vide .num-box input { font-size: 16px; }
+      .tool-sous-vide .num-box { min-height: 44px; }
+      .summary-copy .copy-btn { width: 100%; }
+    }
   </style>
 </head>
 <body class="tool-page tool-sous-vide is-lite">
@@ -725,8 +736,8 @@
         </div>
       </div>
       <div class="grid-2 view-switch" role="group" aria-label="Вид калькулятора">
-        <button type="button" class="seg-btn active-amber" id="liteBtn" aria-pressed="true">Лайт</button>
-        <button type="button" class="seg-btn" id="proBtn" aria-pressed="false">Pro</button>
+        <button type="button" class="seg-btn active-amber" id="liteBtn" aria-pressed="true">Простой</button>
+        <button type="button" class="seg-btn" id="proBtn" aria-pressed="false">ПРО</button>
       </div>
       <div class="presets-bar" data-pro-only>
         <span class="presets-label">Быстрые пресеты:</span>
@@ -841,6 +852,7 @@
       </div>
 
       <!-- 3. Параметры ванны и нагрева -->
+      <div id="summaryMobile"></div>
       <div class="card" data-model-only data-pro-only>
         <div class="card-header">
           <div class="card-title"><span class="dot" style="background: var(--accent-cyan);"></span>3. Параметры ванны и нагрева</div>
@@ -959,6 +971,8 @@
 
     <!-- ПРАВАЯ КОЛОНКА: РЕЗУЛЬТАТЫ И ГРАФИК -->
     <div>
+      <div id="summaryDesktop"></div>
+      <div id="resultSummary" class="result-summary">
       <section class="card" id="liteResults" aria-labelledby="liteTitle">
         <div class="card-header">
           <h2 class="card-title" id="liteTitle"><span class="dot" style="background: var(--accent-amber);"></span>Температура воды и время выдержки</h2>
@@ -1040,6 +1054,13 @@
         </div>
       </div>
 
+      <div data-pro-only class="summary-copy">
+        <button type="button" class="copy-btn" id="copyCardBtn">Скопировать техкарту</button>
+        <p id="copyStatus" role="status"></p>
+        <textarea id="copyText" aria-label="Текст техкарты" rows="5" readonly hidden></textarea>
+      </div>
+      </div>
+
       <!-- Пошаговая хронология -->
       <div class="card" data-model-only data-pro-only>
         <div class="card-header">
@@ -1074,7 +1095,7 @@
         <div class="chart-header">
           <div>
             <div style="font-size: 14px; font-weight: 700;">Динамика нагрева: вода, подкорка и центр</div>
-            <div style="font-size: 12px; color: var(--text-muted);">Наведите курсор на график для просмотра температур в любую минуту</div>
+            <div style="font-size: 12px; color: var(--text-muted);">Коснитесь графика или наведите курсор, чтобы увидеть температуру в выбранный момент.</div>
           </div>
           <div class="legend">
             <span class="legend-item"><span class="legend-line" style="background: var(--accent-rose);"></span>Вода</span>
@@ -1090,7 +1111,7 @@
 
         <div class="bottom-bar">
           <div class="physics-summary" id="physicsSummary"></div>
-          <button type="button" class="copy-btn" id="copyCardBtn">Скопировать техкарту</button>
+
         </div>
       </div>
     </div>
@@ -1243,6 +1264,8 @@
 
       // Основной численный симулятор (шаг dt = 1 мин, горизонт до 1440 мин / 24 ч)
       function simulate() {
+        $('copyText').hidden = true;
+        $('copyStatus').textContent = '';
         if (lite) {
           renderLite();
           return;
@@ -2006,25 +2029,29 @@
       }
 
       function copyCardText(text, btn) {
-        var ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          var oldText = btn.textContent;
-          btn.textContent = 'Скопировано в буфер!';
-          setTimeout(function () {
-            btn.textContent = oldText;
-          }, 2000);
-        } finally {
-          document.body.removeChild(ta);
+        var field = $('copyText');
+        var status = $('copyStatus');
+        field.value = text;
+        field.hidden = false;
+        field.focus();
+        field.select();
+        field.setSelectionRange(0, text.length);
+        var copied = false;
+        try { copied = document.execCommand('copy'); } catch (_) {}
+        if (copied) {
+          field.hidden = true;
+          btn.focus({preventScroll: true});
         }
+        status.textContent = copied ? 'Техкарта скопирована.' : 'Автокопирование недоступно. Скопируйте выделенный текст вручную.';
       }
 
       function init() {
+        var phone = window.matchMedia('(max-width: 700px)');
+        function placeSummary() {
+          $(phone.matches ? 'summaryMobile' : 'summaryDesktop').appendChild($('resultSummary'));
+        }
+        placeSummary();
+        phone.addEventListener('change', placeSummary);
         ['liteBtn', 'proBtn'].forEach(function (id) {
           $(id).addEventListener('click', function () {
             lite = id === 'liteBtn';
@@ -2156,7 +2183,7 @@
             handleChartPointer(e.touches[0].clientX, e.touches[0].clientY);
           }
         }, { passive: true });
-        wrap.addEventListener('touchend', hideTooltip);
+        wrap.addEventListener('touchcancel', hideTooltip);
 
         window.addEventListener('resize', drawChart);
 

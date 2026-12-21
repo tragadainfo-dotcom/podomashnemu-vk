@@ -129,3 +129,10 @@
   content:''; position:absolute; top:0; left:50%; transform:translateX(-50%); width:10px; height:5px;
   border-radius:2px; background:#ffd166;
 }
+
+
+@media (max-width: 700px) {
+  .casing-workbench .workbench-pro-result .workbench-settings { margin-top: 10px; }
+  .casing-workbench select { display:block; max-inline-size:100%; overflow:hidden; text-overflow:ellipsis; }
+  .casing-workbench .workbench-disclosure summary { min-height:44px; display:list-item; align-content:center; }
+}
