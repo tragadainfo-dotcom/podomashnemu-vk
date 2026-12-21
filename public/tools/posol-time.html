@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Время посола</title>
+<link rel="stylesheet" href="./tool-theme.css">
+<link rel="stylesheet" href="./tool-ui.css?v=align27">
+<script defer src="./tool-navigation.js?v=headers26"></script>
+<script>if (window.self !== window.top) document.documentElement.classList.add('embedded-tool');</script>
+<style>
+:root{color-scheme:dark;--bg:#161616;--card:#202020;--field:#252525;--stroke:#414141;--muted:#bbb6ae;--gold:#ffc64f;--ink:#181511;--err:#ffab99}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f9f7f3;font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:1000px;margin:auto;padding:30px 18px 48px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.06;letter-spacing:-.045em}
+h2{font-size:21px;line-height:1.22;letter-spacing:-.025em}
+h3{font-size:16px}
+p,small{color:var(--muted)} small{font-size:12px}
+header{margin-bottom:24px}
+header p{margin-top:8px}
+.tool-navigation-ready main,.embedded-tool main{padding-top:12px}
+.tool-navigation-ready main header,.embedded-tool main header{display:none}
+body > .tool-direct-nav{background:#161616}
+.brand,.eyebrow{color:var(--gold);font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.brand{margin-bottom:8px}
+.layout{display:grid;grid-template-columns:1fr;gap:12px}
+.card{background:var(--card);border:1px solid #363636;border-radius:19px;padding:16px;min-width:0}
+.card h2{margin:4px 0 13px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+label.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+label.field span{font-size:14px;font-weight:700}
+.field input,.field select{appearance:none;width:100%;height:46px;border:1px solid var(--stroke);border-radius:10px;background:var(--field);color:inherit;font:inherit;font-variant-numeric:tabular-nums;padding:8px 10px}
+.field select{appearance:auto}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.methods{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:12px;background:#2b2926;padding:3px;touch-action:pan-y}
+.methods::before{position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px) / 3);border-radius:9px;background:var(--gold);content:"";z-index:-1;transform:translateX(calc(100% * var(--idx,0)));transition:transform .2s ease}
+button{font:700 14px/1.2 system-ui;min-height:44px;color:inherit;cursor:pointer}
+.methods button,.reset{border:0;background:none;padding:4px}
+.methods button[aria-pressed=true]{color:var(--ink)}
+.methods button:disabled{opacity:.4;cursor:not-allowed}
+#duration-out .figure{font-size:clamp(24px,7vw,34px);line-height:1.17}
+#duration-out small{display:block;margin-bottom:3px}
+#method-group{margin-top:9px}
+.cure-options{margin-top:6px}
+.field[aria-invalid=true] input,.field input[aria-invalid=true]{border-color:var(--err)}
+.note{font-size:13px;margin-top:11px}
+.output{min-height:42px;margin-top:14px;padding:12px;border-radius:12px;background:#191919}
+.output .figure{color:var(--gold);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.output p+p{margin-top:5px}.output .error{color:var(--err)}
+summary{color:var(--gold);cursor:pointer;padding-block:8px;font-weight:700}
+details{margin-top:8px}
+.check{min-height:44px;display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}
+.check input{width:19px;height:19px;accent-color:var(--gold);flex:none}
+a{color:var(--gold)}
+ul{padding-left:20px;color:var(--muted);margin:8px 0 0;font-size:14px}
+li+li{margin-top:6px}
+footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.reset{color:var(--gold);white-space:nowrap}
+@media(min-width:820px){main{max-width:720px;padding-inline:24px}.card{padding:20px}}
+@media(max-width:350px){main{padding-inline:12px}.card{padding:12px}.fields{gap:8px}.methods button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.methods::before{transition:none}}
+</style>
+</head>
+<body class="tool-page">
+<main>
+<header><div class="brand">По-домашнему · Инструменты</div><h1>Время посола</h1></header>
+<form id="calculator" novalidate autocomplete="off">
+<section class="card" aria-labelledby="cut-title">
+<h2 id="cut-title">Что солим?</h2>
+<div class="methods" id="cuts" role="group" aria-label="Форма мяса">
+<button type="button" data-cut="whole" aria-pressed="true">Цельный кусок</button>
+<button type="button" data-cut="pieces" aria-pressed="false">Кусочки</button>
+<button type="button" data-cut="mince" aria-pressed="false">Фарш</button>
+</div>
+<div id="sizeFields">
+<div class="fields">
+<label class="field"><span id="sizeLabel">Толщина куска, см</span><input id="size" value="6" inputmode="decimal"></label>
+<label class="field"><span>Способ посола</span><select id="method"><option value="vacuum">В вакууме</option><option value="salt">Под слоем соли</option></select></label>
+</div>
+<div class="fields" id="targetFields" hidden>
+<label class="field"><span>Целевая соль в центре, %</span><input id="target" value="1,8" inputmode="decimal"></label>
+</div>
+<details id="reference">
+<summary>Ввести свой замер посола</summary>
+<div class="fields">
+<label class="field"><span>Толщина пробного куска, см</span><input id="refSize" placeholder="Например, 3" inputmode="decimal"></label>
+<label class="field"><span>За сколько часов соль дошла до нужного уровня в центре</span><input id="refHours" placeholder="Часы по замеру" inputmode="decimal"></label>
+</div>
+<p class="note">Сравнивай одинаковое сырьё и форму, с той же закладкой соли, температурой и целевой солёностью. Время выдержки из рецепта без замера в центре не подходит.</p>
+</details>
+</div>
+<div id="duration-out" class="output" aria-live="polite">
+<p class="figure" id="result"></p><p id="resultNote"></p>
+</div>
+<p class="note" id="recipeNote" hidden></p>
+<details id="sources"><summary>Формула и источники</summary><div id="sourceText"></div></details>
+<p class="note">Расчёт относится к распределению соли, а не к безопасности, готовности или сроку хранения.</p>
+</section>
+</form>
+</main>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const btns=[...document.querySelectorAll('[data-cut]')];
+const sizes={whole:'6',pieces:'3'};
+const nf = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1});
+const freshHam=[[145.6,69555],[159.5,68781],[150.1,73638],[136.4,73596],[162.9,83303]];
+let cut='whole';
+function read(id,min,max,optional=false){
+ const el=by(id), raw=el.value.trim().replace(',','.');
+ if(optional&&!raw){el.removeAttribute('aria-invalid');return null}
+ const v=/^(\d+(\.\d*)?|\.\d+)$/.test(raw)?Number(raw):NaN;
+ const valid=Number.isFinite(v)&&v>=min&&v<=max;
+ if(valid)el.removeAttribute('aria-invalid');else el.setAttribute('aria-invalid','true');
+ return valid?v:NaN;
+}
+function show(title,body){by('result').textContent=title;by('resultNote').textContent=body}
+function elapsed(hours){
+ return hours<24?nf.format(hours)+' ч':nf.format(hours/24)+' сут.';
+}
+function source(html){if(by('sourceText').innerHTML!==html)by('sourceText').innerHTML=html}
+function render(){
+ const mince=cut==='mince',vacuum=by('method').value==='vacuum';
+ by('sizeFields').hidden=mince;
+ by('reference').hidden=!vacuum;
+ by('targetFields').hidden=vacuum;
+ by('recipeNote').hidden=true;
+ if(mince){
+  show('Отдельный срок просола не считают','Соль распределяется при равномерном вымешивании. Если рецептура требует выдержки для созревания, бери время из неё.');
+  source('<a href="https://app.notion.com/p/4342428b55b8819aabd8f38cd8007ac2" target="_blank" rel="noopener noreferrer">Пример: фарш для «Докторской»</a>');
+  return;
+ }
+ source(vacuum
+  ? '<p class="note">Оценка по диффузионному масштабированию при одинаковой форме и условиях: t = t₀ × (толщина / толщина₀)². Это пересчёт по твоему замеру, а не готовая норма из статьи. <a href="https://www.sciencedirect.com/science/article/pii/S0023643812003325#sec2" target="_blank" rel="noopener noreferrer">Основа: закон Фика, Picouet et al., §2.1</a>.</p>'
+  : '<p class="note">t = [|b| × x / ln(S₀/Sц)]². Для центра плоского куска x = половина толщины. Sц = прибавка соли к исходным 0,5%; перевод в кг/м³ при плотности около 1 080 кг/м³. Модель односторонняя, поэтому для центра это приближение, а не проверка. <a href="https://www.sciencedirect.com/science/article/pii/S0023643812003325#tbl2" target="_blank" rel="noopener noreferrer">Picouet et al., формула (4.2), 5 свежих окороков из таблицы 2</a>.</p>');
+ const size=read('size',.1,20);
+ if(!Number.isFinite(size)){show('Укажи толщину','Допустимо от 0,1 до 20 см.');return}
+ if(vacuum){
+  const ref=read('refSize',.1,20,true),hours=read('refHours',.1,720,true);
+  if(Number.isNaN(ref)||Number.isNaN(hours)){show('Проверь замер','Толщина от 0,1 до 20 см, время от 0,1 до 720 часов.');return}
+  if(ref===null||hours===null){
+   show('Нужен замер для расчёта','Открой «Ввести свой замер посола»: укажи толщину и время для похожего куска.');
+   if(cut==='pieces'&&size>=3&&size<=5){
+    by('recipeNote').hidden=false;
+    by('recipeNote').innerHTML='В <a href="https://app.notion.com/p/43c2428b55b881f0813afc8fbbcbedc9" target="_blank" rel="noopener noreferrer">техкарте ветчины</a> кусочки свинины 3-5 см держат 3 суток в вакууме при +2…+4 °C. Это режим рецепта, не замер соли в центре.';
+   }
+   return;
+  }
+  const ratio=(size/ref)**2,t=hours*ratio;
+  if(ratio<.25||ratio>4||t<.1||t>720){show('Слишком далеко от пробного замера','Введи замер куска ближе по толщине. Калькулятор не экстраполирует дальше двукратной разницы по толщине.');return}
+  show('≈ '+elapsed(t),'Оценка по твоему замеру, не время безопасной выдержки.');
+ }else{
+  if(cut==='pieces'){show('Нет модели для мелких кусков под слоем соли','Данные научной модели получены на цельном свином окороке.');return}
+  const target=read('target',.6,4);
+  if(!Number.isFinite(target)){show('Проверь целевую солёность','Допустимо от 0,6 до 4%.');return}
+  const added=(target-.5)*10.8, x=size/200;
+  const days=freshHam.map(([s,b])=>(b*x/Math.log(s/added))**2/86400).sort((a,b)=>a-b);
+  if(days[0]<4||days[4]>16||x>.035){show('Вне диапазона исследования','В статье замеры проводились на 4-16 сутки. Калькулятор не продолжает модель за пределы наблюдений.');return}
+  show('≈ '+nf.format(days[0])+'-'+nf.format(days[4])+' сут.','Модель для свежего постного свиного окорока под избытком соли при температуре около +3 °C. Не для вакуума.');
+ }
+}
+function choose(next){
+ if(next===cut)return;
+ if(cut!=='mince')sizes[cut]=by('size').value;
+ cut=next;if(cut!=='mince')by('size').value=sizes[cut];
+ for(const field of ['refSize','refHours'])by(field).value='';
+ by('sizeLabel').textContent=cut==='pieces'?'Толщина крупнейшего кусочка, см':'Толщина куска, см';
+ const idx=btns.findIndex(b=>b.dataset.cut===cut);
+ btns.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));
+ by('cuts').style.setProperty('--idx',idx);
+ render();
+}
+let touch, swipeAt=-1000;
+const group=by('cuts');
+group.addEventListener('pointerdown',e=>{swipeAt=-1000;if(e.pointerType==='touch')touch=[e.pointerId,e.clientX,e.clientY]});
+group.addEventListener('pointercancel',()=>{touch=null});
+group.addEventListener('pointerup',e=>{
+ if(!touch||touch[0]!==e.pointerId)return;
+ const [,x,y]=touch;touch=null;
+ const dx=e.clientX-x,dy=e.clientY-y;
+ if(Math.abs(dx)<26||Math.abs(dx)<Math.abs(dy)*1.35)return;
+ const idx=btns.findIndex(b=>b.dataset.cut===cut);
+ swipeAt=performance.now();
+ choose(btns[Math.max(0,Math.min(btns.length-1,idx+Math.sign(dx)))].dataset.cut);
+});
+group.addEventListener('click',e=>{if(e.detail>0&&performance.now()-swipeAt<300){e.preventDefault();e.stopImmediatePropagation()}},true);
+btns.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.cut)));
+const form=by('calculator');
+form.addEventListener('input',render);
+form.addEventListener('change',render);
+form.addEventListener('submit',e=>e.preventDefault());
+render();
+</script>
+</body>
+</html>

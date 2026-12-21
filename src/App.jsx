@@ -52,6 +52,13 @@ const EXTRA_TOOLS = [
     icon: Icon28BookSpreadOutline,
     sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
   },
+  {
+    id: 'posol-time',
+    title: 'Время посола',
+    description: 'Цельный кусок, кусочки и фарш',
+    icon: Icon28NotebookCheckOutline,
+    sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
+  },
 ];
 // всё, что считается из списка материалов (из облака или встроенного)
 const derive = (data) => {
