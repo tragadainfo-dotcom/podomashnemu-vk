@@ -722,8 +722,8 @@
       .summary-copy .copy-btn { width: 100%; }
     }
   </style>
-  <link rel="stylesheet" href="./tool-ui.css?v=swipe24">
-  <script defer src="./tool-swipe.js?v=swipe24"></script>
+  <link rel="stylesheet" href="./tool-ui.css?v=unified25">
+  <script defer src="./tool-swipe.js?v=unified25"></script>
   <script defer src="./tool-navigation.js?v=back23"></script>
   <script defer src="./tool-switch.js?v=unified22"></script>
 </head>
@@ -757,7 +757,7 @@
           <div class="card-title"><span class="dot" style="background: var(--accent-emerald);"></span>1. Режим работы</div>
           <span class="badge mono" id="tauBadge" data-model-only>τ = 54.4 мин</span>
         </div>
-        <div class="grid-2">
+        <div class="tool-switch tool-switch-detail" role="group" aria-label="Режим работы">
           <button type="button" class="seg-btn active-amber" id="modeTargetBtn">
             <div class="seg-title" id="modeTargetTitle">До целевой T° в центре</div>
             <div class="seg-sub" id="modeTargetSubtitle">Варка ветчины / рулета</div>
@@ -777,7 +777,7 @@
 
         <div class="field-group">
           <span class="field-label">Тип изделия</span>
-          <div class="grid-2">
+          <div class="tool-switch tool-switch-detail" role="group" aria-label="Тип изделия">
             <button type="button" class="seg-btn active-amber" id="typeWholeBtn">
               <div class="seg-title" id="wholeTitle">Цельномышечное изделие</div>
               <div class="seg-sub" data-pro-only>Коэф. прогрева 1.00</div>
@@ -791,7 +791,7 @@
 
         <div class="field-group" data-pro-only>
           <span class="field-label">Геометрия куска</span>
-          <div class="grid-2">
+          <div class="tool-switch tool-switch-detail" role="group" aria-label="Геометрия куска">
             <button type="button" class="seg-btn active-amber" id="shapeSlabBtn">
               <div class="seg-title">Плоский пласт / кусок</div>
               <div class="seg-sub">Базовый профиль (1.00)</div>
@@ -872,7 +872,7 @@
 
         <div class="field-group">
           <span class="field-label">Пресеты объема ванны / скорости разгона ТЭНа</span>
-          <div class="grid-3">
+          <div class="tool-switch tool-switch-detail" role="group" aria-label="Скорость разгона воды">
             <button type="button" class="seg-btn" id="tankFastBtn">
               <div class="seg-title">Кастрюля 8–10 л</div>
               <div class="seg-sub mono">1.2 °C/мин</div>
@@ -938,7 +938,7 @@
 
           <div class="field-group">
             <span class="field-label">Отсчет времени Этапа 1</span>
-            <div class="grid-2">
+            <div class="tool-switch tool-switch-detail" role="group" aria-label="Отсчёт времени первого этапа">
               <button type="button" class="seg-btn active-sky" id="s1TotalBtn">
                 <div class="seg-title">От закладки (с нагревом)</div>
                 <div class="seg-sub">Общее время этапа</div>
@@ -1857,21 +1857,30 @@
         document.querySelectorAll('[data-model-only]').forEach(function (element) {
           element.hidden = formulaMode;
         });
+        $('modeTargetBtn').setAttribute('aria-pressed', state.calcMode === 'target');
         $('modeTargetBtn').className = 'seg-btn' + (state.calcMode === 'target' ? ' active-amber' : '');
+        $('modePastBtn').setAttribute('aria-pressed', state.calcMode === 'pasteurization');
         $('modePastBtn').className = 'seg-btn' + (state.calcMode === 'pasteurization' ? ' active-amber' : '');
         $('targetTempBlock').style.opacity = state.calcMode === 'target' ? '1' : '0.45';
 
         $('typeWholeBtn').className = 'seg-btn' + (state.productType === 'whole' ? ' active-amber' : '');
         $('typeRestructBtn').className = 'seg-btn' + (state.productType === 'restructured' ? ' active-amber' : '');
 
+        $('shapeSlabBtn').setAttribute('aria-pressed', state.shape === 'slab');
         $('shapeSlabBtn').className = 'seg-btn' + (state.shape === 'slab' ? ' active-amber' : '');
+        $('shapeCylBtn').setAttribute('aria-pressed', state.shape === 'cylinder');
         $('shapeCylBtn').className = 'seg-btn' + (state.shape === 'cylinder' ? ' active-amber' : '');
 
+        $('tankFastBtn').setAttribute('aria-pressed', Math.abs(state.rampRate - 1.2) < 0.01);
         $('tankFastBtn').className = 'seg-btn' + (Math.abs(state.rampRate - 1.2) < 0.01 ? ' active-cyan' : '');
+        $('tankMedBtn').setAttribute('aria-pressed', Math.abs(state.rampRate - 0.6) < 0.01);
         $('tankMedBtn').className = 'seg-btn' + (Math.abs(state.rampRate - 0.6) < 0.01 ? ' active-cyan' : '');
+        $('tankSlowBtn').setAttribute('aria-pressed', Math.abs(state.rampRate - 0.35) < 0.01);
         $('tankSlowBtn').className = 'seg-btn' + (Math.abs(state.rampRate - 0.35) < 0.01 ? ' active-cyan' : '');
 
+        $('s1TotalBtn').setAttribute('aria-pressed', state.s1Mode === 'total');
         $('s1TotalBtn').className = 'seg-btn' + (state.s1Mode === 'total' ? ' active-sky' : '');
+        $('s1HoldBtn').setAttribute('aria-pressed', state.s1Mode === 'hold');
         $('s1HoldBtn').className = 'seg-btn' + (state.s1Mode === 'hold' ? ' active-sky' : '');
 
         $('stage1Enabled').checked = state.stage1Enabled;

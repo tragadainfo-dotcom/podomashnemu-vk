@@ -342,19 +342,6 @@ body { background: var(--slate-deep); }
 }
 @media (prefers-reduced-motion: reduce) { .calc-sheet { animation: none; } }
 
-/* ===== Калькулятор: вкладки «Свой рецепт / Готовые смеси» ===== */
-.calc-tabs {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;
-  padding: 4px; margin: 0 0 18px; background: var(--slate-raised); border-radius: 14px;
-}
-.calc-tab {
-  min-height: 42px; border: 0; border-radius: 11px; cursor: pointer;
-  background: transparent; color: rgba(255,255,255,.72);
-  font-family: var(--brand-font); font-size: 14px;
-}
-.calc-tab[aria-selected="true"] { background: var(--gold); color: #1A1A1A; }
-.calc-tab:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
-
 /* ===== Калькулятор: своя дозировка фосфата/аскорбата ===== */
 .calc-doses { margin: -6px 0 16px 36px; display: flex; flex-direction: column; gap: 8px; }
 .calc-dose { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: rgba(255,255,255,.85); }
@@ -655,15 +642,14 @@ textarea.adm-in { resize: vertical; }
   border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
   corner-shape: squircle;
 }
-#root .calc-tabs { border-radius: calc(var(--control-radius) + 4px); corner-shape: squircle; }
 #root :is(.calc-check, .calc-extra-box, .calc-help-icon) { border-radius: 9px; corner-shape: squircle; }
 #root :is(.post-type, .calc-progress, .calc-progress-bar) { corner-shape: squircle; }
-#root :is(.hero-search, .calc-help-toggle, .calc-tab) {
+#root :is(.hero-search, .calc-help-toggle) {
   border: 1px solid var(--control-border);
   background-color: transparent;
   color: var(--white);
 }
-#root :is(.donut a, .calc-btn, .rd-calc, .rd-open, .gate-btn.primary, .calc-tab[aria-selected="true"]) {
+#root :is(.donut a, .calc-btn, .rd-calc, .rd-open, .gate-btn.primary) {
   border: 1px solid var(--gold);
   background-color: var(--gold);
   color: #1A1A1A;
@@ -677,12 +663,12 @@ textarea.adm-in { resize: vertical; }
     - var(--vkui_internal--safe_area_inset_top, 0px) - var(--vkui_internal--safe_area_inset_bottom, 0px) - 2px);
 }
 @media (hover: hover) {
-  #root :is(button:not(.calc-sheet-backdrop), [role="button"], .donut a, .gate-btn, .rd-open):not(:disabled, [aria-disabled="true"], .sketch-bottom-nav *):hover {
+  #root :is(button:not(.calc-sheet-backdrop), [role="button"], .donut a, .gate-btn, .rd-open):not(:disabled, [aria-disabled="true"], .sketch-bottom-nav *, .tool-switch > button):hover {
     box-shadow: inset 0 0 0 1px var(--control-hover);
     filter: brightness(1.12);
   }
 }
-#root :is(button:not(.calc-sheet-backdrop), [role="button"], .donut a, .gate-btn, .rd-open):not(:disabled, [aria-disabled="true"], .sketch-bottom-nav *):active {
+#root :is(button:not(.calc-sheet-backdrop), [role="button"], .donut a, .gate-btn, .rd-open):not(:disabled, [aria-disabled="true"], .sketch-bottom-nav *, .tool-switch > button):active {
   transform: none;
   box-shadow: inset 0 0 0 2px var(--control-hover);
   filter: brightness(.86);

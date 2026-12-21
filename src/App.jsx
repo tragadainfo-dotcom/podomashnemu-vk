@@ -19,7 +19,7 @@ import Calculator from './Calculator.jsx';
 import Reader from './Reader.jsx';
 import { hasArticle } from './articles.js';
 import cover from './assets/cover.jpg';
-import { Splash, stag, watch, Count, useMotion, PhRotate, usePill, reduceMotion } from './motion.jsx';
+import { Splash, stag, watch, Count, useMotion, PhRotate, reduceMotion } from './motion.jsx';
 
 const FRESH_COUNT = 5;
 const EXTRA_TOOLS = [
@@ -131,13 +131,11 @@ function PostRow({ post, bm, rubricById, onOpen, showRubric = true, showDate = f
 }
 
 function Chips({ value, onChange, types }) {
-  const box = usePill(value + types.join('|'));
   if (types.length <= 2) return null; // один тип — выбирать не из чего
   return (
-    <div className="chips" role="group" aria-label="Тип материала" ref={box}>
-      <span className="chip-pill" aria-hidden="true" />
+    <div className="tool-switch tool-switch-compact content-tool-switch" role="group" aria-label="Тип материала">
       {types.map((t) => (
-        <button key={t} className="chip" aria-pressed={value === t} onClick={() => onChange(t)}>
+        <button key={t} type="button" aria-pressed={value === t} onClick={() => onChange(t)}>
           {t}
         </button>
       ))}
@@ -304,9 +302,9 @@ export default function App() {
           </header>
 
           <div className="sketch-home">
-            <div className="sketch-tabs" role="group" aria-label="Раздел главной">
+            <div className="tool-switch home-tool-switch" role="group" aria-label="Раздел главной">
               {['Свежее', 'Рубрики', 'Инструменты'].map((section) => (
-                <button key={section} type="button" className="chip" aria-pressed={homeSection === section} onClick={() => setHomeSection(section)}>
+                <button key={section} type="button" aria-pressed={homeSection === section} onClick={() => setHomeSection(section)}>
                   {section}
                 </button>
               ))}

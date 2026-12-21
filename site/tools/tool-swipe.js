@@ -1,6 +1,6 @@
 /* The same horizontal gesture for each segmented control in Tools. */
 (() => {
-  const selector = '.tool-switch, .calc .calc-tabs';
+  const selector = '.tool-switch';
   const activeSelector = '[aria-selected="true"],[aria-pressed="true"]';
   let gesture = null;
   let ignoreClick = null;
@@ -11,8 +11,10 @@
     ignoreClick = null;
     const group = groupOf(event);
     if (!group) return;
+    group.classList.add('tool-switch-pointer');
     const buttons = Array.from(group.children).filter(node => node.matches('button:not(:disabled)'));
-    const index = buttons.findIndex(node => node.matches(activeSelector));
+    const active = buttons.findIndex(node => node.matches(activeSelector));
+    const index = active >= 0 ? active : buttons.indexOf(event.target.closest('button'));
     if (buttons.length < 2 || index < 0) return;
     const position = buttons[index].offsetLeft;
     gesture = {
@@ -54,6 +56,7 @@
     const current = reset();
     if (!current.dragging) return;
     ignoreClick = current.group;
+    if (current.group.contains(document.activeElement)) document.activeElement.blur();
     const dx = event.clientX - current.x;
     const threshold = Math.max(24, Math.min(54, current.group.clientWidth * 0.14));
     if (Math.abs(dx) < threshold) return;
@@ -67,6 +70,28 @@
   document.addEventListener('lostpointercapture', event => {
     if (gesture && event.pointerId === gesture.id && event.target === gesture.group) reset();
   }, {passive: true});
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Tab') {
+      document.querySelectorAll('.tool-switch-pointer').forEach(group => group.classList.remove('tool-switch-pointer'));
+    } else {
+      groupOf(event)?.classList.remove('tool-switch-pointer');
+    }
+  }, true);
+
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    const group = groupOf(event);
+    if (!group) return;
+    const buttons = Array.from(group.children).filter(node => node.matches('button:not(:disabled)'));
+    const from = buttons.indexOf(event.target);
+    if (from < 0 || buttons.length < 2) return;
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? buttons.length - 1
+      : (buttons.length + from + (event.key === 'ArrowRight' ? 1 : -1)) % buttons.length;
+    event.preventDefault();
+    buttons[next].click();
+    buttons[next].focus({preventScroll:true});
+  });
+
   // Some browsers synthesize a click on release after a drag. Keep regular taps
   // and keyboard activation; ignore only the pointer click from this gesture.
   document.addEventListener('click', event => {

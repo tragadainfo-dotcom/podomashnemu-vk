@@ -1,5 +1,5 @@
 /* One visual language for the Tools section, including iframe tools. */
-.tool-page, #root .calc {
+.tool-page, #root .calc, #root .tool-switch {
   --ui-bg: #161616;
   --ui-card: #22211f;
   --ui-track: #262421;
@@ -13,7 +13,7 @@
   --ui-max: 1020px;
   --ui-radius: 14px;
 }
-.tool-switch, #root .calc :is(.tool-switch,.calc-tabs) {
+.tool-switch, #root .tool-switch {
   display:grid;
   grid-auto-columns:minmax(0,1fr);
   grid-auto-flow:column;
@@ -27,7 +27,7 @@
   border-radius:17px;
   background:var(--ui-track);
 }
-.tool-page .tool-switch > button, #root .calc :is(.tool-switch,.calc-tabs) > button {
+.tool-page .tool-switch > button, #root .tool-switch > button {
   display:block;
   min-width:0;
   width:100%;
@@ -46,12 +46,12 @@
   -webkit-tap-highlight-color:transparent;
 }
 .tool-page .tool-switch > button:is([aria-pressed="true"],[aria-selected="true"]),
-#root .calc :is(.tool-switch,.calc-tabs) > button:is([aria-pressed="true"],[aria-selected="true"]) {
+#root .tool-switch > button:is([aria-pressed="true"],[aria-selected="true"]) {
   background:var(--ui-gold);
   color:var(--ui-ink);
   border:0;
 }
-.tool-page .tool-switch > button:focus-visible, #root .calc :is(.tool-switch,.calc-tabs) > button:focus-visible {
+.tool-page .tool-switch > button:focus-visible, #root .tool-switch > button:focus-visible {
   outline:2px solid var(--ui-gold);
   outline-offset:1px;
 }
@@ -151,7 +151,8 @@
   .casing-tool:not(.casing-workbench) .casing-toolbar { flex-wrap:wrap; }
   .casing-tool:not(.casing-workbench) .casing-presets { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
-#root .calc :is(.tool-switch,.calc-tabs) { margin-bottom:18px; }
+#root .calc .tool-switch { margin-bottom:18px; }
+#root .home-tool-switch { margin-bottom:10px; }
 #root .calc .calc-text { min-height:180px; font-size:16px; }
 
 /* The same back control in the app header and on an independently opened tool. */
@@ -198,18 +199,20 @@
 
 /* The highlight is one moving layer, not separate animated button backgrounds. */
 @supports selector(:has(button)) {
-  .tool-switch, #root .calc .calc-tabs {
+  .tool-switch, #root .tool-switch {
     position:relative;
     isolation:isolate;
     --switch-step:0;
     --switch-count:2;
   }
   .tool-switch:has(> button:nth-child(3)) { --switch-count:3; }
-  :is(.tool-switch,#root .calc .calc-tabs):has(> button:nth-child(2):is([aria-pressed="true"],[aria-selected="true"])) {
+  .tool-switch:has(> button:nth-child(4)) { --switch-count:4; }
+  :is(.tool-switch,#root .tool-switch):has(> button:nth-child(2):is([aria-pressed="true"],[aria-selected="true"])) {
     --switch-step:1;
   }
   .tool-switch:has(> button:nth-child(3):is([aria-pressed="true"],[aria-selected="true"])) { --switch-step:2; }
-  :is(.tool-switch,#root .calc .calc-tabs):has(> button:is([aria-pressed="true"],[aria-selected="true"]))::before {
+  .tool-switch:has(> button:nth-child(4):is([aria-pressed="true"],[aria-selected="true"])) { --switch-step:3; }
+  :is(.tool-switch,#root .tool-switch):has(> button:is([aria-pressed="true"],[aria-selected="true"]))::before {
     position:absolute;
     content:"";
     pointer-events:none;
@@ -222,19 +225,48 @@
     transform:translateX(calc(var(--switch-step) * (100% + 4px) + var(--switch-drag, 0px)));
     transition:transform 260ms cubic-bezier(.22,.7,.25,1);
   }
-  .tool-page .tool-switch > button, #root .calc .calc-tabs > button {
+  .tool-page .tool-switch > button, #root .tool-switch > button {
     position:relative;
     z-index:1;
   }
   .tool-page .tool-switch > button:is([aria-pressed="true"],[aria-selected="true"]),
-  #root .calc .calc-tabs > button:is([aria-pressed="true"],[aria-selected="true"]) {
+  #root .tool-switch > button:is([aria-pressed="true"],[aria-selected="true"]) {
     background:transparent;
     color:var(--ui-ink);
   }
   @media (prefers-reduced-motion: reduce) {
-    :is(.tool-switch,#root .calc .calc-tabs)::before { transition:none !important; }
+    :is(.tool-switch,#root .tool-switch)::before { transition:none !important; }
   }
 }
 
-.tool-switch, #root .calc .calc-tabs { touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none; }
-:is(.tool-switch,#root .calc .calc-tabs).tool-swipe-dragging::before { transition:none !important; }
+.tool-switch, #root .tool-switch { touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none; }
+:is(.tool-switch,#root .tool-switch).tool-swipe-dragging::before { transition:none !important; }
+
+/* Touch has no persistent focus/hover border; keyboard focus remains visible. */
+.tool-page .tool-switch, #root .tool-switch,
+.tool-page .tool-switch > button, #root .tool-switch > button {
+  corner-shape:round;
+}
+.tool-page .tool-switch > button:is(:hover,:active,:focus),
+#root .tool-switch > button:is(:hover,:active,:focus) {
+  box-shadow:none;
+  filter:none;
+}
+.tool-page .tool-switch.tool-switch-pointer > button:focus,
+#root .tool-switch.tool-switch-pointer > button:focus {
+  outline:none;
+}
+
+#root .tool-switch-compact > button { font-size:13px; }
+#root .home-tool-switch, #root .content-tool-switch { width:calc(100% - 24px); margin-inline:12px; }
+#root .home-tool-switch { position:sticky; top:env(safe-area-inset-top,0px); z-index:4; }
+#root .content-tool-switch { margin-bottom:10px; }
+#root .calc { box-sizing:border-box; width:100%; max-width:var(--ui-max); margin-inline:auto; padding-inline:var(--ui-gutter); }
+.tool-page .tool-switch-detail .seg-title { font-size:13px; }
+.tool-page .tool-switch-detail .seg-sub { color:inherit; opacity:.8; font-size:11px; }
+.tool-page .casing-presets.tool-switch { gap:4px; grid-template-columns:none; }
+.tool-journal .tool-switch > :is(.filter-btn,#chartModeLoss,#chartModeWeight,#chartModeClimate) {
+  font-family:system-ui,sans-serif;
+  font-weight:750;
+  box-shadow:none;
+}

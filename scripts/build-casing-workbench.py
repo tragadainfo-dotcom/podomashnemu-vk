@@ -50,8 +50,8 @@ html = f'''<!doctype html>
   <link rel="stylesheet" href="./tool-theme.css">
   <link rel="stylesheet" href="./casing-tools.css">
   <link rel="stylesheet" href="./casing-workbench.css?v=unified22">
-  <link rel="stylesheet" href="./tool-ui.css?v=swipe24">
-  <script defer src="./tool-swipe.js?v=swipe24"></script>
+  <link rel="stylesheet" href="./tool-ui.css?v=unified25">
+  <script defer src="./tool-swipe.js?v=unified25"></script>
   <script defer src="./tool-navigation.js?v=back23"></script>
   <script defer src="./tool-switch.js?v=unified22"></script>
   <script defer src="./casing-workbench-engines.js?v=forms"></script>

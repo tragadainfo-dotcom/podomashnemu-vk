@@ -140,9 +140,9 @@ export default function Calculator({ incoming }) {
         </ol>
       )}
 
-      <div className="calc-tabs" role="tablist" aria-label="Режим калькулятора">
-        <button role="tab" aria-selected={mode === 'custom'} className="calc-tab" onClick={() => switchMode('custom')}>Свой рецепт</button>
-        <button role="tab" aria-selected={mode === 'preset'} className="calc-tab" onClick={() => switchMode('preset')}>Готовые смеси</button>
+      <div className="tool-switch" role="tablist" aria-label="Режим калькулятора">
+        <button type="button" role="tab" tabIndex={mode === 'custom' ? 0 : -1} aria-selected={mode === 'custom'} onClick={() => switchMode('custom')}>Свой рецепт</button>
+        <button type="button" role="tab" tabIndex={mode === 'preset' ? 0 : -1} aria-selected={mode === 'preset'} onClick={() => switchMode('preset')}>Готовые смеси</button>
       </div>
 
       {mode === 'preset' && (<>
