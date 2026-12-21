@@ -71,17 +71,18 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 <button type="button" data-cut="pieces" aria-pressed="false">Кусочки</button>
 </div>
 <div class="fields">
-<label class="field"><span>Соль, г на 1 кг мяса</span><input id="salt" value="18" inputmode="decimal"></label>
+<label class="field"><span>Соль по рецепту, г/кг</span><input id="salt" value="18" inputmode="decimal"></label>
 <label class="field"><span id="sizeLabel">Толщина, см</span><input id="size" value="6" inputmode="decimal"></label>
+</div>
+<div class="fields" id="fatField">
+<label class="field"><span>Сырьё</span><select id="fat"><option value="lean">Постное</option><option value="fatty">Жирное</option></select></label>
 </div>
 <div id="duration-out" class="output" aria-live="polite" aria-atomic="true">
 <p>Расчётное время</p><p class="figure" id="result"></p><p id="resultNote"></p>
 </div>
-<p class="note">Модель для постной свинины, соль со всех сторон. Не проверено для посола в вакууме. Не используй как срок безопасной выдержки.</p>
-<details><summary>Что означает расчёт</summary>
-<p class="note">Калькулятор оценивает, когда в центре будет 90% от среднего количества добавленной соли. При одинаковой толщине больше соли повышает солёность, но не меняет время достижения этих 90% в модели.</p>
-<p class="note">Диффузия в плоском куске с конечной дозой: t ≈ ln(20) × (толщина / 2)² / (π² × D). Для кубиков одинакового размера модель даёт ту же зависимость от стороны. D = (2-4) × 10⁻¹⁰ м²/с: справочный диапазон для свинины в рассоле при +2 °C. Перенос на сухой посол с отмеренной дозой не проверен. Это оценка распределения соли, а не нитрита.</p>
-<p class="note"><a href="https://people.bath.ac.uk/ensdasr/PAPERS/Crank-The-Mathematics-of-Diffusion.pdf#page=70" target="_blank" rel="noopener noreferrer">Модель диффузии Кранка</a> · <a href="https://www.sciencedirect.com/science/article/abs/pii/S0309174006003779" target="_blank" rel="noopener noreferrer">Коэффициент диффузии в свинине, Vestergaard et al.</a></p>
+<details><summary>Правила расчёта</summary>
+<p class="note">Цельный кусок: 1 сутки на 1 см для постного сырья и 1 сутки на 0,5 см для жирного. Кусочки 3-5 см: 3 суток; 6 см: 4 суток. Свыше 5 см каждый начатый дополнительный сантиметр прибавляет сутки.</p>
+<p class="note">Соль указывают по рецепту. В этом правиле её количество не меняет срок посола. Расчёт по правилу автора, не подтверждение безопасности продукта.</p>
 </details>
 </section>
 </form>
@@ -100,14 +101,8 @@ function numeric(id,min,max){
  if(!Number.isFinite(num)||num<min||num>max){el.setAttribute('aria-invalid','true');return NaN}
  el.removeAttribute('aria-invalid');return num;
 }
-function forecast(thicknessCm,saltPerKg){
- const l=thicknessCm/200, k=Math.log(20)*(l/Math.PI)**2/3600;
- return {minH:k/4e-10,maxH:k/2e-10,center:.9*saltPerKg};
-}
-function span(a,b){
- if(b<1)return nf.format(a*60)+'-'+nf.format(b*60)+' мин';
- if(b<24)return nf.format(a)+'-'+nf.format(b)+' ч';
- return nf.format(a/24)+'-'+nf.format(b/24)+' сут.';
+function duration(days){
+ return days<1?nf.format(days*24)+' ч':nf.format(days)+' сут.';
 }
 function render(){
  const salt=numeric('salt',0,100), size=numeric('size',.1,20);
@@ -118,16 +113,23 @@ function render(){
  }else if(!salt){
   result.textContent='Нет посола';
   note.textContent='Соль не добавлена.';
+ }else if(cut==='pieces'&&size<3){
+  result.textContent='Срок не задан';
+  note.textContent='Для кусочков меньше 3 см срок в правиле не задан.';
+ }else if(cut==='pieces'){
+  result.textContent=duration(3+Math.max(0,Math.ceil(size-5)));
+  note.textContent=size<=5?'Для кусочков 3-5 см.':'Свыше 5 см: ещё сутки за каждый начатый сантиметр.';
  }else{
-  const f=forecast(size,salt);
-  result.textContent='≈ '+span(f.minH,f.maxH);
-  note.textContent='К этому времени в центре по модели будет около '+nf.format(f.center)+' г/кг добавленной соли.';
+  const fatty=by('fat').value==='fatty';
+  result.textContent=duration(size*(fatty?2:1));
+  note.textContent=fatty?'Жирное сырьё: 1 сутки на 0,5 см.':'Постное сырьё: 1 сутки на 1 см.';
  }
 }
 function choose(next){
  if(next===cut)return;
  sizes[cut]=by('size').value;
  cut=next;by('size').value=sizes[cut];
+ by('fatField').hidden=cut==='pieces';
  by('sizeLabel').textContent=cut==='pieces'?'Размер кусочков, см':'Толщина, см';
  const idx=buttons.findIndex(b=>b.dataset.cut===cut);
  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));
@@ -149,6 +151,7 @@ group.addEventListener('pointerup',e=>{
 group.addEventListener('click',e=>{if(e.detail>0&&performance.now()-swipeAt<300){e.preventDefault();e.stopImmediatePropagation()}},true);
 buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.cut)));
 form.addEventListener('input',render);
+form.addEventListener('change',render);
 form.addEventListener('submit',e=>{e.preventDefault();render()});
 render();
 </script>
