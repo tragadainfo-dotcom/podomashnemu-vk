@@ -765,3 +765,5 @@ textarea.adm-in { resize: vertical; }
   .fresh-hero-post img { animation:none; }
   .fresh-hero-dot::after { transition:none; }
 }
+
+.tools-catalog { width:100%; max-width:760px; margin-inline:auto; padding:8px 0 28px; }

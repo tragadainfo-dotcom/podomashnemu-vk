@@ -7,7 +7,7 @@ import {
 import {
   Icon28HomeOutline, Icon28SearchOutline, Icon28BookmarkOutline,
   Icon28BookmarkAddOutline, Icon28BookmarkCheckOutline, Icon24SearchOutline,
-  Icon28ListCheckOutline, Icon28SettingsOutline, Icon28FireOutline, Icon28NotebookCheckOutline,
+  Icon28WrenchOutline, Icon28SettingsOutline, Icon28FireOutline, Icon28NotebookCheckOutline,
   Icon28ListNumberOutline, Icon28BookSpreadOutline,
 } from '@vkontakte/icons';
 import bundled from './data.json';
@@ -158,6 +158,24 @@ function ToolRow({ title, description, children, onClick }) {
   );
 }
 
+function ToolList({ onOpen }) {
+  return (
+    <div className="tools-list" role="group" aria-label="Список инструментов">
+      <ToolRow title="Калькулятор рецептов" description="Пересчитать на свою массу" onClick={() => onOpen('calc')}>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+          <rect x="5" y="3" width="14" height="18" rx="2" />
+          <path d="M8 8h8M8.5 12h1m5 0h1m-7 4h1m5 0h1" />
+        </svg>
+      </ToolRow>
+      {EXTRA_TOOLS.map(({ id, title, description, icon: ToolIcon }) => (
+        <ToolRow key={id} title={title} description={description} onClick={() => onOpen(id)}>
+          <ToolIcon />
+        </ToolRow>
+      ))}
+    </div>
+  );
+}
+
 function ToolHeader({ title, onBack }) {
   return (
     <PanelHeader className="tool-screen-header" delimiter="none">
@@ -170,10 +188,11 @@ function ToolHeader({ title, onBack }) {
 }
 
 export default function App() {
-  const [story, setStory] = useState('home');
-  const [homeSection, setHomeSection] = useState(() =>
-    new URLSearchParams(window.location.search).get('section') === 'tools' ? 'Инструменты' : 'Свежее'
+  const [entryStory] = useState(() =>
+    new URLSearchParams(window.location.search).get('section') === 'tools' ? 'tools' : 'home'
   );
+  const [story, setStory] = useState(entryStory);
+  const [homeSection, setHomeSection] = useState('Свежее');
   const [rubricId, setRubricId] = useState(null);
   const [articleId, setArticleId] = useState(null);
   const [calcInput, setCalcInput] = useState(null); // рецепт из статьи для калькулятора
@@ -197,22 +216,23 @@ export default function App() {
   // Каждый переход записывается в историю браузера, поэтому системная
   // кнопка «Назад» (Android) возвращает на предыдущий экран, а не закрывает приложение.
   useEffect(() => {
-    window.history.replaceState({ story: 'home', rubricId: null, articleId: null }, '');
+    const start = { story: entryStory, rubricId: null, articleId: null };
+    window.history.replaceState(start, '');
     const onPop = (e) => {
-      const s = e.state || { story: 'home', rubricId: null, articleId: null };
+      const s = e.state?.story ? e.state : start;
       setStory(s.story);
       setRubricId(s.rubricId);
       setArticleId(s.articleId ?? null);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, []);
+  }, [entryStory]);
 
   // свайп «назад» на iOS тоже идёт по истории, кроме главного экрана
   useEffect(() => {
-    const atRoot = story === 'home' && !rubricId && !articleId;
+    const atRoot = story === entryStory && !rubricId && !articleId;
     bridge.send('VKWebAppSetSwipeSettings', { history: !atRoot }).catch(() => {});
-  }, [story, rubricId, articleId]);
+  }, [story, rubricId, articleId, entryStory]);
 
   const go = (next) => {
     const s = { story, rubricId, articleId, ...next };
@@ -229,6 +249,7 @@ export default function App() {
     go({ story: 'home', rubricId: id });
   };
   const goBack = () => window.history.back();
+  const openTool = id => go({ story: id, rubricId: null, articleId: null });
 
   const counts = useMemo(() => {
     const c = {};
@@ -256,7 +277,7 @@ export default function App() {
 
   const tabbar = (
     <Tabbar className="sketch-bottom-nav">
-      <TabbarItem selected={story === 'home' || EXTRA_TOOLS.some((tool) => tool.id === story)} onClick={() => {
+      <TabbarItem selected={story === 'home'} onClick={() => {
         setHomeSection('Свежее');
         go({ story: 'home', rubricId: null });
       }} label="Домой">
@@ -265,8 +286,12 @@ export default function App() {
       <TabbarItem selected={story === 'search'} onClick={() => go({ story: 'search' })} label="Поиск">
         <Icon28SearchOutline />
       </TabbarItem>
-      <TabbarItem selected={story === 'calc'} onClick={() => go({ story: 'calc' })} label="Калькулятор">
-        <Icon28ListCheckOutline />
+      <TabbarItem
+        selected={story === 'tools' || story === 'calc' || EXTRA_TOOLS.some(tool => tool.id === story)}
+        onClick={() => openTool('tools')}
+        label="Инструменты"
+      >
+        <Icon28WrenchOutline />
       </TabbarItem>
       {admin && (
         <TabbarItem selected={story === 'admin'} onClick={() => go({ story: 'admin' })} label="Админ">
@@ -339,21 +364,7 @@ export default function App() {
                 ))}
               </div>
             )}
-            {homeSection === 'Инструменты' && (
-              <div>
-                <ToolRow title="Калькулятор рецептов" description="Пересчитать на свою массу" onClick={() => go({ story: 'calc' })}>
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-                    <rect x="5" y="3" width="14" height="18" rx="2" />
-                    <path d="M8 8h8M8.5 12h1m5 0h1m-7 4h1m5 0h1" />
-                  </svg>
-                </ToolRow>
-                {EXTRA_TOOLS.map(({ id, title, description, icon: ToolIcon }) => (
-                  <ToolRow key={id} title={title} description={description} onClick={() => go({ story: id })}>
-                    <ToolIcon />
-                  </ToolRow>
-                ))}
-              </div>
-            )}
+            {homeSection === 'Инструменты' && <ToolList onOpen={openTool} />}
             <p className="list-end">Всего <Count n={posts.length} id="total" /> {plural(posts.length)}</p>
           </div>
         </Panel>
@@ -396,6 +407,15 @@ export default function App() {
               Попробуйте название изделия или вид мяса
             </Placeholder>
           )}
+        </Panel>
+      </View>
+
+      <View id="tools" activePanel="tools">
+        <Panel id="tools">
+          <PanelHeader delimiter="none"><span className="page-title">Инструменты</span></PanelHeader>
+          <div className="tools-catalog">
+            <ToolList onOpen={openTool} />
+          </div>
         </Panel>
       </View>
 
