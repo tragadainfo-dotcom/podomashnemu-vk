@@ -6,9 +6,9 @@
   <title>Оболочки и батоны</title>
   <link rel="stylesheet" href="./tool-theme.css">
   <link rel="stylesheet" href="./casing-tools.css">
-  <link rel="stylesheet" href="./casing-workbench.css">
+  <link rel="stylesheet" href="./casing-workbench.css?v=batch">
   <script defer src="./casing-workbench-engines.js"></script>
-  <script defer src="./casing-workbench-tabs.js"></script>
+  <script defer src="./casing-workbench-tabs.js?v=batch"></script>
 </head>
 <body class="tool-page casing-tool casing-workbench">
 <main class="workbench">
@@ -149,7 +149,7 @@
           <h2 id="pro-resultTitle">Результат</h2>
           <span id="pro-modeBadge" class="casing-badge"></span>
         </div>
-        <dl class="casing-results" id="pro-meterResultsBlock">
+        <div class="casing-results" id="pro-meterResultsBlock">
           <div class="casing-result">
             <dt>Фаршеёмкость <p id="pro-resMeterNormRange" class="casing-muted"></p></dt>
             <dd><span id="pro-resMeterCapacityKg"></span><p id="pro-resMeterCapacityGcm" class="casing-muted"></p></dd>
@@ -174,8 +174,8 @@
             <dt>Оболочка на всю партию <p id="pro-resMeterTotalSub" class="casing-muted"></p></dt>
             <dd id="pro-resMeterTotalM"></dd>
           </div>
-        </dl>
-        <dl class="casing-results hidden" id="pro-pieceResultsBlock">
+        </div>
+        <div class="casing-results hidden" id="pro-pieceResultsBlock">
           <div class="casing-result">
             <dt><span id="pro-resPieceCapacityTitle"></span><p id="pro-resPieceNormRange" class="casing-muted"></p></dt>
             <dd><span id="pro-resPieceCapacityKg"></span><p id="pro-resPieceCapacityG" class="casing-muted"></p></dd>
@@ -196,7 +196,7 @@
             <dt><span id="pro-resPieceCountTitle"></span><p id="pro-resPieceCountSub" class="casing-muted"></p></dt>
             <dd id="pro-resPieceCount"></dd>
           </div>
-        </dl>
+        </div>
       </section>
     </div>
 

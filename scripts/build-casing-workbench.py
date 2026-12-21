@@ -24,6 +24,9 @@ def scoped(filename, prefix):
 
 simple, simple_js = scoped('sausage-batons.html', 'simple')
 pro, pro_js = scoped('casing-capacity.html', 'pro')
+pro = re.sub(r'<dl (class="[^"]+" id="pro-(?:meter|piece)ResultsBlock")>(.*?)</dl>',
+             r'<div \1>\2</div>', pro, flags=re.S)
+
 html = f'''<!doctype html>
 <html lang="ru">
 <head>
@@ -32,9 +35,9 @@ html = f'''<!doctype html>
   <title>Оболочки и батоны</title>
   <link rel="stylesheet" href="./tool-theme.css">
   <link rel="stylesheet" href="./casing-tools.css">
-  <link rel="stylesheet" href="./casing-workbench.css">
+  <link rel="stylesheet" href="./casing-workbench.css?v=batch">
   <script defer src="./casing-workbench-engines.js"></script>
-  <script defer src="./casing-workbench-tabs.js"></script>
+  <script defer src="./casing-workbench-tabs.js?v=batch"></script>
 </head>
 <body class="tool-page casing-tool casing-workbench">
 <main class="workbench">

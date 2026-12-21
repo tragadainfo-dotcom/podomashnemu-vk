@@ -47,3 +47,30 @@
 .casing-workbench .workbench-hint { margin: 11px 0 12px; }
 .casing-workbench .workbench-tabs button { -webkit-tap-highlight-color: transparent; border: 0; background: transparent; }
 .casing-workbench .workbench-tabs button[aria-selected="true"] { background: var(--tool-gold); color: #201706; }
+
+/* Batch planner: original calculator data, different interaction. */
+.casing-workbench #pane-pro .casing-grid { align-items: start; }
+.casing-workbench .workbench-pro-form .casing-fields { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.casing-workbench .workbench-step { display:flex; align-items:center; gap:8px; }
+.casing-workbench .workbench-step::before { content:none; }
+.workbench-step-num { display:inline-grid; place-items:center; width:28px; height:28px; flex:none; border-radius:8px; background:#362b18; color:#ffc64f; font: 700 12px system-ui; }
+.casing-workbench .workbench-pro-form .casing-fields>.workbench-step { margin: 9px 0 0; padding-top: 10px; border-top:1px solid #3b3630; }
+.workbench-two,.workbench-result-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.workbench-two:has(>[hidden]),.workbench-two:has(>.hidden) { grid-template-columns:minmax(0,1fr); }
+.casing-workbench .workbench-disclosure { min-width:0; border-radius:10px; background:#1b1a18; color:#e9e1d4; }
+.casing-workbench .workbench-disclosure summary { cursor:pointer; min-height:44px; padding:12px 10px; font-size:14px; font-weight:650; }
+.casing-workbench .workbench-disclosure > :not(summary) { margin:0 8px 8px; }
+.casing-workbench .workbench-result-mode { border:0; padding:0; display:grid; gap:8px; }
+.casing-workbench .workbench-pro-result .casing-results { padding:0; }
+.casing-workbench .workbench-pro-result .workbench-measure {
+  padding: 13px 13px 24px !important; margin:0 !important;
+  background: repeating-linear-gradient(90deg,rgba(255,198,79,.58) 0 1px,transparent 1px 10px) left 13px bottom 7px / calc(100% - 26px) 7px no-repeat,#382a17 !important;
+  display:grid; justify-content:stretch; gap:2px;
+}
+.casing-workbench .workbench-measure dt { font-size:13px; color:#ecd8ad; }
+.casing-workbench .workbench-measure dd { text-align:start; font-size:34px !important; line-height:1.1; }
+.casing-workbench .workbench-stat { padding:8px; border-radius:10px; background:#191918; min-width:0; }
+.casing-workbench .workbench-stat dt { font-size:12px; line-height:1.22; color:var(--tool-muted); }
+.casing-workbench .workbench-stat dd { color:#f7eee1; font-size:20px; line-height:1.25; font-weight:700; margin-top:3px; }
+.casing-workbench .workbench-stat p { font-size:11px; line-height:1.2; margin-top:3px; }
+.casing-workbench .workbench-pro-result .workbench-actions { margin-top:10px; }
