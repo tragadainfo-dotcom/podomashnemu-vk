@@ -15,7 +15,7 @@ button{background:none;border:0;color:inherit;min-height:44px;font:700 15px/1 sy
 button[aria-pressed="true"]{color:#191511}
 button:focus-visible{outline:2px solid #fff;outline-offset:-3px;border-radius:9px}
 p{max-width:720px;margin:7px auto 0;font-size:12px;color:#cdcbc6}
-iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:#f8fafc}
+iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:#161616}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){nav::before{transition:none}}
 </style>
@@ -28,8 +28,8 @@ iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:#f8fafc}
 </nav>
 <p>Исходные формулы. Пометки о нормах не проверены. Расчёт не подтверждает безопасность, балл риска не равен вероятности.</p>
 </header>
-<iframe id="posol" title="Исходный калькулятор посола" src="./curing-originals/posol.html" sandbox="allow-scripts"></iframe>
-<iframe id="nitrit" title="Исходный калькулятор нитрита" src="./curing-originals/nitrit.html" sandbox="allow-scripts" hidden></iframe>
+<iframe id="posol" title="Исходный калькулятор посола" src="./curing-originals/posol.html?v=dark1" sandbox="allow-scripts"></iframe>
+<iframe id="nitrit" title="Исходный калькулятор нитрита" src="./curing-originals/nitrit.html?v=dark1" sandbox="allow-scripts" hidden></iframe>
 <script>
 const nav=document.getElementById('switcher'),buttons=[...nav.querySelectorAll('button')];
 let selected=0, start=null, lastSwipe=-1000;

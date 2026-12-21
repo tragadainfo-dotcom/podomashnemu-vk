@@ -18,8 +18,16 @@
 #regBadge, #botulinumBox, #listeriaBox, #naAdvice,
 div:has(> #regEaeuText), div:has(> #regEuText){display:none!important}
 </style>
+<link rel="stylesheet" href="../tool-theme.css">
+<link rel="stylesheet" href="./pair-theme.css?v=dark1">
+<script>
+if(window.Chart){
+ Chart.defaults.color='#c1bbb0';
+ Chart.defaults.borderColor='rgba(245,237,224,.16)';
+}
+</script>
 </head>
-<body class="bg-stone-50 text-stone-800 antialiased min-h-screen">
+<body class="tool-page curing-theme bg-stone-50 text-stone-800 antialiased min-h-screen">
   <header class="bg-gradient-to-r from-red-950 via-red-900 to-amber-900 text-white shadow-md">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
@@ -27,12 +35,12 @@ div:has(> #regEaeuText), div:has(> #regEuText){display:none!important}
           <i data-lucide="flask-conical" class="w-4 h-4"></i>
           <span>Технологический расчёт · Базовый стандарт 0,6% NaNO₂</span>
         </div>
-        <h1 class="text-xl sm:text-2xl font-bold mt-1">Калькулятор нитритной соли и остаточного нитрита</h1>
+        <h1 class="text-xl sm:text-2xl font-bold mt-1">Нитрит и остаток</h1>
       </div>
       <div class="flex flex-wrap gap-2">
         <button id="btnReset" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-medium transition">
           <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-          Сброс (0,6% варёная)
+          Сброс
         </button>
       </div>
     </div>

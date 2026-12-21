@@ -60,8 +60,16 @@
       accent-color: #a92c29;
     }
   </style>
+<link rel="stylesheet" href="../tool-theme.css">
+<link rel="stylesheet" href="./pair-theme.css?v=dark1">
+<script>
+if(window.Chart){
+ Chart.defaults.color='#c1bbb0';
+ Chart.defaults.borderColor='rgba(245,237,224,.16)';
+}
+</script>
 </head>
-<body class="min-h-screen antialiased">
+<body class="tool-page curing-theme min-h-screen antialiased">
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-xl transition-all duration-300">
@@ -77,7 +85,7 @@
           <i data-lucide="scale" class="h-5 w-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="truncate text-base font-bold text-slate-900 sm:text-lg">Калькулятор посола мяса и колбас</h1>
+          <h1 class="truncate text-base font-bold text-slate-900 sm:text-lg">Посол мяса и колбас</h1>
           <p class="truncate text-xs text-slate-500">Равновесный расчёт: сухой, мокрый, шприцевание и сроки выдержки</p>
         </div>
       </div>
