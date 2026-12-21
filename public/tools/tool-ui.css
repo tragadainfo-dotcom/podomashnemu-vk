@@ -324,3 +324,6 @@
 #root .calc { padding-top:12px; }
 .tool-direct-nav .tool-screen-bar { padding-inline:12px; }
 .tool-screen-bar .tool-nav-back { width:88px; letter-spacing:normal; }
+@media (min-width: 768px) {
+  .tool-direct-nav .tool-screen-bar { padding-inline:8px; }
+}
