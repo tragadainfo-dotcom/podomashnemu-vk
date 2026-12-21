@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { hasArticle } from './articles.js';
 
-const ROTATION_MS = 7000;
+const ROTATION_MS = 4000;
 
 export default function FreshHero({ cover, coverTitle, posts, rubricById, onOpen, enabled }) {
   const [index, setIndex] = useState(0);
