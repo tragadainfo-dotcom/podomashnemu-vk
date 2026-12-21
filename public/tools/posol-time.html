@@ -35,16 +35,13 @@ label.field span{font-size:14px;font-weight:700}
 .field select{appearance:auto}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
-.methods{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:12px;background:#2b2926;padding:3px;touch-action:pan-y}
-.methods::before{position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px) / 3);border-radius:9px;background:var(--gold);content:"";z-index:-1;transform:translateX(calc(100% * var(--idx,0)));transition:transform .2s ease}
+.methods{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:12px;background:#2b2926;padding:3px;touch-action:pan-y}
+.methods::before{position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px) / 2);border-radius:9px;background:var(--gold);content:"";z-index:-1;transform:translateX(calc(100% * var(--idx,0)));transition:transform .2s ease}
 button{font:700 14px/1.2 system-ui;min-height:44px;color:inherit;cursor:pointer}
 .methods button,.reset{border:0;background:none;padding:4px}
 .methods button[aria-pressed=true]{color:var(--ink)}
-.methods button:disabled{opacity:.4;cursor:not-allowed}
 #duration-out .figure{font-size:clamp(24px,7vw,34px);line-height:1.17}
 #duration-out small{display:block;margin-bottom:3px}
-#method-group{margin-top:9px}
-.cure-options{margin-top:6px}
 .field[aria-invalid=true] input,.field input[aria-invalid=true]{border-color:var(--err)}
 .note{font-size:13px;margin-top:11px}
 .output{min-height:42px;margin-top:14px;padding:12px;border-radius:12px;background:#191919}
@@ -68,113 +65,77 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 <main>
 <header><div class="brand">По-домашнему · Инструменты</div><h1>Время посола</h1></header>
 <form id="calculator" novalidate autocomplete="off">
-<section class="card" aria-labelledby="cut-title">
-<h2 id="cut-title">Что солим?</h2>
-<div class="methods" id="cuts" role="group" aria-label="Форма мяса">
+<section class="card" aria-label="Расчёт времени посола">
+<div id="cuts" class="methods" role="group" aria-label="Форма мяса">
 <button type="button" data-cut="whole" aria-pressed="true">Цельный кусок</button>
 <button type="button" data-cut="pieces" aria-pressed="false">Кусочки</button>
-<button type="button" data-cut="mince" aria-pressed="false">Фарш</button>
 </div>
-<div id="sizeFields">
 <div class="fields">
-<label class="field"><span id="sizeLabel">Толщина куска, см</span><input id="size" value="6" inputmode="decimal"></label>
-<label class="field"><span>Способ посола</span><select id="method"><option value="vacuum">В вакууме</option><option value="salt">Под слоем соли</option></select></label>
+<label class="field"><span>Соль, г на 1 кг мяса</span><input id="salt" value="18" inputmode="decimal"></label>
+<label class="field"><span id="sizeLabel">Толщина, см</span><input id="size" value="6" inputmode="decimal"></label>
 </div>
-<div class="fields" id="targetFields" hidden>
-<label class="field"><span>Целевая соль в центре, %</span><input id="target" value="1,8" inputmode="decimal"></label>
+<div id="duration-out" class="output" aria-live="polite" aria-atomic="true">
+<p>Расчётное время</p><p class="figure" id="result"></p><p id="resultNote"></p>
 </div>
-<details id="reference">
-<summary>Ввести свой замер посола</summary>
-<div class="fields">
-<label class="field"><span>Толщина пробного куска, см</span><input id="refSize" placeholder="Например, 3" inputmode="decimal"></label>
-<label class="field"><span>За сколько часов соль дошла до нужного уровня в центре</span><input id="refHours" placeholder="Часы по замеру" inputmode="decimal"></label>
-</div>
-<p class="note">Сравнивай одинаковое сырьё и форму, с той же закладкой соли, температурой и целевой солёностью. Время выдержки из рецепта без замера в центре не подходит.</p>
+<p class="note">Модель для постной свинины, соль со всех сторон. Не проверено для посола в вакууме. Не используй как срок безопасной выдержки.</p>
+<details><summary>Что означает расчёт</summary>
+<p class="note">Калькулятор оценивает, когда в центре будет 90% от среднего количества добавленной соли. При одинаковой толщине больше соли повышает солёность, но не меняет время достижения этих 90% в модели.</p>
+<p class="note">Диффузия в плоском куске с конечной дозой: t ≈ ln(20) × (толщина / 2)² / (π² × D). Для кубиков одинакового размера модель даёт ту же зависимость от стороны. D = (2-4) × 10⁻¹⁰ м²/с: справочный диапазон для свинины в рассоле при +2 °C. Перенос на сухой посол с отмеренной дозой не проверен. Это оценка распределения соли, а не нитрита.</p>
+<p class="note"><a href="https://people.bath.ac.uk/ensdasr/PAPERS/Crank-The-Mathematics-of-Diffusion.pdf#page=70" target="_blank" rel="noopener noreferrer">Модель диффузии Кранка</a> · <a href="https://www.sciencedirect.com/science/article/abs/pii/S0309174006003779" target="_blank" rel="noopener noreferrer">Коэффициент диффузии в свинине, Vestergaard et al.</a></p>
 </details>
-</div>
-<div id="duration-out" class="output" aria-live="polite">
-<p class="figure" id="result"></p><p id="resultNote"></p>
-</div>
-<p class="note" id="recipeNote" hidden></p>
-<details id="sources"><summary>Формула и источники</summary><div id="sourceText"></div></details>
-<p class="note">Расчёт относится к распределению соли, а не к безопасности, готовности или сроку хранения.</p>
 </section>
 </form>
 </main>
 <script>
 'use strict';
 const by=id=>document.getElementById(id);
-const btns=[...document.querySelectorAll('[data-cut]')];
+const nf=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1});
 const sizes={whole:'6',pieces:'3'};
-const nf = new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1});
-const freshHam=[[145.6,69555],[159.5,68781],[150.1,73638],[136.4,73596],[162.9,83303]];
+const buttons=[...document.querySelectorAll('[data-cut]')];
 let cut='whole';
-function read(id,min,max,optional=false){
+function numeric(id,min,max){
  const el=by(id), raw=el.value.trim().replace(',','.');
- if(optional&&!raw){el.removeAttribute('aria-invalid');return null}
- const v=/^(\d+(\.\d*)?|\.\d+)$/.test(raw)?Number(raw):NaN;
- const valid=Number.isFinite(v)&&v>=min&&v<=max;
- if(valid)el.removeAttribute('aria-invalid');else el.setAttribute('aria-invalid','true');
- return valid?v:NaN;
+ const num=/^(\d+(\.\d*)?|\.\d+)$/.test(raw)?Number(raw):NaN;
+ if(raw===''){el.removeAttribute('aria-invalid');return NaN}
+ if(!Number.isFinite(num)||num<min||num>max){el.setAttribute('aria-invalid','true');return NaN}
+ el.removeAttribute('aria-invalid');return num;
 }
-function show(title,body){by('result').textContent=title;by('resultNote').textContent=body}
-function elapsed(hours){
- return hours<24?nf.format(hours)+' ч':nf.format(hours/24)+' сут.';
+function forecast(thicknessCm,saltPerKg){
+ const l=thicknessCm/200, k=Math.log(20)*(l/Math.PI)**2/3600;
+ return {minH:k/4e-10,maxH:k/2e-10,center:.9*saltPerKg};
 }
-function source(html){if(by('sourceText').innerHTML!==html)by('sourceText').innerHTML=html}
+function span(a,b){
+ if(b<1)return nf.format(a*60)+'-'+nf.format(b*60)+' мин';
+ if(b<24)return nf.format(a)+'-'+nf.format(b)+' ч';
+ return nf.format(a/24)+'-'+nf.format(b/24)+' сут.';
+}
 function render(){
- const mince=cut==='mince',vacuum=by('method').value==='vacuum';
- by('sizeFields').hidden=mince;
- by('reference').hidden=!vacuum;
- by('targetFields').hidden=vacuum;
- by('recipeNote').hidden=true;
- if(mince){
-  show('Отдельный срок просола не считают','Соль распределяется при равномерном вымешивании. Если рецептура требует выдержки для созревания, бери время из неё.');
-  source('<a href="https://app.notion.com/p/4342428b55b8819aabd8f38cd8007ac2" target="_blank" rel="noopener noreferrer">Пример: фарш для «Докторской»</a>');
-  return;
- }
- source(vacuum
-  ? '<p class="note">Оценка по диффузионному масштабированию при одинаковой форме и условиях: t = t₀ × (толщина / толщина₀)². Это пересчёт по твоему замеру, а не готовая норма из статьи. <a href="https://www.sciencedirect.com/science/article/pii/S0023643812003325#sec2" target="_blank" rel="noopener noreferrer">Основа: закон Фика, Picouet et al., §2.1</a>.</p>'
-  : '<p class="note">t = [|b| × x / ln(S₀/Sц)]². Для центра плоского куска x = половина толщины. Sц = прибавка соли к исходным 0,5%; перевод в кг/м³ при плотности около 1 080 кг/м³. Модель односторонняя, поэтому для центра это приближение, а не проверка. <a href="https://www.sciencedirect.com/science/article/pii/S0023643812003325#tbl2" target="_blank" rel="noopener noreferrer">Picouet et al., формула (4.2), 5 свежих окороков из таблицы 2</a>.</p>');
- const size=read('size',.1,20);
- if(!Number.isFinite(size)){show('Укажи толщину','Допустимо от 0,1 до 20 см.');return}
- if(vacuum){
-  const ref=read('refSize',.1,20,true),hours=read('refHours',.1,720,true);
-  if(Number.isNaN(ref)||Number.isNaN(hours)){show('Проверь замер','Толщина от 0,1 до 20 см, время от 0,1 до 720 часов.');return}
-  if(ref===null||hours===null){
-   show('Нужен замер для расчёта','Открой «Ввести свой замер посола»: укажи толщину и время для похожего куска.');
-   if(cut==='pieces'&&size>=3&&size<=5){
-    by('recipeNote').hidden=false;
-    by('recipeNote').innerHTML='В <a href="https://app.notion.com/p/43c2428b55b881f0813afc8fbbcbedc9" target="_blank" rel="noopener noreferrer">техкарте ветчины</a> кусочки свинины 3-5 см держат 3 суток в вакууме при +2…+4 °C. Это режим рецепта, не замер соли в центре.';
-   }
-   return;
-  }
-  const ratio=(size/ref)**2,t=hours*ratio;
-  if(ratio<.25||ratio>4||t<.1||t>720){show('Слишком далеко от пробного замера','Введи замер куска ближе по толщине. Калькулятор не экстраполирует дальше двукратной разницы по толщине.');return}
-  show('≈ '+elapsed(t),'Оценка по твоему замеру, не время безопасной выдержки.');
+ const salt=numeric('salt',0,100), size=numeric('size',.1,20);
+ const result=by('result'), note=by('resultNote');
+ if(!Number.isFinite(salt)||!Number.isFinite(size)){
+  result.textContent='Введи соль и размер';
+  note.textContent='Соль: от 0 до 100 г/кг, размер: от 0,1 до 20 см.';
+ }else if(!salt){
+  result.textContent='Нет посола';
+  note.textContent='Соль не добавлена.';
  }else{
-  if(cut==='pieces'){show('Нет модели для мелких кусков под слоем соли','Данные научной модели получены на цельном свином окороке.');return}
-  const target=read('target',.6,4);
-  if(!Number.isFinite(target)){show('Проверь целевую солёность','Допустимо от 0,6 до 4%.');return}
-  const added=(target-.5)*10.8, x=size/200;
-  const days=freshHam.map(([s,b])=>(b*x/Math.log(s/added))**2/86400).sort((a,b)=>a-b);
-  if(days[0]<4||days[4]>16||x>.035){show('Вне диапазона исследования','В статье замеры проводились на 4-16 сутки. Калькулятор не продолжает модель за пределы наблюдений.');return}
-  show('≈ '+nf.format(days[0])+'-'+nf.format(days[4])+' сут.','Модель для свежего постного свиного окорока под избытком соли при температуре около +3 °C. Не для вакуума.');
+  const f=forecast(size,salt);
+  result.textContent='≈ '+span(f.minH,f.maxH);
+  note.textContent='К этому времени в центре по модели будет около '+nf.format(f.center)+' г/кг добавленной соли.';
  }
 }
 function choose(next){
  if(next===cut)return;
- if(cut!=='mince')sizes[cut]=by('size').value;
- cut=next;if(cut!=='mince')by('size').value=sizes[cut];
- for(const field of ['refSize','refHours'])by(field).value='';
- by('sizeLabel').textContent=cut==='pieces'?'Толщина крупнейшего кусочка, см':'Толщина куска, см';
- const idx=btns.findIndex(b=>b.dataset.cut===cut);
- btns.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));
- by('cuts').style.setProperty('--idx',idx);
+ sizes[cut]=by('size').value;
+ cut=next;by('size').value=sizes[cut];
+ by('sizeLabel').textContent=cut==='pieces'?'Размер кусочков, см':'Толщина, см';
+ const idx=buttons.findIndex(b=>b.dataset.cut===cut);
+ buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));
+ by('cuts').style.setProperty('--idx',String(idx));
  render();
 }
 let touch, swipeAt=-1000;
-const group=by('cuts');
+const group=by('cuts'), form=by('calculator');
 group.addEventListener('pointerdown',e=>{swipeAt=-1000;if(e.pointerType==='touch')touch=[e.pointerId,e.clientX,e.clientY]});
 group.addEventListener('pointercancel',()=>{touch=null});
 group.addEventListener('pointerup',e=>{
@@ -182,16 +143,13 @@ group.addEventListener('pointerup',e=>{
  const [,x,y]=touch;touch=null;
  const dx=e.clientX-x,dy=e.clientY-y;
  if(Math.abs(dx)<26||Math.abs(dx)<Math.abs(dy)*1.35)return;
- const idx=btns.findIndex(b=>b.dataset.cut===cut);
  swipeAt=performance.now();
- choose(btns[Math.max(0,Math.min(btns.length-1,idx+Math.sign(dx)))].dataset.cut);
+ choose(dx>0?'pieces':'whole');
 });
 group.addEventListener('click',e=>{if(e.detail>0&&performance.now()-swipeAt<300){e.preventDefault();e.stopImmediatePropagation()}},true);
-btns.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.cut)));
-const form=by('calculator');
+buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.cut)));
 form.addEventListener('input',render);
-form.addEventListener('change',render);
-form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('submit',e=>{e.preventDefault();render()});
 render();
 </script>
 </body>
