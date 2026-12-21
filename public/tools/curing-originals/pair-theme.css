@@ -49,3 +49,43 @@ body.curing-theme>header>div{display:flex;align-items:center;justify-content:spa
  .curing-theme .method-tab svg{display:none}
  .curing-theme .method-tab{font-size:clamp(10px,3.05vw,12px);overflow-wrap:normal}
 }
+
+/* Keep the results within reach on phones without reducing tap targets. */
+.curing-mobile-overview,.curing-preset-toggle{display:none}
+@media(max-width:600px){
+ body.curing-theme>header{position:static}
+ body.curing-theme>header>div{min-height:0;padding:4px 10px}
+ .curing-theme header h1{font-size:16px}
+ .curing-theme .curing-header-icon{display:none}
+ .curing-theme header>div>div:last-child{gap:4px}
+ .curing-theme :is(#btn-guide,#btn-copy,#btnReset){min-width:44px;min-height:44px;padding:6px 9px;justify-content:center}
+ .curing-theme main{padding:10px 10px 20px}
+ .curing-theme main>div.grid{gap:14px}
+ .curing-theme main>div.grid>div{min-width:0}
+ .curing-theme main .p-5{padding:12px}
+ .curing-theme main .mb-6{margin-bottom:10px}
+ .curing-mobile-overview{display:block;border:1px solid var(--c-line);border-radius:14px;background:var(--c-card);margin:0 0 10px;padding:5px 10px 9px}
+ .curing-overview-top{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;color:var(--c-muted)}
+ .curing-overview-top a{display:inline-flex;align-items:center;min-height:44px;color:var(--c-gold);font-weight:700}
+ .curing-overview-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+ .curing-overview-values dt{color:var(--c-muted);font-size:12px;line-height:1.25}
+ .curing-overview-values dd{margin:3px 0 0;font-weight:750;font-size:clamp(15px,4.5vw,19px);line-height:1.18;overflow-wrap:anywhere}
+ .curing-overview-values>div+div{border-inline-start:1px solid var(--c-line);padding-inline-start:9px}
+ .curing-theme .curing-preset-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;flex:1;color:var(--c-text);font-size:14px;font-weight:650;padding:0 10px;text-align:left}
+ .curing-preset-toggle::after{content:"";width:7px;height:7px;border-right:2px solid var(--c-gold);border-bottom:2px solid var(--c-gold);transform:rotate(45deg);margin-right:2px;margin-bottom:3px}
+ .curing-preset-toggle[aria-expanded="true"]::after{transform:rotate(225deg);margin-bottom:0}
+ .curing-presets{display:flex;flex-wrap:wrap;align-items:center;border-radius:12px;border:1px solid var(--c-line);background:var(--c-card)}
+ .curing-presets>div:first-child:has(#btn-reset){display:contents}
+ .curing-presets>div:first-child:not(:has(#btn-reset)),.curing-presets>div:first-child>span{display:none}
+ .curing-theme #btn-reset{order:1;min-height:44px;padding:0 10px}
+ .curing-presets :is(#presets-container,#presetBar){order:2;width:100%;padding:0 8px 8px;display:grid;grid-template-columns:1fr}
+ .curing-presets .preset-btn{text-align:left;font-size:13px;overflow-wrap:normal}
+ .curing-preset-toggle[aria-expanded="false"] + :is(#presets-container,#presetBar){display:none}
+ .curing-theme :is(.unit-btn,.dryform-btn,.injmode-btn,#btn-close-guide){min-width:44px;min-height:44px}
+ .curing-theme input[type=range]{min-height:32px}
+ .curing-theme label:has(>input[type=checkbox]){min-height:44px}
+ .curing-theme #curing-results{scroll-margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .curing-theme #curing-results>div{padding:10px;min-width:0}
+ .curing-theme #curing-results .text-2xl{font-size:clamp(16px,5.2vw,21px);line-height:1.2}
+ .curing-theme #curing-results .tracking-wider{letter-spacing:.01em}
+}

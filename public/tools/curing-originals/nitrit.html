@@ -19,13 +19,14 @@
 div:has(> #regEaeuText), div:has(> #regEuText){display:none!important}
 </style>
 <link rel="stylesheet" href="../tool-theme.css">
-<link rel="stylesheet" href="./pair-theme.css?v=dark1">
+<link rel="stylesheet" href="./pair-theme.css?v=mobile2">
 <script>
 if(window.Chart){
  Chart.defaults.color='#c1bbb0';
  Chart.defaults.borderColor='rgba(245,237,224,.16)';
 }
 </script>
+<script src="./pair-mobile.js?v=mobile2" defer></script>
 </head>
 <body class="tool-page curing-theme bg-stone-50 text-stone-800 antialiased min-h-screen">
   <header class="bg-gradient-to-r from-red-950 via-red-900 to-amber-900 text-white shadow-md">
@@ -47,9 +48,17 @@ if(window.Chart){
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <section class="curing-mobile-overview" aria-label="Краткий результат">
+      <div class="curing-overview-top"><strong>Оценка</strong><a href="#curing-results">Весь расчёт ↓</a></div>
+      <dl class="curing-overview-values">
+        <div><dt>Остаток на выходе</dt><dd data-mirror="kpiResidualOut">…</dd></div>
+        <div><dt>Риск нитрозаминов, балл модели</dt><dd data-mirror="naRiskBadge" data-mirror-score>…</dd></div>
+      </dl>
+    </section>
     <!-- Process Presets -->
-    <section class="mb-6">
+    <section class="mb-6 curing-presets">
       <div class="text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">Быстрый выбор технологии (пресеты)</div>
+      <button type="button" class="curing-preset-toggle" aria-expanded="false" aria-controls="presetBar">Шаблоны изделий</button>
       <div id="presetBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
         <button type="button" data-preset="boiled" class="preset-btn tab-active px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium transition shadow-sm border border-stone-200">
           <div class="font-bold">Варёная колбаса</div>
@@ -250,7 +259,7 @@ if(window.Chart){
       <!-- Right Column: Results, Chart & Nitrosamines -->
       <div class="lg:col-span-7 space-y-5">
         <!-- Top KPI Cards -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div id="curing-results" role="region" aria-label="Результаты расчёта" tabindex="-1" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Нитритная соль</div>
             <div id="kpiNitriteSalt" class="text-2xl font-extrabold text-red-900 mt-1">23.0 г</div>
