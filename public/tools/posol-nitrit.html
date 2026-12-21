@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Посол и нитрит</title>
+<link rel="stylesheet" href="./tool-theme.css">
+<link rel="stylesheet" href="./tool-ui.css?v=align27">
+<script defer src="./tool-navigation.js?v=headers26"></script>
+<script>if (window.self !== window.top) document.documentElement.classList.add('embedded-tool');</script>
+<style>
+:root{color-scheme:dark;--bg:#161616;--card:#202020;--field:#252525;--stroke:#414141;--muted:#bbb6ae;--gold:#ffc64f;--ink:#181511;--err:#ffab99}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:#f9f7f3;font:16px/1.5 system-ui,-apple-system,sans-serif}
+main{max-width:1000px;margin:auto;padding:30px 18px 48px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,6vw,48px);line-height:1.06;letter-spacing:-.045em}
+h2{font-size:21px;line-height:1.22;letter-spacing:-.025em}
+h3{font-size:16px}
+p,small{color:var(--muted)} small{font-size:12px}
+header{margin-bottom:24px}
+header p{margin-top:8px}
+.tool-navigation-ready main,.embedded-tool main{padding-top:12px}
+.tool-navigation-ready main header,.embedded-tool main header{display:none}
+body > .tool-direct-nav{background:#161616}
+.brand,.eyebrow{color:var(--gold);font-size:12px;font-weight:750;letter-spacing:.08em;text-transform:uppercase}
+.brand{margin-bottom:8px}
+.layout{display:grid;grid-template-columns:1fr;gap:12px}
+.card{background:var(--card);border:1px solid #363636;border-radius:19px;padding:16px;min-width:0}
+.card h2{margin:4px 0 13px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+label.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+label.field span{font-size:14px;font-weight:700}
+.field input,.field select{appearance:none;width:100%;height:46px;border:1px solid var(--stroke);border-radius:10px;background:var(--field);color:inherit;font:inherit;font-variant-numeric:tabular-nums;padding:8px 10px}
+.field select{appearance:auto}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.methods{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:12px;background:#2b2926;padding:3px;touch-action:pan-y}
+.methods::before{position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px) / 3);border-radius:9px;background:var(--gold);content:"";z-index:-1;transform:translateX(calc(100% * var(--idx,0)));transition:transform .2s ease}
+button{font:700 14px/1.2 system-ui;min-height:44px;color:inherit;cursor:pointer}
+.methods button,.reset{border:0;background:none;padding:4px}
+.methods button[aria-pressed=true]{color:var(--ink)}
+.field[aria-invalid=true] input,.field input[aria-invalid=true]{border-color:var(--err)}
+.note{font-size:13px;margin-top:11px}
+.output{min-height:42px;margin-top:14px;padding:12px;border-radius:12px;background:#191919}
+.output .figure{color:var(--gold);font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.output p+p{margin-top:5px}.output .error{color:var(--err)}
+summary{color:var(--gold);cursor:pointer;padding-block:8px;font-weight:700}
+details{margin-top:8px}
+.check{min-height:44px;display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}
+.check input{width:19px;height:19px;accent-color:var(--gold);flex:none}
+a{color:var(--gold)}
+ul{padding-left:20px;color:var(--muted);margin:8px 0 0;font-size:14px}
+li+li{margin-top:6px}
+footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px}
+.reset{color:var(--gold);white-space:nowrap}
+@media(min-width:820px){main{padding-inline:24px}.layout{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.risk{grid-column:1/-1}.card{padding:20px}}
+@media(max-width:350px){main{padding-inline:12px}.card{padding:12px}.fields{gap:8px}.methods button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.methods::before{transition:none}}
+</style>
+</head>
+<body class="tool-page">
+<main>
+<header><div class="brand">По-домашнему · Инструменты</div><h1>Посол и нитрит</h1><p>Закладка, сценарий остатка и факторы образования нитрозаминов.</p></header>
+<form id="calc" novalidate autocomplete="off">
+<div class="layout">
+<section class="card" aria-labelledby="dose-title">
+<div class="eyebrow">01 · Закладка</div><h2 id="dose-title">Соль и внесённый нитрит</h2>
+<div class="methods" role="group" aria-label="Способ посола">
+<button type="button" aria-pressed="true" data-method="dry">Сухой</button>
+<button type="button" aria-pressed="false" data-method="wet">В рассоле</button>
+<button type="button" aria-pressed="false" data-method="inj">Шприцевание</button>
+</div>
+<div class="fields">
+<label class="field"><span>Масса мяса, г</span><input id="meat" inputmode="decimal" placeholder="1000"></label>
+<label class="field"><span id="salt-label">Соль от массы мяса, %</span><input id="salt" inputmode="decimal"></label>
+<label class="field"><span>Доля нитритной соли в закладке, %</span><input id="share" inputmode="decimal" value="100"><small>0 = только поваренная; 50 = поровну.</small></label>
+<label class="field"><span>NaNO₂ в нитритной соли, %</span><input id="strength" inputmode="decimal" placeholder="По этикетке"><small>Концентрация в самой смеси, не её доля в рецепте.</small></label>
+</div>
+<div class="fields" id="brine" hidden>
+<label class="field"><span>Вода для рассола, г</span><input id="water" inputmode="decimal"></label>
+<label class="field"><span>Другие растворённые добавки, г</span><input id="other" inputmode="decimal" placeholder="0"></label>
+</div>
+<div id="injection" hidden>
+<div class="fields"><label class="field"><span>Удержанный раствор, г</span><input id="retained" inputmode="decimal"><small>Фактически удержанная масса, не объём в шприце.</small></label></div>
+<label class="check"><input id="cover" type="checkbox">После шприцевания есть дополнительная заливка</label>
+</div>
+<p class="note" id="base-note">Процент соли означает сумму навесок двух солей, не массу чистого NaCl.</p>
+<div id="dose-out" class="output" aria-live="polite"></div>
+</section>
+
+<section class="card" aria-labelledby="res-title">
+<div class="eyebrow">02 · Остаток</div><h2 id="res-title">Остаточный нитрит</h2>
+<label class="check"><input id="otherSources" type="checkbox">Есть нитраты или другие источники нитрита</label>
+<div id="transfer" class="fields" hidden><label class="field"><span>Подтверждённый нитрит, попавший в мясо, мг</span><input id="uptake" inputmode="decimal"><small>Если нет данных по поглощению, оставь пустым.</small></label></div>
+<div class="fields">
+<label class="field"><span>Масса партии на выбранном этапе, г</span><input id="finalMass" inputmode="decimal"></label>
+<label class="field"><span>Этап прогноза</span><select id="stage"><option value="finish">После обработки</option><option value="stored">После хранения</option></select></label>
+</div>
+<div id="days-wrap" class="fields" hidden><label class="field"><span>Хранение, суток</span><input id="days" inputmode="decimal"></label></div>
+<label class="field" style="margin-top:12px"><span>Откуда берём долю остатка</span><select id="forecast">
+<option value="trial">Данные контрольной партии</option>
+<option value="scenario">Проверка сценария вручную</option>
+</select></label>
+<div id="trial" class="fields">
+<label class="field"><span>Внесено в контрольную партию, мг NaNO₂</span><input id="trialIn" inputmode="decimal"></label>
+<label class="field"><span>Масса контрольной партии на том же этапе, г</span><input id="trialMass" inputmode="decimal"></label>
+<label class="field"><span>Лабораторный остаток, мг/кг в пересчёте на NaNO₂</span><input id="trialLab" inputmode="decimal"></label>
+</div>
+<div id="scenario" class="fields" hidden>
+<label class="field"><span>Осталось от внесённого, минимум %</span><input id="low" inputmode="decimal"></label>
+<label class="field"><span>Осталось от внесённого, максимум %</span><input id="high" inputmode="decimal"></label>
+</div>
+<p class="note" id="forecast-note">Контрольная партия должна быть сопоставима по рецептуре, процессу и этапу замера. По одной партии точность не подтверждается.</p>
+<div id="res-out" class="output" aria-live="polite"></div>
+</section>
+
+<section class="card risk" aria-labelledby="risk-title">
+<div class="eyebrow">03 · Факторы</div><h2 id="risk-title">Нитрозамины</h2>
+<div class="fields">
+<label class="field"><span>Обработка или подача</span><select id="heat"><option value="">Выбрать</option><option value="boil">Варка или тушение</option><option value="smoke">Копчение</option><option value="fry">Жарка или гриль</option><option value="dry">Вяление без жарки</option></select></label>
+<label class="field"><span>Аскорбат или эриторбат</span><select id="asc"><option value="">Не указано</option><option value="yes">В рецептуре есть</option><option value="no">Не добавлялся</option></select></label>
+</div>
+<ul id="risk-out" aria-live="polite"></ul>
+<p class="note">Это разбор факторов, не балл риска и не измерение нитрозаминов. Остаток NaNO₂ не заменяет отдельный анализ на нитрозамины.</p>
+</section>
+</div>
+<footer><small>Расчёт по заданной рецептуре, не подбор безопасной дозы. Не подтверждает безопасность или срок годности продукта.</small><button type="reset" class="reset">Сбросить</button></footer>
+</form>
+<details><summary>Как считается и на чём основано</summary>
+<p class="note">В 1 г смеси содержится 10 × указанный процент NaNO₂ в миллиграммах. Для рассола масса солей выводится из доли в готовом растворе: (вода + прочие добавки) × доля / (1 − доля). Разделение на две соли применяется к полученной навеске.</p>
+<p class="note">Остаток = масса внесённого NaNO₂ × доля остатка / масса партии в кг. Доля из контрольной партии = лабораторный остаток в мг/кг × масса этой партии в кг / внесённый NaNO₂ в мг. День хранения задаёт этап сравнения, а не выдуманный коэффициент распада.</p>
+<p class="note"><a href="https://efsa.onlinelibrary.wiley.com/doi/full/10.2903/j.efsa.2017.4786" target="_blank" rel="noopener noreferrer">EFSA: нитриты</a> · <a href="https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2023.7884" target="_blank" rel="noopener noreferrer">EFSA: нитрозамины</a> · <a href="https://docs.eaeunion.org/documents/418/7616/" target="_blank" rel="noopener noreferrer">ЕЭК: требования к посолочной смеси</a></p>
+</details>
+</main>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const form=by('calc'), buttons=[...document.querySelectorAll('[data-method]')];
+let method='dry';
+const fmt=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:3});
+const n=(value,unit)=>{const a=Math.abs(value);return (a>0&&a<0.001?value.toExponential(2).replace('.',','):fmt.format(value))+' '+unit};
+const setHidden=(id,hide)=>{by(id).hidden=hide};
+function read(id,min,max,optional=false){
+ const node=by(id), str=node.value.trim().replace(',','.');
+ if(!str)return optional?null:undefined;
+ const num=Number(str);
+ if(!/^\d+(?:\.\d*)?$|^\.\d+$/.test(str)||!Number.isFinite(num)||num<min||num>max){
+  node.setAttribute('aria-invalid','true');return NaN;
+ }
+ return num;
+}
+const bad=(...v)=>v.some(Number.isNaN);
+const missing=(...v)=>v.some(x=>x===undefined);
+function output(id,lines,error=false){
+ const paragraphs=lines.map(([s,kind])=>{const p=document.createElement('p');p.textContent=s;if(error||kind)p.className=error?'error':kind;return p});
+ by(id).replaceChildren(...paragraphs);
+}
+const note=(id,s)=>output(id,[[s]]);
+const error=(id,s)=>output(id,[[s]],true);
+function dose(){
+ const d='dose-out', dry=method==='dry';
+ const meat=read('meat',.01,1e7), salt=read('salt',0,dry?10:25), share=read('share',0,100);
+ const strength=share===0||salt===0 ? 0:read('strength',0.001,.9);
+ const water=dry?0:read('water',.01,1e7), other=dry?0:read('other',0,1e7,true)??0;
+ if(bad(meat,salt,share,strength,water,other)){error(d,'Проверь значения. Для нитритной смеси принимается до 0,9% NaNO₂ по этикетке.');return null}
+ if(missing(meat,salt,share,strength,water)){note(d,'Заполни массу, долю соли и данные с этикетки, чтобы получить закладку.');return null}
+ const rate=salt/100, total=dry?meat*rate:(water+other)*rate/(1-rate);
+ const mix=total*share/100, plain=total-mix, mg=mix*strength*10;
+ const brineG=water+other+total, brinePpm=dry?0:mg/(brineG/1000);
+ let start=dry?mg:undefined;
+ const lines=[[n(mix,'г нитритной')+' + '+n(plain,'г поваренной соли'),'figure']];
+ if(dry){
+  lines.push(['Внесено с солью: '+n(mg,'мг NaNO₂')+' · '+n(mg/(meat/1000),'мг/кг мяса')]);
+ } else {
+  lines.push(['Готового рассола по массе: '+n(brineG,'г')+' · '+n(brinePpm,'мг NaNO₂/кг раствора')]);
+  if(method==='inj'&&!by('cover').checked){
+   const held=read('retained',0,brineG,true);
+   if(bad(held))lines.push(['Удержанная масса должна быть не больше массы приготовленного рассола.','error']);
+   else if(held!==null){start=brinePpm*held/1000;lines.push(['Оценка по удержанной массе: '+n(start,'мг NaNO₂')+' · '+n(start/(meat/1000),'мг/кг мяса')])}
+   else lines.push(['Без удержанной массы не оцениваем, сколько нитрита внесено в мясо.']);
+  } else {
+   const u=read('uptake',0,mg,true);
+   if(bad(u))lines.push(['Усвоенное количество не может превышать закладку в указанном рассоле.','error']);
+   else if(u!==null){start=u;lines.push(['В мясо попало по введённым данным: '+n(u,'мг NaNO₂')])}
+   else lines.push(['Концентрация в рассоле известна. Сколько попало в мясо, не определено.']);
+  }
+ }
+ output(d,lines);
+ return {start,mg};
+}
+function residual(d){
+ const id='res-out';
+ if(by('otherSources').checked){note(id,'Прогноз выключен: калькулятор не учитывает нитрит из других источников и его образование из нитратов.');return}
+ if(!d||d.start===undefined){note(id,'Для прогноза нужно знать, сколько нитрита было внесено именно в мясо.');return}
+ if(d.start===0){note(id,'По этой закладке нитрит не внесён. Это не означает нулевой лабораторный остаток.');return}
+ const final=read('finalMass',.01,1e7), stored=by('stage').value==='stored', days=stored?read('days',.01,3650):0;
+ if(bad(final,days)){error(id,'Проверь массу и период хранения.');return}
+ if(missing(final,days)){note(id,'Укажи массу на этапе прогноза'+(stored?' и срок хранения.':'.'));return}
+ const at=stored?'После хранения ('+n(days,'сут.')+')':'После обработки';
+ if(by('forecast').value==='trial'){
+  const i=read('trialIn',.001,1e9),m=read('trialMass',.01,1e7), lab=read('trialLab',0,1e7);
+  if(bad(i,m,lab)){error(id,'Проверь данные контрольной партии.');return}
+  if(missing(i,m,lab)){note(id,'Для численного прогноза нужны данные контрольной партии или заданный диапазон в режиме сценария.');return}
+  const f=lab*m/1000/i;
+  if(f>1+1e-10){error(id,'По данным контроля остаток больше внесённой массы. Проверь единицы, этап и другие источники нитрита.');return}
+  if(f===0){note(id,'Не используй ноль из протокола как прогноз: проверь предел определения метода.');return}
+  output(id,[[n(d.start*f/(final/1000),'мг/кг NaNO₂'),'figure'],[at+'. Оценка по контрольной партии, не замер.'],['Осталось в контроле: '+n(f*100,'%')]]);
+ } else {
+  const low=read('low',0,100),high=read('high',0,100);
+  if(bad(low,high)||low>high){error(id,'Укажи диапазон 0–100%; минимум не должен превышать максимум.');return}
+  if(missing(low,high)){note(id,'Задай нижнюю и верхнюю долю остатка. Это условие сценария, а не оценка вероятности.');return}
+  const q=d.start/(final/1000);
+  output(id,[[n(q*low/100,'') .trim()+'–'+n(q*high/100,'мг/кг NaNO₂'),'figure'],[at+'. Диапазон при выбранных допущениях, не замер.']]);
+ }
+}
+function risk(d){
+ const heat=by('heat').value,asc=by('asc').value,s=[];
+ if(heat==='fry')s.push('Интенсивная жарка или гриль могут усиливать образование отдельных нитрозаминов. Реальный результат зависит от температуры, времени и состава продукта.');
+ if(heat==='smoke')s.push('При копчении условия процесса и компоненты дыма могут влиять на образование нитрозаминов. По одному названию режима риск не определить.');
+ if(heat==='boil'||heat==='dry')s.push('В этом сценарии не указана интенсивная жарка. Это не означает, что нитрозамины отсутствуют.');
+ if(!heat)s.push('Выбери обработку, чтобы увидеть связанные с ней факторы.');
+ if(asc==='yes')s.push('Аскорбат или эриторбат может сдерживать некоторые реакции нитрозирования, но не исключает образование нитрозаминов.');
+ if(asc==='no')s.push('В рецептуре не задан аскорбат или эриторбат. Само по себе это не определяет уровень нитрозаминов.');
+ if(d&&d.mg>0)s.push('Нитрит внесён в рецептуру или рассол. Его количество само по себе не показывает, сколько нитрозаминов образовалось.');
+ if(by('otherSources').checked)s.push('Есть и другие потенциальные источники нитрита: простой перенос расчёта из контрольной партии не годится.');
+ by('risk-out').replaceChildren(...s.map(x=>{const p=document.createElement('li');p.textContent=x;return p}));
+}
+function render(){
+ form.querySelectorAll('[aria-invalid=true]').forEach(e=>e.removeAttribute('aria-invalid'));
+ const dry=method==='dry', inj=method==='inj', scenario=by('forecast').value==='scenario';
+ setHidden('brine',dry);setHidden('injection',!inj);setHidden('transfer',dry||inj&&!by('cover').checked);
+ setHidden('days-wrap',by('stage').value!=='stored');setHidden('trial',scenario);setHidden('scenario',!scenario);
+ by('strength').disabled=['0','0.0','0,0'].includes(by('share').value.trim());
+ by('salt-label').textContent=dry?'Соль от массы мяса, %':'Соль в готовом рассоле, %';
+ by('base-note').textContent=dry?'Процент соли означает сумму навесок двух солей, не массу чистого NaCl.':'Доля двух солей считается от массы готового раствора, а не от массы мяса или воды.';
+ by('forecast-note').textContent=scenario?'Это проверка «что получится при таком допущении». Калькулятор не подставляет универсальный процент.':'Контрольная партия должна быть сопоставима по рецептуре, процессу и этапу замера. По одной партии точность не подтверждается.';
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.method===method)));
+ buttons[0].parentElement.style.setProperty('--idx',buttons.findIndex(b=>b.dataset.method===method));
+ const d=dose();residual(d);risk(d);
+}
+const remembered={dry:'',wet:'',inj:''};
+function choose(next){
+ if(next===method)return;
+ remembered[method]=by('salt').value;method=next;by('salt').value=remembered[method];render();
+}
+buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.method)));
+let touch=null,swipedAt=-1000;
+const methods=buttons[0].parentElement;
+methods.addEventListener('pointerdown',e=>{swipedAt=-1000;if(e.pointerType==='touch')touch=[e.pointerId,e.clientX,e.clientY]});
+methods.addEventListener('pointercancel',()=>{touch=null});
+methods.addEventListener('pointerup',e=>{
+ if(touch?.[0]!==e.pointerId)return;
+ const dx=e.clientX-touch[1],dy=e.clientY-touch[2];touch=null;
+ if(Math.abs(dx)<27||Math.abs(dx)<Math.abs(dy)*1.6)return;
+ choose(buttons[Math.min(2,Math.max(0,buttons.findIndex(b=>b.dataset.method===method)+(dx<0?1:-1)))].dataset.method);swipedAt=performance.now();
+});
+methods.addEventListener('click',e=>{if(e.detail>0&&performance.now()-swipedAt<300){e.preventDefault();e.stopPropagation()}},true);
+form.addEventListener('input',render);form.addEventListener('change',render);
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('reset',()=>setTimeout(()=>{method='dry';remembered.dry=remembered.wet=remembered.inj='';render()},0));
+render();
+</script>
+</body>
+</html>

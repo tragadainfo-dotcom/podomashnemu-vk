@@ -46,18 +46,11 @@ const EXTRA_TOOLS = [
     sandbox: 'allow-scripts allow-same-origin allow-forms',
   },
   {
-    id: 'sausage-batons',
-    title: 'Калькулятор батонов',
-    description: 'Количество батонов и метраж оболочки',
-    icon: Icon28ListNumberOutline,
-    sandbox: 'allow-scripts',
-  },
-  {
-    id: 'casing-capacity',
-    title: 'Фаршеёмкость оболочек',
-    description: 'Расчёт расхода по плотности набивки',
+    id: 'posol-nitrit',
+    title: 'Посол и нитрит',
+    description: 'Закладка, остаточный нитрит и факторы риска',
     icon: Icon28BookSpreadOutline,
-    sandbox: 'allow-scripts',
+    sandbox: 'allow-scripts allow-popups allow-popups-to-escape-sandbox',
   },
 ];
 // всё, что считается из списка материалов (из облака или встроенного)

@@ -4,8 +4,10 @@ import re
 root = Path(__file__).resolve().parents[1]
 tools = root / 'public/tools'
 
+sources = root / 'archive/casing-tools'
+
 def scoped(filename, prefix):
-    html, js = (tools / filename).read_text().split('<script>', 1)
+    html, js = (sources / filename).read_text().split('<script>', 1)
     html = html.split('<main class="casing-main">', 1)[1].split('</main>', 1)[0]
     js = js.split('</script>', 1)[0]
     html = re.sub(r'<header class="casing-toolbar">.*?</header>', '', html, flags=re.S)
