@@ -65,156 +65,246 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:12px;ma
 <form id="calc" novalidate autocomplete="off">
 <div class="layout">
 <section class="card" aria-labelledby="dose-title">
-<div class="eyebrow">01 · Закладка</div><h2 id="dose-title">Сколько внесли</h2>
+<div class="eyebrow">01 · Закладка</div><h2 id="dose-title">Посол</h2>
 <div class="methods" role="group" aria-label="Способ посола">
-<button type="button" aria-pressed="true" data-method="dry">Сухой</button>
-<button type="button" aria-pressed="false" data-method="wet">В рассоле</button>
-<button type="button" aria-pressed="false" data-method="inj">Шприцевание</button>
-</div>
-<div class="fields">
-<label class="field"><span>Мясо, кг</span><input id="meat" inputmode="decimal" placeholder="Например, 1,5"></label>
-<label class="field"><span>Нитритная соль 0,6%, г</span><input id="salt" inputmode="decimal" placeholder="Сколько взвесил"></label>
-</div>
-<div class="fields" id="brine" hidden>
-<label class="field"><span>Готовый рассол, г</span><input id="brineMass" inputmode="decimal"><small>Вес всего раствора с солью.</small></label>
-</div>
-<div class="fields" id="injection" hidden>
-<label class="field"><span>Сколько рассола осталось в мясе, г</span><input id="retained" inputmode="decimal"><small>Если взвешивал. Не объём, который набрал в шприц.</small></label>
-</div>
+<button type="button" data-method="dry" aria-pressed="true">Сухой</button><button type="button" data-method="wet" aria-pressed="false">В рассоле</button><button type="button" data-method="inj" aria-pressed="false">Шприцевание</button></div>
+<div class="fields"><label class="field"><span>Мясо, кг</span><input id="meat" inputmode="decimal" value="1"></label><label class="field"><span>Общая доля соли, %</span><input id="salt" inputmode="decimal" value="2"></label></div>
+<div class="fields"><label class="field"><span>Расчёт нитритной соли 0,6%</span><select id="doseMode"><option value="recipe">По доле в рецепте</option><option value="manual">По известным граммам</option><option value="ppm">По заданному внесению</option></select></label><div id="recipe-dose"><label class="field"><span>Доля нитритной соли, %</span><input id="share" inputmode="decimal" value="100"></label></div></div>
+<div id="manual-dose" hidden><div class="fields"><label class="field"><span>Нитритная соль 0,6%, г</span><input id="manual" inputmode="decimal" value="20"></label></div></div>
+<div id="ppm-dose" hidden><div class="fields"><label class="field"><span>Цель, мг/кг мяса с водой</span><input id="targetPpm" inputmode="decimal" value="120"></label></div></div>
+<div id="wet" hidden><div class="fields"><label class="field"><span>Вода от массы мяса, %</span><input id="wetPct" inputmode="decimal" value="45"></label></div></div>
+<div id="inj" hidden><div class="fields"><label class="field"><span>Вода для шприцевания, % от мяса</span><input id="injPct" inputmode="decimal" value="15"></label><label class="field"><span>Вода для заливки, % от мяса</span><input id="coverPct" inputmode="decimal" value="0"></label></div></div>
 <div id="dose-out" class="output" aria-live="polite"></div>
-</section>
-
-<section class="card" aria-labelledby="res-title">
-<div class="eyebrow">02 · Остаток</div><h2 id="res-title">Сколько может остаться</h2>
-<div id="res-out" class="output" aria-live="polite"></div>
-<div id="weight-wrap" class="fields" hidden>
-<label class="field"><span>Вес готового изделия, кг</span><input id="finalMass" inputmode="decimal"><small>Необязательно. Для пересчёта на кг продукта.</small></label>
-</div>
-<details id="lab-wrap" hidden>
-<summary>Есть анализ предыдущей партии?</summary>
-<p class="note">Только для такого же сухого посола, рецепта и режима. Сравнивай изделие на одном и том же этапе.</p>
-<div class="fields">
-<label class="field"><span>Соль 0,6% в той партии, г</span><input id="trialSalt" inputmode="decimal"></label>
-<label class="field"><span>Вес готовой партии, кг</span><input id="trialMass" inputmode="decimal"></label>
-<label class="field"><span>Остаток по анализу, мг/кг NaNO₂</span><input id="trialLab" inputmode="decimal"></label>
-</div>
-<div id="lab-out" class="output" aria-live="polite"></div>
+<div id="duration-out" class="note"></div>
+<details><summary>Параметры посола и сроки</summary>
+<div id="dry-settings"><div class="fields"><label class="field"><span>Что солим</span><select id="dryForm"><option value="mince">Фарш или кусочки</option><option value="piece">Цельный кусок</option></select></label><label class="field"><span>Вода в фарш, % от мяса</span><input id="dryWater" inputmode="decimal" value="0"></label></div></div>
+<div class="fields"><label class="field"><span>Толщина куска, см</span><input id="thickness" inputmode="decimal" value="6"></label><label class="field"><span>Жирность куска</span><select id="fatLevel"><option value="lean">Постный</option><option value="medium">Средняя</option><option value="fat">Жирный</option></select></label><label class="field"><span>Температура посола</span><select id="temp"><option value="3">+3 °C</option><option value="2">+2 °C</option><option value="4">+4 °C</option><option value="6">+6 °C</option></select></label></div>
+<label class="check"><input id="bone" type="checkbox">Кусок на кости</label>
 </details>
 </section>
 
-<section class="card risk" aria-labelledby="risk-title">
-<div class="eyebrow">03 · Факторы</div><h2 id="risk-title">Нитрозамины</h2>
-<div class="fields">
-<label class="field"><span>Обработка или подача</span><select id="heat"><option value="">Выбрать</option><option value="boil">Варка или тушение</option><option value="smoke">Копчение</option><option value="fry">Жарка или гриль</option><option value="dry">Вяление без жарки</option></select></label>
+<section class="card" aria-labelledby="res-title">
+<div class="eyebrow">02 · Остаток</div><h2 id="res-title">Прогноз остаточного нитрита</h2>
+<div class="fields"><label class="field"><span>Заготовка настроек</span><select id="preset"><option value="custom">Свои параметры</option><option value="boiled">Варёное изделие</option><option value="semismoked">Полукопчёное</option><option value="salami">Салями</option><option value="wholecure">Цельномышечный сыровял</option><option value="bacon">Бекон</option></select></label><label class="field"><span>Основная обработка</span><select id="heatType"><option value="cooked">Варка / пастеризация</option><option value="hot_smoke">Горячее копчение</option><option value="raw">Сыровяление</option><option value="sterilized">Стерилизация</option></select></label></div>
+<div id="res-out" class="output" aria-live="polite"></div>
+<details><summary>Время, усушка, pH и добавки</summary>
+<div class="fields"><label class="field"><span>Дни посола для модели</span><input id="cureDays" inputmode="decimal" value="1"></label><label class="field"><span>Усушка, %</span><input id="shrinkPct" inputmode="decimal" value="0"></label><label class="field"><span>pH</span><input id="ph" inputmode="decimal" value="5,9"></label><label class="field"><span>Хранение, суток</span><input id="storageDays" inputmode="decimal" value="7"></label><label class="field"><span>Аскорбат / эриторбат, мг/кг</span><input id="ascorbate" inputmode="decimal" value="500"></label><label class="field"><span>Жир в сырье, %</span><input id="fatPct" inputmode="decimal" value="20"></label></div>
+<label class="check"><input id="starter" type="checkbox">Использована стартовая культура</label><label class="check"><input id="pepper" type="checkbox" checked>Есть чёрный перец</label></details>
+<p class="note">Прогноз по формулам исходника, не лабораторный замер.</p>
+</section>
 
-</div>
-<ul id="risk-out" aria-live="polite"></ul>
-<p class="note">Это разбор факторов, не балл риска и не измерение нитрозаминов. Остаток NaNO₂ не заменяет отдельный анализ на нитрозамины.</p>
+<section class="card risk" aria-labelledby="risk-title">
+<div class="eyebrow">03 · Риск</div><h2 id="risk-title">Риск нитрозаминов</h2>
+<div class="fields"><label class="field"><span>После основной обработки</span><select id="postCook"><option value="none">Не жарю</option><option value="pan">Сковорода</option><option value="grill">Сильная жарка / гриль</option></select></label></div>
+<div id="risk-out" class="output" aria-live="polite"></div><ul id="risk-factors"></ul>
+<p class="note">Баллы исходной модели показывают разницу между сценариями. Это не вероятность, не концентрация нитрозаминов и не оценка безопасности продукта.</p>
 </section>
 </div>
 <footer><small>Расчёт по заданной рецептуре, не подбор безопасной дозы. Не подтверждает безопасность или срок годности продукта.</small><button type="reset" class="reset">Сбросить</button></footer>
 </form>
 <details><summary>Как считается и на чём основано</summary>
-<p class="note">1 г нитритной соли 0,6% содержит 6 мг NaNO₂. Расчёт учитывает только эту соль. При шприцевании оценка предполагает, что взвешенный прирост массы относится к тому же рассолу и дополнительной заливки нет.</p>
-<p class="note">Верхняя граница считает, что внесённый нитрит целиком сохранился. Реальный остаток определяют анализом. Для прогноза по прошлой партии используется её измеренная доля остатка; одной партии недостаточно для проверки точности.</p>
+<p class="note">Формулы закладки и сроков взяты из калькулятора посола. Внесение по модели остатка считается на массу мяса с водой. 1 г нитритной соли 0,6% содержит 6 мг NaNO₂.</p>
+<p class="note">Прогноз остатка и условный балл расчётной модели взяты из калькулятора нитрита. Для заливки и шприцевания при расчёте на смесь предполагается распределение всей закладки; это не измеренное поглощение мясом.</p>
 <p class="note"><a href="https://efsa.onlinelibrary.wiley.com/doi/full/10.2903/j.efsa.2017.4786" target="_blank" rel="noopener noreferrer">EFSA: нитриты</a> · <a href="https://efsa.onlinelibrary.wiley.com/doi/10.2903/j.efsa.2023.7884" target="_blank" rel="noopener noreferrer">EFSA: нитрозамины</a> · <a href="https://docs.eaeunion.org/documents/418/7616/" target="_blank" rel="noopener noreferrer">ЕЭК: требования к посолочной смеси</a></p>
 </details>
 </main>
 <script>
+/* Original duration and nitrite-retention coefficients from the two supplied tools. */
+      function computeDurations(thicknessCm, hasBone, tempC, dryForm, fatLevel) {
+        const boneFactor = hasBone ? 1.25 : 1.0;
+        const tempFactor = tempC >= 5 ? 0.9 : (tempC <= 2 ? 1.1 : 1.0);
+        const fatRates = {
+          lean:   { dryMin: 1.0, dryMax: 1.3, wetMin: 1.15, wetMax: 1.45 },
+          medium: { dryMin: 1.3, dryMax: 1.65, wetMin: 1.45, wetMax: 1.8 },
+          fat:    { dryMin: 1.7, dryMax: 2.1, wetMin: 1.85, wetMax: 2.3 },
+        };
+        const r = fatRates[fatLevel] || fatRates.lean;
+
+        // Dry curing (days)
+        let dryMin, dryMax;
+        if (dryForm === 'mince') {
+          dryMin = 1;
+          dryMax = 2;
+        } else {
+          dryMin = Math.max(2, Math.round(thicknessCm * r.dryMin * boneFactor * tempFactor));
+          dryMax = Math.max(dryMin + 1, Math.round(thicknessCm * r.dryMax * boneFactor * tempFactor));
+        }
+
+        // Wet curing (days)
+        const wetMin = Math.max(3, Math.round(thicknessCm * r.wetMin * boneFactor * tempFactor));
+        const wetMax = Math.max(wetMin + 1, Math.round(thicknessCm * r.wetMax * boneFactor * tempFactor));
+
+        // Injection curing (hours, 12-24h standard even for bone-in cuts like knuckle)
+        let injMinH = 12;
+        let injMaxH = 24;
+        if (hasBone || thicknessCm > 10) {
+          injMinH = 18;
+          injMaxH = 24;
+        }
+        const injMin = +(injMinH / 24).toFixed(1);
+        const injMax = +(injMaxH / 24).toFixed(1);
+
+        return { dryMin, dryMax, wetMin, wetMax, injMin, injMax, injMinH, injMaxH };
+      }
+function originalResidual({ingoingNo2Ppm,cureDays,heatType,shrinkPct,ph,storageDays,ascorbatePpm,hasStarter}){
+      // Depletion kinetics grounded in Cassens / Oh et al. / DMRI / PMC8564306
+      // 1. Curing/Fermentation retention
+      const phFactor = Math.exp((5.9 - ph) * 0.65); // lower pH accelerates HNO2 decay
+      const ascCureFactor = 1 - (ascorbatePpm / 550) * 0.22;
+      const kCure = 0.14 * phFactor * (hasStarter ? 1.35 : 1.0);
+      const afterCureFraction = Math.max(0.15, Math.exp(-kCure * Math.min(cureDays, 15)) * ascCureFactor);
+      const afterCurePpm = ingoingNo2Ppm * afterCureFraction;
+
+      // 2. Heat treatment or dry-curing loss
+      let heatRetention = 1.0;
+      if (heatType === 'cooked') {
+        heatRetention = 0.52 * (1 - (ascorbatePpm / 550) * 0.30); // ~45-52% without asc, ~32-36% with 500 ppm asc
+      } else if (heatType === 'hot_smoke') {
+        heatRetention = 0.45 * (1 - (ascorbatePpm / 550) * 0.30);
+      } else if (heatType === 'sterilized') {
+        heatRetention = 0.35 * (1 - (ascorbatePpm / 550) * 0.25);
+      } else {
+        // raw dry-curing: extended drying depletes nitrite further, even before concentration
+        heatRetention = 0.32 * (1 - (ascorbatePpm / 550) * 0.20);
+      }
+  // Only 0.6% nitrite salt is supported; nitrate contribution from the original is zero.
+  const yieldFactor=Math.max(.4,1-shrinkPct/100);
+  const residualOut=Math.max(0,afterCurePpm*heatRetention/yieldFactor);
+  const kStorage=.032*(1+ascorbatePpm/550*.25)*(ph<5.3?1.25:1);
+  return {afterCurePpm,residualOut,residualStored:residualOut*Math.exp(-kStorage*storageDays)};
+}
+function originalScore(p){
+  const heat=p.postCook==='grill'?42:p.postCook==='pan'?26:p.heatType==='hot_smoke'?10:0;
+  const residual=p.residualOut>50?22:p.residualOut>25?10:0;
+  const asc=p.ascorbatePpm>=450?-18:p.ascorbatePpm>=200?-8:14;
+  const amines=(p.hasPepper?8:0)+(p.fatPct>=25?7:0)+(p.cureDays>=7||p.shrinkPct>=25?7:0);
+  const score=Math.max(2,Math.min(98,Math.round(5+heat+residual+asc+amines)));
+  return {heat,residual,asc,amines,score,band:score>=65?'Высокий':score>=35?'Умеренный':'Низкий'};
+}
+
+
+    const PRESETS = {
+      boiled: {
+        waterPct: 15, targetSaltPct: 2.0, fatPct: 20, cureDays: 1,
+        heatType: 'cooked', shrinkPct: 0, phValue: 5.9, storageDays: 7,
+        ascorbatePpm: 500, postCook: 'none', hasPepper: true, hasStarter: false, dosingMode: 'full'
+      },
+      semismoked: {
+        waterPct: 5, targetSaltPct: 2.3, fatPct: 25, cureDays: 2,
+        heatType: 'hot_smoke', shrinkPct: 20, phValue: 5.7, storageDays: 14,
+        ascorbatePpm: 500, postCook: 'none', hasPepper: true, hasStarter: false, dosingMode: 'full'
+      },
+      salami: {
+        waterPct: 0, targetSaltPct: 2.6, fatPct: 28, cureDays: 4,
+        heatType: 'raw', shrinkPct: 35, phValue: 4.9, storageDays: 30,
+        ascorbatePpm: 500, postCook: 'none', hasPepper: true, hasStarter: true, dosingMode: 'full'
+      },
+      wholecure: {
+        waterPct: 0, targetSaltPct: 2.8, fatPct: 15, cureDays: 10,
+        heatType: 'raw', shrinkPct: 35, phValue: 5.5, storageDays: 30,
+        ascorbatePpm: 300, postCook: 'none', hasPepper: true, hasStarter: false, dosingMode: 'full'
+      },
+      bacon: {
+        waterPct: 15, targetSaltPct: 2.2, fatPct: 35, cureDays: 5,
+        heatType: 'cooked', shrinkPct: 5, phValue: 5.8, storageDays: 14,
+        ascorbatePpm: 500, postCook: 'pan', hasPepper: false, hasStarter: false, dosingMode: 'target_ppm', targetPpm: 120
+      }
+    };
+
 'use strict';
 const by=id=>document.getElementById(id);
 const form=by('calc'), buttons=[...document.querySelectorAll('[data-method]')];
 let method='dry';
-const fmt=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:3});
-const n=(value,unit)=>{const a=Math.abs(value);return (a>0&&a<0.001?value.toExponential(2).replace('.',','):fmt.format(value))+' '+unit};
+const fmt=(v,places=1)=>new Intl.NumberFormat('ru-RU',{minimumFractionDigits:places,maximumFractionDigits:places}).format(v);
+const n=(v,u,p=1)=>fmt(v,p)+' '+u;
 const setHidden=(id,hide)=>{by(id).hidden=hide};
-function read(id,min,max,optional=false){
- const node=by(id), str=node.value.trim().replace(',','.');
- if(!str)return optional?null:undefined;
- const num=Number(str);
- if(!/^\d+(?:\.\d*)?$|^\.\d+$/.test(str)||!Number.isFinite(num)||num<min||num>max){
-  node.setAttribute('aria-invalid','true');return NaN;
+function read(id,min,max){
+ const node=by(id), str=node.value.trim().replace(',','.'), num=Number(str);
+ if(!/^(\d+(\.\d*)?|\.\d+)$/.test(str)||!Number.isFinite(num)||num<min||num>max){
+  node.setAttribute('aria-invalid','true'); return NaN;
  }
  return num;
 }
-const bad=(...v)=>v.some(Number.isNaN);
-const missing=(...v)=>v.some(x=>x===undefined);
-const PER_GRAM=6; // Нитритная соль 0,6%: мг NaNO₂ в одном грамме соли.
-function output(id,lines,error=false){
- const paragraphs=lines.map(([s,kind])=>{const p=document.createElement('p');p.textContent=s;if(error||kind)p.className=error?'error':kind;return p});
- by(id).replaceChildren(...paragraphs);
+const checked=id=>by(id).checked, value=id=>by(id).value;
+const invalid=(...xs)=>xs.some(Number.isNaN);
+function put(id,lines){
+ by(id).replaceChildren(...lines.map(([str,cls])=>{
+  const p=document.createElement(id==='risk-factors'?'li':'p');p.textContent=str;if(cls)p.className=cls;return p;
+ }));
 }
-const note=(id,s)=>output(id,[[s]]);
-const error=(id,s)=>output(id,[[s]],true);
+const say=(id,str,cls)=>put(id,[[str,cls]]);
 function dose(){
- const id='dose-out', meat=read('meat',.001,10000,true), salt=read('salt',0,100000,true);
- if(bad(meat,salt)){error(id,'Проверь вес мяса и соли. Можно вводить число с запятой.');return null}
- if(salt===null){note(id,'Введи вес соли. Количество нитрита посчитается сразу.');return null}
- const added=salt*PER_GRAM, dry=method==='dry';
- const title=dry?'Внесено с солью: ':'Нитрит во всём рассоле: ';
- const lines=[[title+n(added,'мг'),'figure']];
- let inMeat=dry?added:null;
- if(dry) {
-   if(meat!==null)lines.push([n(added/meat,'мг/кг сырого мяса')]);
-   else lines.push(['Укажи вес мяса для пересчёта на 1 кг.']);
- } else {
-   const brine=read('brineMass',.001,1e7,true);
-   if(brine!==null && (bad(brine)||brine<=salt)){by('brineMass').setAttribute('aria-invalid','true');lines.push(['Масса рассола должна быть больше массы добавленной соли.','error']);}
-   else if(brine===null){lines.push(['Укажи вес всего рассола для пересчёта на 1 кг раствора.']);}
-   else {
-    const ppm=added*1000/brine;lines.push([n(ppm,'мг/кг рассола')]);
-    if(method==='inj'){
-     const held=read('retained',0,brine,true);
-     if(bad(held))lines.push(['Удержанный рассол не может весить больше приготовленного.','error']);
-     else if(held!==null){inMeat=ppm*held/1000;lines.push(['Оценка по удержанному рассолу: '+n(inMeat,'мг')+(meat!==null?' · '+n(inMeat/meat,'мг/кг сырого мяса'):'')]);}
-    }
-   }
+ const mode=value('doseMode');
+ const meat=read('meat',.001,10000)*1000;
+ const totalSaltPct=read('salt',0,10);
+ const waterPct=method==='dry'?read('dryWater',0,60):method==='wet'?read('wetPct',0,100):read('injPct',0,40)+read('coverPct',0,80);
+ const share=mode==='recipe'?read('share',0,100)/100:1;
+ const specified=mode==='manual'?read('manual',0,100000):mode==='ppm'?read('targetPpm',0,200):0;
+ if(invalid(meat,totalSaltPct,waterPct,share,specified)){say('dose-out','Проверь выделенные поля: допустимы числа с точкой или запятой.','error');return null}
+ const water=meat*waterPct/100, base=meat+water, totalSalt=base*totalSaltPct/100;
+ const mix=mode==='recipe'?totalSalt*share:mode==='manual'?specified:specified*base/1000/6;
+ const regular=mode==='recipe'?totalSalt-mix:Math.max(0,totalSalt-mix*.994);
+ const mg=mix*6, onMeat=mg/(meat/1000), onMix=mg/(base/1000);
+ const lines=[
+  [n(mix,'г нитритной')+' + '+n(regular,'г поваренной соли'),'figure'],
+  ['Внесено с солью: '+n(mg,'мг NaNO₂')+' · '+n(onMeat,'мг/кг сырого мяса')]
+ ];
+ if(water>0)lines.push(['Вода: '+n(water,'г',0)+' · База прогноза: '+n(onMix,'мг/кг мяса с водой')]);
+ if(method!=='dry'){
+  const salt=mix+regular;
+  if(water>0)lines.push(['Расчётная крепость рассола: '+n(100*salt/(water+salt),'% соли')+'. Внесение на кг мяса учитывает всю закладку, не фактически поглощённое количество.']);
+  else lines.push(['Для расчёта рассола нужна вода.','error']);
  }
- output(id,lines);
- return {added,inMeat};
+ if(onMix>220)lines.push(['Высокая расчётная закладка. Проверь рецепт и единицы; этот экран не подбирает дозу.','error']);
+ put('dose-out',lines);
+ return {onMix,water};
 }
-function residual(d){
- const id='res-out', l='lab-out';
- const show=!!d&&d.inMeat>0;
- setHidden('weight-wrap',!show);
- setHidden('lab-wrap',!show||method!=='dry');
- if(!d){note(id,'После ввода соли здесь появится оценка того, что можно посчитать.');return}
- if(d.inMeat===null){note(id,method==='wet'?'Количество в рассоле известно, но сколько перешло в мясо, по весу соли не определить.':'Если не взвешивал удержанный рассол, остаток не рассчитать.');return}
- if(d.inMeat===0){note(id,'Из этой соли нитрит в мясо не внесён. Это не лабораторный результат.');return}
- const final=read('finalMass',.001,10000,true);
- if(bad(final)){error(id,'Укажи вес готового изделия в кг, например 0,8.');}
- else {
-   const value=final===null?n(d.inMeat,'мг на партию'):n(d.inMeat/final,'мг/кг готового изделия');
-   output(id,[['Верхняя граница: '+value,'figure'],['Если внесённый нитрит полностью сохранился. Это не прогноз фактического остатка и не проверка нормы.']]);
+function duration(){
+ const thickness=read('thickness',1,18);
+ if(invalid(thickness)){say('duration-out','Укажи толщину от 1 до 18 см.','error');return}
+ const d=computeDurations(thickness,checked('bone'),+value('temp'),value('dryForm'),value('fatLevel'));
+ const label=method==='dry'?d.dryMin+'–'+d.dryMax+' суток':method==='wet'?d.wetMin+'–'+d.wetMax+' суток':d.injMinH+'–'+d.injMaxH+' ч';
+ say('duration-out','Расчётный срок посола: '+label+'. Не критерий готовности.');
+}
+function model(d){
+ const p={ingoingNo2Ppm:d?.onMix,cureDays:read('cureDays',0,30),heatType:value('heatType'),shrinkPct:read('shrinkPct',0,50),ph:read('ph',4.5,6.4),storageDays:read('storageDays',0,60),ascorbatePpm:read('ascorbate',0,550),hasStarter:checked('starter'),hasPepper:checked('pepper'),fatPct:read('fatPct',0,60),postCook:value('postCook')};
+ if(!d||invalid(p.cureDays,p.shrinkPct,p.ph,p.storageDays,p.ascorbatePpm,p.fatPct)||(method!=='dry'&&!d.water)){
+  say('res-out','Заполни параметры посола и обработки.'); say('risk-out','Нужны данные для прогноза остатка.'); put('risk-factors',[]); return;
  }
- if(method!=='dry'||!by('lab-wrap').open)return;
- const salt=read('trialSalt',.001,100000),m=read('trialMass',.001,10000),lab=read('trialLab',.001,100000);
- if(bad(salt,m,lab)){error(l,'Проверь числа. Нулевой результат без предела определения не использую для прогноза.');return}
- if(missing(salt,m,lab)||final===null||bad(final)){note(l,'Для прогноза укажи данные анализа и вес нынешнего готового изделия.');return}
- const f=lab*m/(salt*PER_GRAM);
- if(f>1+1e-10){error(l,'По этим данным остаток выше внесённого. Проверь единицы и другие источники нитрита.');return}
- output(l,[[n(d.inMeat*f/final,'мг/кг NaNO₂'),'figure'],['Оценка по сопоставимой контрольной партии, не измерение этой партии.']]);
-}
-function risk(d){
- const heat=by('heat').value,s=[];
- if(heat==='fry')s.push('Сильная жарка и гриль могут усиливать образование отдельных нитрозаминов.');
- if(heat==='smoke')s.push('При копчении на образование нитрозаминов могут влиять дым и условия обработки.');
- if(heat==='boil'||heat==='dry')s.push('Сильная жарка не указана. Это не означает, что нитрозаминов нет.');
- if(!heat)s.push('Выбери обработку, чтобы увидеть связанные с ней факторы.');
- if(d&&d.added>0)s.push('Из массы внесённого нитрита нельзя вычислить количество нитрозаминов.');
- by('risk-out').replaceChildren(...s.map(x=>{const p=document.createElement('li');p.textContent=x;return p}));
+ const r=originalResidual(p);
+ const res=[
+  ['После обработки: '+n(r.residualOut,'мг/кг NaNO₂'),'figure'],
+  ['После посола: '+n(r.afterCurePpm,'мг/кг')],
+  ['После хранения ('+fmt(p.storageDays,0)+' сут.): '+n(r.residualStored,'мг/кг')]
+ ];
+ if(method!=='dry')res.push(['Сценарий для полной закладки; переход нитрита из рассола в мясо не измерен.']);
+ put('res-out',res);
+ if(d.onMix===0){
+  say('risk-out','Нет внесения нитрита с этой солью: балл модели для нитритного посола не применяется.');
+  put('risk-factors',[]);return;
+ }
+ const k=originalScore({...p,residualOut:r.residualOut});
+ put('risk-out',[[k.band+' балл модели: '+k.score+' / 100','figure']]);
+ const signed=x=>x>0?'+'+x:x<0?'−'+Math.abs(x):'0';
+ put('risk-factors',[[ 'Обработка и жарка: '+signed(k.heat) ],[ 'Прогноз остатка: '+signed(k.residual) ],[ 'Аскорбат / эриторбат: '+signed(k.asc) ],[ 'Перец, жир и созревание: '+signed(k.amines) ]]);
 }
 function render(){
  form.querySelectorAll('[aria-invalid=true]').forEach(e=>e.removeAttribute('aria-invalid'));
- setHidden('brine',method==='dry');setHidden('injection',method!=='inj');
+ setHidden('wet',method!=='wet');setHidden('inj',method!=='inj');setHidden('dry-settings',method!=='dry');
+ setHidden('recipe-dose',value('doseMode')!=='recipe');setHidden('manual-dose',value('doseMode')!=='manual');setHidden('ppm-dose',value('doseMode')!=='ppm');
  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.method===method)));
  buttons[0].parentElement.style.setProperty('--idx',buttons.findIndex(b=>b.dataset.method===method));
- const d=dose();residual(d);risk(d);
+ const d=dose();duration();model(d);
 }
-function choose(next){
- if(next===method)return;
- method=next;render();
+const basicPresetKeys={targetSaltPct:'salt',waterPct:'dryWater',fatPct:'fatPct',cureDays:'cureDays',heatType:'heatType',shrinkPct:'shrinkPct',phValue:'ph',storageDays:'storageDays',ascorbatePpm:'ascorbate',postCook:'postCook',targetPpm:'targetPpm'};
+function applyPreset(){
+ const p=PRESETS[value('preset')];if(!p)return;
+ method='dry';
+ for(const [key,id] of Object.entries(basicPresetKeys))if(p[key]!==undefined)by(id).value=p[key];
+ by('starter').checked=p.hasStarter;by('pepper').checked=p.hasPepper;
+ by('doseMode').value=p.dosingMode==='target_ppm'?'ppm':'recipe';by('share').value='100';
 }
+function choose(next){if(next!==method){method=next;by('preset').value='custom';render()}}
 buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.method)));
 let touch=null,swipedAt=-1000;
 const methods=buttons[0].parentElement;
@@ -227,11 +317,12 @@ methods.addEventListener('pointerup',e=>{
  choose(buttons[Math.min(2,Math.max(0,buttons.findIndex(b=>b.dataset.method===method)+(dx<0?1:-1)))].dataset.method);swipedAt=performance.now();
 });
 methods.addEventListener('click',e=>{if(e.detail>0&&performance.now()-swipedAt<300){e.preventDefault();e.stopPropagation()}},true);
-by('lab-wrap').addEventListener('toggle',render);
-form.addEventListener('input',render);form.addEventListener('change',render);
+form.addEventListener('input',e=>{if(e.target.id!=='preset')by('preset').value='custom';render()});
+form.addEventListener('change',e=>{if(e.target.id==='preset')applyPreset();render()});
 form.addEventListener('submit',e=>e.preventDefault());
-form.addEventListener('reset',()=>setTimeout(()=>{method='dry';by('lab-wrap').open=false;render()},0));
+form.addEventListener('reset',()=>setTimeout(()=>{method='dry';render()},0));
 render();
+
 </script>
 </body>
 </html>
