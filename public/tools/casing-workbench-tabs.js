@@ -89,6 +89,50 @@
   const piece = get('pieceResultsBlock');
   const row = id => get(id).closest('.casing-result');
 
+  function makeWeightRuler() {
+    const input = get('batonWeightInput');
+    const form = el('div', 'workbench-ruler');
+    const caption = el('div', 'workbench-ruler-caption');
+    const label = el('label', '', 'Вес одного батона');
+    const reading = el('output', '');
+    const track = el('div', 'workbench-ruler-track');
+    const scale = el('input', '');
+    scale.id = 'pro-batonRuler';
+    scale.type = 'range';
+    scale.min = 10;
+    scale.step = 10;
+    label.htmlFor = scale.id;
+    reading.htmlFor = scale.id;
+    const adjust = (text, delta) => {
+      const button = el('button', '', text);
+      button.type = 'button';
+      button.setAttribute('aria-label', delta < 0 ? 'Уменьшить вес на 10 г' : 'Увеличить вес на 10 г');
+      button.addEventListener('click', () => apply(Math.max(10, (input.valueAsNumber || 0) + delta)));
+      return button;
+    };
+    function render() {
+      const n = input.valueAsNumber;
+      scale.max = Math.max(1000, Math.ceil((Number.isFinite(n) ? n : 0) / 250) * 250);
+      scale.value = Number.isFinite(n) && n > 0 ? n : scale.min;
+      reading.value = Number.isFinite(n) && n > 0 ? n.toLocaleString('ru-RU') + ' г' : 'Не задан';
+      scale.setAttribute('aria-valuetext', scale.value + ' г');
+    }
+    function apply(n) {
+      input.value = String(n);
+      input.dispatchEvent(new Event('input', {bubbles:true}));
+    }
+    scale.addEventListener('input', () => apply(scale.valueAsNumber));
+    input.addEventListener('input', render);
+    input.addEventListener('change', render);
+    // The original reset updates field values without a synthetic input event.
+    get('resetBtn').addEventListener('click', render);
+    caption.append(label, reading);
+    track.append(adjust('−', -10), scale, adjust('+', 10));
+    form.append(caption, track);
+    render();
+    return form;
+  }
+
   function layOut(parent, lead, cards, label) {
     const support = Array.from(parent.children).filter(child => child !== lead && !cards.includes(child));
     lead.classList.add('workbench-measure');
@@ -105,7 +149,9 @@
     // The engine holds a reference to the original container and toggles its
     // hidden class, so keep that container alive. The result grouping is visual.
     const container = el('div','workbench-result-mode');
-    container.append(leadList, cardGrid, dropdown(label,detailsList));
+    container.append(leadList);
+    if (parent === meter) container.append(makeWeightRuler());
+    container.append(cardGrid, dropdown(label,detailsList));
     parent.replaceChildren(container);
   }
   layOut(meter, row('resMeterCutLen'), [row('resMeterBatons'),row('resMeterTotalM')], 'Чистая длина и фаршеёмкость');

@@ -49,9 +49,9 @@ html = f'''<!doctype html>
   <title>Оболочки и батоны</title>
   <link rel="stylesheet" href="./tool-theme.css">
   <link rel="stylesheet" href="./casing-tools.css">
-  <link rel="stylesheet" href="./casing-workbench.css?v=labels">
+  <link rel="stylesheet" href="./casing-workbench.css?v=ruler">
   <script defer src="./casing-workbench-engines.js?v=forms"></script>
-  <script defer src="./casing-workbench-tabs.js?v=labels"></script>
+  <script defer src="./casing-workbench-tabs.js?v=ruler"></script>
 </head>
 <body class="tool-page casing-tool casing-workbench">
 <main class="workbench">

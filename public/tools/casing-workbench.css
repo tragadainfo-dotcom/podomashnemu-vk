@@ -80,3 +80,38 @@
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
+
+.casing-workbench .workbench-result-mode:has(.workbench-ruler) .workbench-measure {
+  background: #382a17 !important;
+  border-radius: 13px 13px 0 0;
+  padding-bottom: 8px !important;
+}
+.workbench-ruler {
+  margin-top: -8px;
+  padding: 5px 10px 8px;
+  background: #382a17;
+  border-radius: 0 0 13px 13px;
+  color: #f2e1bb;
+}
+.workbench-ruler-caption { display:flex; justify-content:space-between; gap:6px; align-items:baseline; font-size:13px; padding: 0 3px; }
+.workbench-ruler-caption output { font-weight:800; color:#ffc64f; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.workbench-ruler-track { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:7px; }
+.casing-workbench .workbench-ruler-track button { min-width:44px; padding:0; border:0; background:#49381f; color:#ffc64f; font-size:21px; line-height:1; }
+.casing-workbench .workbench-ruler-track input[type=range] {
+  -webkit-appearance:none; appearance:none; width:100%; min-width:0; height:44px; background:transparent; cursor:ew-resize; touch-action:pan-y;
+}
+.workbench-ruler-track input[type=range]::-webkit-slider-runnable-track {
+  height:20px; border-radius:4px;
+  background: repeating-linear-gradient(90deg,#c79a50 0 1px,transparent 1px 10px) center / 100% 9px no-repeat,#302416;
+}
+.workbench-ruler-track input[type=range]::-moz-range-track {
+  height:20px; border-radius:4px;
+  background: repeating-linear-gradient(90deg,#c79a50 0 1px,transparent 1px 10px) center / 100% 9px no-repeat,#302416;
+}
+.workbench-ruler-track input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance:none; appearance:none; margin-top:-5px; height:30px; width:18px;
+  border:1px solid #382a17; border-radius:6px; background:#ffc64f;
+}
+.workbench-ruler-track input[type=range]::-moz-range-thumb {
+  height:30px; width:18px; border:1px solid #382a17; border-radius:6px; background:#ffc64f;
+}
