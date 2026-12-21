@@ -123,17 +123,36 @@ body.curing-theme>header>div{display:flex;align-items:center;justify-content:spa
 @media(max-width:700px){
  .curing-theme main .curing-date-grid{display:grid;grid-template-columns:minmax(0,1fr)!important}
 }
+/* Recessed measuring scale with a tactile, three-line handle. */
 .curing-theme input[type=range]{
- -webkit-appearance:none;appearance:none;display:block;inline-size:100%;min-width:0;height:44px;padding:0;
- border:0;background:transparent;cursor:pointer;accent-color:var(--c-gold)
+ --scale-handle:
+   linear-gradient(#3d2a0c,#3d2a0c) calc(50% - 5px) center/2px 10px no-repeat,
+   linear-gradient(#3d2a0c,#3d2a0c) center/2px 14px no-repeat,
+   linear-gradient(#3d2a0c,#3d2a0c) calc(50% + 5px) center/2px 10px no-repeat,
+   var(--c-gold);
+ --scale-lane:
+   repeating-linear-gradient(90deg,transparent 0 calc(20% - 1px),#c3a97a calc(20% - 1px) 20%) bottom 5px left/100% 13px no-repeat,
+   repeating-linear-gradient(90deg,transparent 0 calc(5% - 1px),#776b58 calc(5% - 1px) 5%) bottom 5px left/100% 7px no-repeat,
+   linear-gradient(90deg,#3e3221 0 var(--curing-fill,0%),#262320 var(--curing-fill,0%) 100%);
+ -webkit-appearance:none;appearance:none;display:block;inline-size:100%;min-width:0;height:48px;padding:0;
+ border:0;background:transparent;cursor:ew-resize;accent-color:var(--c-gold);
+ border-radius:10px;box-sizing:border-box;
 }
 .curing-theme input[type=range]::-webkit-slider-runnable-track{
- height:8px;border-radius:999px;background:linear-gradient(to right,var(--c-gold) 0 var(--curing-fill,0%),#45413a var(--curing-fill,0%) 100%)
+ box-sizing:border-box;height:30px;border:1px solid #4b4134;border-radius:9px;background:var(--scale-lane);
 }
 .curing-theme input[type=range]::-webkit-slider-thumb{
- -webkit-appearance:none;appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:var(--c-gold);border:2px solid var(--c-bg)
+ -webkit-appearance:none;appearance:none;box-sizing:border-box;width:36px;height:34px;margin-top:-3px;
+ border:1px solid #e8ae36;border-radius:8px;background:var(--scale-handle);box-shadow:0 2px 4px #0006;
 }
-.curing-theme input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#45413a}
-.curing-theme input[type=range]::-moz-range-progress{height:8px;border-radius:999px;background:var(--c-gold)}
-.curing-theme input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--c-gold);border:2px solid var(--c-bg)}
+.curing-theme input[type=range]::-moz-range-track{
+ box-sizing:border-box;height:30px;border:1px solid #4b4134;border-radius:9px;background:var(--scale-lane);
+}
+.curing-theme input[type=range]::-moz-range-thumb{
+ box-sizing:border-box;width:36px;height:34px;border:1px solid #e8ae36;border-radius:8px;
+ background:var(--scale-handle);box-shadow:0 2px 4px #0006;
+}
+@media(forced-colors:active){
+ .curing-theme input[type=range]{appearance:auto;-webkit-appearance:auto;cursor:auto}
+}
 .curing-theme.nitrite-no-dose .nitrite-needs-dose{display:none}
