@@ -81,16 +81,18 @@
   overflow-wrap: anywhere;
 }
 
-.casing-workbench .workbench-result-mode:has(.workbench-ruler) .workbench-measure {
-  background: #382a17 !important;
-  border-radius: 13px 13px 0 0;
-  padding-bottom: 8px !important;
+.workbench-measure-card {
+  background: #382a17;
+  border-radius: 13px;
+  min-width: 0;
+}
+.casing-workbench .workbench-measure-card .workbench-measure {
+  background: transparent !important;
+  border-radius: 0 !important;
+  padding-bottom: 5px !important;
 }
 .workbench-ruler {
-  margin-top: -8px;
-  padding: 5px 10px 8px;
-  background: #382a17;
-  border-radius: 0 0 13px 13px;
+  padding: 0 10px 8px;
   color: #f2e1bb;
 }
 .workbench-ruler-caption { display:flex; justify-content:space-between; gap:6px; align-items:baseline; font-size:13px; padding: 0 3px; }

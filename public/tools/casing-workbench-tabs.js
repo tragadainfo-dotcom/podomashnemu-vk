@@ -220,8 +220,13 @@
     // The engine holds a reference to the original container and toggles its
     // hidden class, so keep that container alive. The result grouping is visual.
     const container = el('div','workbench-result-mode');
-    container.append(leadList);
-    if (parent === meter) container.append(makeWeightRuler());
+    if (parent === meter) {
+      const measureCard = el('div', 'workbench-measure-card');
+      measureCard.append(leadList, makeWeightRuler());
+      container.append(measureCard);
+    } else {
+      container.append(leadList);
+    }
     container.append(cardGrid, dropdown(label,detailsList));
     parent.replaceChildren(container);
   }
