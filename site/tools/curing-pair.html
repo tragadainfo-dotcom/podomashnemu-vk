@@ -12,10 +12,9 @@ html,body{height:100%;margin:0;color-scheme:dark;background:#161616;color:#fff;f
 body{display:flex;flex-direction:column;padding:0}
 header{padding:9px 10px max(8px,env(safe-area-inset-bottom));flex:none}
 #switcher{max-width:720px;margin-inline:auto}
-p{max-width:720px;margin:7px auto 0;font-size:12px;color:#cdcbc6}
 iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:#161616}
 [hidden]{display:none!important}
-@media(max-width:600px){header{padding:6px 10px 5px}p{font-size:11px;line-height:1.3;margin-top:5px}}
+@media(max-width:600px){header{padding:6px 10px 5px}}
 
 </style>
 </head>
@@ -25,10 +24,9 @@ iframe{display:block;width:100%;flex:1;min-height:0;border:0;background:#161616}
 <button type="button" aria-pressed="true" aria-controls="posol">Посол</button>
 <button type="button" aria-pressed="false" aria-controls="nitrit">Нитрит</button>
 </nav>
-<p>Исходные формулы. Пометки о нормах не проверены. Расчёт не подтверждает безопасность, балл риска не равен вероятности.</p>
 </header>
-<iframe id="posol" title="Исходный калькулятор посола" src="./curing-originals/posol.html?v=swipe3" sandbox="allow-scripts"></iframe>
-<iframe id="nitrit" title="Исходный калькулятор нитрита" src="./curing-originals/nitrit.html?v=mobile2" sandbox="allow-scripts" hidden></iframe>
+<iframe id="posol" title="Исходный калькулятор посола" src="./curing-originals/posol.html?v=grams4" sandbox="allow-scripts"></iframe>
+<iframe id="nitrit" title="Исходный калькулятор нитрита" src="./curing-originals/nitrit.html?v=grams4" sandbox="allow-scripts" hidden></iframe>
 <script>
 const nav=document.getElementById('switcher'),buttons=[...nav.querySelectorAll('button')];
 function show(i){

@@ -101,3 +101,16 @@ body.curing-theme>header>div{display:flex;align-items:center;justify-content:spa
 @media(max-width:480px){
  .curing-theme .tool-switch > .method-tab{font-size:clamp(10px,3.15vw,13px);padding-inline:2px}
 }
+
+/* Safari date fields and long select labels must not set the grid width. */
+.curing-theme main .grid > *{min-inline-size:0}
+.curing-theme :is(select,input[type=date],input[type=number]){display:block;max-inline-size:100%;box-sizing:border-box}
+.curing-theme input[type=date]{inline-size:100%;min-inline-size:0}
+.curing-theme input[type=date]::-webkit-date-and-time-value{text-align:start}
+.curing-theme :is(.curing-presets,.tool-switch) button{max-inline-size:100%}
+.curing-theme #curing-results > div{min-inline-size:0}
+@media(max-width:400px){
+ .curing-theme .curing-date-grid{grid-template-columns:minmax(0,1fr)}
+ .curing-theme #thickness-label{min-width:0}
+ .curing-theme #thickness-badge{flex:none;margin-left:6px}
+}

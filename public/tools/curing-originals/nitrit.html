@@ -19,7 +19,7 @@
 div:has(> #regEaeuText), div:has(> #regEuText){display:none!important}
 </style>
 <link rel="stylesheet" href="../tool-theme.css">
-<link rel="stylesheet" href="./pair-theme.css?v=mobile2">
+<link rel="stylesheet" href="./pair-theme.css?v=grams4">
 <script>
 if(window.Chart){
  Chart.defaults.color='#c1bbb0';
@@ -94,31 +94,7 @@ if(window.Chart){
           </h2>
 
           <div class="space-y-4">
-            <div>
-              <label for="saltType" class="block text-xs font-semibold text-stone-600 mb-1">Тип нитритной соли (рыночный стандарт)</label>
-              <select id="saltType" class="w-full rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-800">
-                <option value="0.6_0" selected>Нитритная соль 0,6% NaNO₂ (по умолчанию · РФ/ЕАЭС/ЕС)</option>
-                <option value="0.45_0">Нитритная соль 0,45% NaNO₂ (мягкий стандарт ЕС)</option>
-                <option value="0.5_0">Нитритная соль 0,5% NaNO₂ (Nitritpökelsalz)</option>
-                <option value="0.9_0">Нитритная соль 0,9% NaNO₂ (промышленная)</option>
-                <option value="6.25_0">Prague Powder #1 / Insta Cure #1 (6,25% NaNO₂)</option>
-                <option value="6.25_4">Prague Powder #2 / Insta Cure #2 (6,25% NaNO₂ + 4% NaNO₃)</option>
-                <option value="0.5_0.5">Morton Tender Quick (0,5% NaNO₂ + 0,5% NaNO₃)</option>
-                <option value="100_0">Чистый нитрит натрия E250 (100% NaNO₂)</option>
-                <option value="custom">Своя смесь (указать % вручную)</option>
-              </select>
-            </div>
-
-            <div id="customSaltBox" class="hidden grid grid-cols-2 gap-3 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
-              <div>
-                <label for="customNo2" class="block text-xs font-medium text-stone-700 mb-1">% NaNO₂ в смеси</label>
-                <input id="customNo2" type="number" step="0.05" min="0" max="100" value="0.6" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm">
-              </div>
-              <div>
-                <label for="customNo3" class="block text-xs font-medium text-stone-700 mb-1">% NaNO₃ в смеси</label>
-                <input id="customNo3" type="number" step="0.1" min="0" max="100" value="0" class="w-full rounded-lg border border-stone-300 px-2.5 py-1.5 text-sm">
-              </div>
-            </div>
+            <p class="text-sm text-stone-600">Нитритная соль 0,6% NaNO₂</p>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -143,12 +119,11 @@ if(window.Chart){
             </div>
 
             <div>
-              <label for="dosingMode" class="block text-xs font-semibold text-stone-600 mb-1">Режим внесения нитритной соли</label>
+              <label for="dosingMode" class="block text-xs font-semibold text-stone-600 mb-1">Как задать количество соли</label>
               <select id="dosingMode" class="w-full rounded-lg border border-stone-300 bg-stone-50 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-800">
-                <option value="full" selected>100% нитритной солью (для 0,6%–0,45%)</option>
-                <option value="half">50/50 с поваренной солью</option>
-                <option value="target_ppm">По целевой дозе нитрита (мг/кг = ppm)</option>
-                <option value="manual_g">Задать массу нитритной соли вручную (г)</option>
+                <option value="full" selected>По общей солёности</option>
+                <option value="target_ppm">По дозе нитрита (мг/кг)</option>
+                <option value="manual_g">По массе соли (г)</option>
               </select>
             </div>
 
@@ -266,9 +241,9 @@ if(window.Chart){
             <div id="kpiNitriteSaltSub" class="text-xs text-stone-500 mt-0.5">20.0 г/кг сырья</div>
           </div>
           <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Поваренная соль</div>
-            <div id="kpiTableSalt" class="text-2xl font-extrabold text-stone-800 mt-1">0.0 г</div>
-            <div id="kpiTableSaltSub" class="text-xs text-stone-500 mt-0.5">Итого: 2.0% NaCl</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Итоговая солёность</div>
+            <div id="kpiSaltPct" class="text-2xl font-extrabold text-stone-800 mt-1">…</div>
+            <div id="kpiSaltPctSub" class="text-xs text-stone-500 mt-0.5">Итого: 2.0% NaCl</div>
           </div>
           <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Внесено NaNO₂</div>
@@ -276,7 +251,7 @@ if(window.Chart){
             <div id="kpiIngoingIon" class="text-xs text-stone-500 mt-0.5">80.4 мг/кг иона NO₂⁻</div>
           </div>
           <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm">
-            <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Остаток (выход)</div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Расчётный остаток</div>
             <div id="kpiResidualOut" class="text-2xl font-extrabold text-teal-800 mt-1">36.0 мг/кг</div>
             <div id="kpiResidualStored" class="text-xs text-stone-500 mt-0.5">Через 7 сут: 26.2 мг/кг</div>
           </div>
@@ -344,10 +319,10 @@ if(window.Chart){
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
             <h2 class="text-base font-bold text-stone-900 flex items-center gap-2">
               <i data-lucide="flame" class="w-4 h-4 text-red-800"></i>
-              Факторы и риск образования нитрозаминов (NDMA, NPYR, NPIP)
+              Нитрозамины: оценка по модели
             </h2>
             <span id="naRiskBadge" class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-              Низкий риск (12 / 100)
+              …
             </span>
           </div>
 
@@ -393,10 +368,6 @@ if(window.Chart){
     };
 
     const els = {
-      saltType: document.getElementById('saltType'),
-      customSaltBox: document.getElementById('customSaltBox'),
-      customNo2: document.getElementById('customNo2'),
-      customNo3: document.getElementById('customNo3'),
       meatWeight: document.getElementById('meatWeight'),
       waterPct: document.getElementById('waterPct'),
       targetSaltPct: document.getElementById('targetSaltPct'),
@@ -425,8 +396,8 @@ if(window.Chart){
       hasStarter: document.getElementById('hasStarter'),
       kpiNitriteSalt: document.getElementById('kpiNitriteSalt'),
       kpiNitriteSaltSub: document.getElementById('kpiNitriteSaltSub'),
-      kpiTableSalt: document.getElementById('kpiTableSalt'),
-      kpiTableSaltSub: document.getElementById('kpiTableSaltSub'),
+      kpiSaltPct: document.getElementById('kpiSaltPct'),
+      kpiSaltPctSub: document.getElementById('kpiSaltPctSub'),
       kpiIngoing: document.getElementById('kpiIngoing'),
       kpiIngoingIon: document.getElementById('kpiIngoingIon'),
       kpiResidualOut: document.getElementById('kpiResidualOut'),
@@ -450,18 +421,6 @@ if(window.Chart){
     };
 
     let chartInstance = null;
-
-    function getSaltComposition() {
-      const val = els.saltType.value;
-      if (val === 'custom') {
-        return {
-          no2Pct: Math.max(0, Math.min(100, parseFloat(els.customNo2.value) || 0)),
-          no3Pct: Math.max(0, Math.min(100, parseFloat(els.customNo3.value) || 0))
-        };
-      }
-      const [n2, n3] = val.split('_').map(Number);
-      return { no2Pct: n2, no3Pct: n3 };
-    }
 
     function applyPreset(name) {
       const p = PRESETS[name];
@@ -493,8 +452,7 @@ if(window.Chart){
     }
 
     function calculate() {
-      const comp = getSaltComposition();
-      els.customSaltBox.classList.toggle('hidden', els.saltType.value !== 'custom');
+      const comp = { no2Pct: 0.6, no3Pct: 0 };
 
       const meatG = Math.max(1, parseFloat(els.meatWeight.value) || 1000);
       const waterPct = Math.max(0, parseFloat(els.waterPct.value) || 0);
@@ -505,13 +463,12 @@ if(window.Chart){
 
       const mode = els.dosingMode.value;
       els.targetPpmBox.classList.toggle('hidden', mode !== 'target_ppm');
+      els.targetSaltPct.closest('div').hidden = mode !== 'full';
       els.manualGramsBox.classList.toggle('hidden', mode !== 'manual_g');
 
       let nitriteSaltG = 0;
       if (mode === 'full') {
         nitriteSaltG = totalSaltNeededG;
-      } else if (mode === 'half') {
-        nitriteSaltG = totalSaltNeededG * 0.5;
       } else if (mode === 'target_ppm') {
         const tPpm = parseFloat(els.targetPpm.value) || 120;
         els.targetPpmLabel.textContent = `${tPpm} мг/кг (ppm)`;
@@ -522,8 +479,7 @@ if(window.Chart){
       }
 
       const naclInNitriteSaltG = nitriteSaltG * Math.max(0, 1 - (comp.no2Pct + comp.no3Pct) / 100);
-      const tableSaltG = Math.max(0, totalSaltNeededG - naclInNitriteSaltG);
-      const actualTotalSaltG = naclInNitriteSaltG + tableSaltG;
+      const actualTotalSaltG = naclInNitriteSaltG;
 
       const ingoingNo2Mg = nitriteSaltG * comp.no2Pct * 10;
       const ingoingNo3Mg = nitriteSaltG * comp.no3Pct * 10;
@@ -534,7 +490,7 @@ if(window.Chart){
       // Safety guard for concentrated salts
       if (ingoingNo2Ppm > 220) {
         els.safetyAlert.classList.remove('hidden');
-        els.safetyAlertText.textContent = `Внимание! Внесение ${ingoingNo2Ppm.toFixed(0)} мг/кг NaNO₂ превышает безопасные технологические нормы (120–156 мг/кг). Для концентрированных смесей (Prague Powder #1/#2, E250) используйте режим «По целевой дозе нитрита».`;
+        els.safetyAlertText.textContent = 'Высокая расчётная закладка NaNO₂. Проверьте введённое количество соли и дозировку для вашего изделия.';
       } else {
         els.safetyAlert.classList.add('hidden');
       }
@@ -599,8 +555,8 @@ if(window.Chart){
       // Update KPI cards
       els.kpiNitriteSalt.textContent = `${nitriteSaltG.toFixed(1)} г`;
       els.kpiNitriteSaltSub.textContent = `${(nitriteSaltG / (meatG / 1000)).toFixed(1)} г/кг мяса`;
-      els.kpiTableSalt.textContent = `${tableSaltG.toFixed(1)} г`;
-      els.kpiTableSaltSub.textContent = `Готовый продукт: ${finishedSaltPct.toFixed(2)}% NaCl`;
+      els.kpiSaltPct.textContent = `${finishedSaltPct.toFixed(2)}%`;
+      els.kpiSaltPctSub.textContent = 'Расчёт на выходе · NaCl';
       els.kpiIngoing.textContent = `${ingoingNo2Ppm.toFixed(0)} мг/кг`;
       els.kpiIngoingIon.textContent = `${ingoingIonPpm.toFixed(1)} мг/кг иона NO₂⁻`;
       els.kpiResidualOut.textContent = `${residualOutPpm.toFixed(1)} мг/кг`;
@@ -740,15 +696,15 @@ if(window.Chart){
 
       let badgeClass = 'bg-emerald-100 text-emerald-800';
       let barClass = 'bg-emerald-600';
-      let label = `Низкий риск (${score} / 100)`;
+      let label = `Низкий балл (${score} / 100)`;
       if (score >= 65) {
         badgeClass = 'bg-red-100 text-red-800';
         barClass = 'bg-red-600';
-        label = `Высокий риск (${score} / 100)`;
+        label = `Высокий балл (${score} / 100)`;
       } else if (score >= 35) {
         badgeClass = 'bg-amber-100 text-amber-900';
         barClass = 'bg-amber-500';
-        label = `Умеренный риск (${score} / 100)`;
+        label = `Средний балл (${score} / 100)`;
       }
 
       els.naRiskBadge.className = `inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${badgeClass}`;
@@ -850,7 +806,6 @@ if(window.Chart){
     });
 
     els.btnReset.addEventListener('click', () => {
-      els.saltType.value = '0.6_0';
       els.meatWeight.value = 1000;
       applyPreset('boiled');
     });
