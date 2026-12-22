@@ -61,7 +61,7 @@
   </style>
 <link rel="stylesheet" href="../tool-theme.css">
 <link rel="stylesheet" href="../tool-ui.css?v=flow28">
-<link rel="stylesheet" href="./pair-theme.css?v=line11">
+<link rel="stylesheet" href="./pair-theme.css?v=scale12">
 <script defer src="../tool-swipe.js?v=unified25"></script>
 <script src="./pair-mobile.js?v=dose5" defer></script>
 </head>
@@ -352,7 +352,7 @@
         </div>
         <div>
           <h3 class="mb-1 text-sm font-bold text-slate-900">3. Нитритная соль и безопасность</h3>
-          <p>Внесение нитрита рассчитывается по массе мяса. Ориентир 120 мг NaNO₂/кг соответствует 80 мг иона NO₂⁻/кг продукта для большинства мясных изделий в ЕС. При мокром посоле учитывается вся закладка. Пропорцию солей применяйте по проверенной рецептуре.</p>
+          <p>Внесение нитрита рассчитывается по массе мяса. 120 мг NaNO₂/кг мяса используется как расчётный ориентир, не норматив безопасности. При мокром посоле учитывается вся закладка. Пропорцию солей применяйте по проверенной рецептуре.</p>
         </div>
         <div>
           <h3 class="mb-1 text-sm font-bold text-slate-900">4. Расчёт рассола</h3>
@@ -605,7 +605,7 @@
 
       function updateNitriteCheck(hasSalt, ppm, totalSaltG, meatKg) {
         const fmt = n => n.toLocaleString('ru-RU', {maximumFractionDigits: 2});
-        const target = 80 * 69 / 46; // EU limit expressed as NO2 ion converted to NaNO2; meat-only planning benchmark
+        const target = 120; // planning benchmark, mg NaNO2 per kg meat; not a statutory limit
         const status = el('check-status');
         const mix = el('check-mix');
         el('check-added').textContent = hasSalt ? fmt(ppm) + ' мг/кг мяса' : '…';
