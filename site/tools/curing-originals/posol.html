@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script>
     tailwind.config = {
@@ -62,14 +61,8 @@
   </style>
 <link rel="stylesheet" href="../tool-theme.css">
 <link rel="stylesheet" href="../tool-ui.css?v=flow28">
-<link rel="stylesheet" href="./pair-theme.css?v=ruler6">
+<link rel="stylesheet" href="./pair-theme.css?v=visible7">
 <script defer src="../tool-swipe.js?v=unified25"></script>
-<script>
-if(window.Chart){
- Chart.defaults.color='#c1bbb0';
- Chart.defaults.borderColor='rgba(245,237,224,.16)';
-}
-</script>
 <script src="./pair-mobile.js?v=dose5" defer></script>
 </head>
 <body class="tool-page curing-theme min-h-screen antialiased">
@@ -81,7 +74,7 @@ if(window.Chart){
   </div>
 
   <!-- Header -->
-  <header class="border-b border-slate-200 bg-white/90 backdrop-blur sticky top-0 z-30">
+  <header class="border-b border-slate-200 bg-white/90 backdrop-blur relative">
     <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
       <div class="flex items-center gap-3 min-w-0">
         <div class="curing-header-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
@@ -89,13 +82,12 @@ if(window.Chart){
         </div>
         <div class="min-w-0">
           <h1 class="truncate text-base font-bold text-slate-900 sm:text-lg">Посол мяса и колбас</h1>
-          <p class="truncate text-xs text-slate-500">Равновесный расчёт: сухой, мокрый, шприцевание и сроки выдержки</p>
+          <p class="truncate text-xs text-slate-500">Сухой, мокрый посол, шприцевание</p>
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-guide" aria-label="Шпаргалка" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+        <button id="btn-guide" aria-label="Справочник" title="Справочник" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
           <i data-lucide="book-open" class="h-4 w-4 text-brand-600"></i>
-          <span class="hidden sm:inline">Шпаргалка</span>
         </button>
         <button id="btn-copy" aria-label="Копировать расчёт" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">
           <i data-lucide="copy" class="h-4 w-4"></i>
@@ -172,13 +164,9 @@ if(window.Chart){
           </div>
 
           <div class="mb-4">
-            <div id="salt-dose-switch" class="tool-switch mb-3 w-full" role="group" aria-label="Как указать дозу соли">
-              <button type="button" data-salt-dose="batch" aria-pressed="true">На всю партию</button>
-              <button type="button" data-salt-dose="perKg" aria-pressed="false">На 1 кг мяса</button>
-            </div>
-            <label id="salt-grams-label" for="salt-grams" class="mb-1.5 block text-xs font-semibold text-slate-700">Соль, г на всю партию</label>
+            <label id="salt-grams-label" for="salt-grams" class="mb-1.5 block text-xs font-semibold text-slate-700">Норма соли, г/кг мяса</label>
             <input id="salt-grams" aria-describedby="salt-grams-hint" type="number" inputmode="decimal" min="0" step="any" placeholder="Введите граммы" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base font-semibold" />
-            <p id="salt-grams-hint" class="mt-1 text-xs text-slate-500">Доза не меняется при изменении веса мяса.</p>
+            <p id="salt-grams-hint" class="mt-1 text-xs text-slate-500">На 1 кг мясного сырья.</p>
             <p class="mt-2 text-xs font-semibold text-slate-700">Всего соли: <output id="salt-batch-result" for="salt-grams meat-weight">…</output></p>
           </div>
 
@@ -201,15 +189,12 @@ if(window.Chart){
           <!-- Sugar & Ascorbate -->
           <div class="mb-4 grid grid-cols-2 gap-3">
             <div>
-              <label for="sugar-grams" class="mb-1.5 block text-xs font-semibold text-slate-700">Сахар / декстроза (г)</label>
+              <label for="sugar-grams" class="mb-1.5 block text-xs font-semibold text-slate-700">Сахар / декстроза, г/кг</label>
               <input id="sugar-grams" type="number" inputmode="decimal" min="0" step="any" placeholder="0" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-900 focus:border-brand-600 focus:outline-none" />
             </div>
             <div>
-              <label for="ascorbate-toggle" class="mb-1.5 block text-xs font-semibold text-slate-700">Аскорбат натрия</label>
-              <select id="ascorbate-toggle" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-900 focus:border-brand-600 focus:outline-none">
-                <option value="0">Без аскорбата</option>
-                <option value="0.05" selected>0.5 г/кг (0.05%)</option>
-              </select>
+              <label for="ascorbate-toggle" class="mb-1.5 block text-xs font-semibold text-slate-700">Аскорбат натрия, г/кг</label>
+              <input id="ascorbate-toggle" type="number" inputmode="decimal" min="0" step="any" value="0.5" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold" />
             </div>
           </div>
 
@@ -230,7 +215,7 @@ if(window.Chart){
               <span id="wet-water-badge" class="rounded-md bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-700">45%</span>
             </div>
             <input id="wet-water-pct" type="range" min="25" max="100" step="5" value="45" class="range-accent w-full cursor-pointer" />
-            <p class="text-[11px] text-slate-500">Обычно 40–50% достаточно, чтобы полностью покрыть мясо в узкой ёмкости. Соль рассчитывается на сумму «мясо + вода» (равновесный посол).</p>
+            <p class="text-[11px] text-slate-500">Обычно 40–50% достаточно, чтобы полностью покрыть мясо в узкой ёмкости. Дозировка соли рассчитывается по весу мяса, вода влияет на крепость рассола.</p>
           </div>
 
           <!-- INJECTION: Injection % + Cover brine -->
@@ -368,18 +353,25 @@ if(window.Chart){
           </div>
         </div>
 
-        <!-- Comparison Chart: Duration by Method -->
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div class="mb-3 flex items-center justify-between">
-            <div>
-              <h3 class="text-sm font-bold text-slate-900">Сравнение длительности посола для вашего куска</h3>
-              <p class="text-xs text-slate-500">Оценка срока выдержки при текущей толщине и температуре (в днях)</p>
-            </div>
+        <!-- Nitrite check -->
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-label="Контроль нитрита натрия">
+          <h3 class="text-sm font-bold text-slate-900">Контроль нитрита натрия</h3>
+          <div class="mt-3 rounded-xl bg-slate-50 p-3">
+            <div class="text-xs text-slate-500">Внесено NaNO₂ на 1 кг мяса</div>
+            <output id="check-added" class="block mt-1 text-xl font-bold text-brand-600">…</output>
+            <div class="mt-2 text-xs text-slate-500">Норма остатка в готовом мясном изделии: не более 50 мг/кг.</div>
+            <label for="check-residual" class="mt-3 mb-1 block text-xs font-semibold">Остаток по анализу, мг/кг (если известен)</label>
+            <input id="check-residual" type="number" min="0" step="any" inputmode="decimal" placeholder="Нет данных" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            <output id="check-status" aria-live="polite" class="mt-2 block text-sm font-semibold">Без анализа превышение остатка не определить.</output>
           </div>
-          <div class="relative h-56 w-full">
-            <canvas id="durationChart"></canvas>
+          <div class="mt-3">
+            <label for="check-target" class="mb-1 block text-xs font-semibold">Допустимая закладка по технологии, мг/кг мяса</label>
+            <input id="check-target" type="number" min="0" step="any" inputmode="decimal" placeholder="Укажите норму для изделия" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
+            <p id="check-mix" class="mt-2 text-sm text-slate-700" aria-live="polite">При превышении заданной закладки покажем пропорцию солей.</p>
+            <p class="mt-2 text-xs text-slate-500">Состав пересчитывается до посола по утверждённой рецептуре. Предельный остаток 50 мг/кг не является нормой внесения. Снижение нитрита без проверки технологии может нарушить микробиологическую безопасность.</p>
+            <p class="mt-2 text-xs text-slate-500">ТР ТС 029/2012, приложение 8.</p>
           </div>
-        </div>
+        </section>
 
       </div>
     </div>
@@ -401,15 +393,15 @@ if(window.Chart){
         </div>
         <div>
           <h3 class="mb-1 text-sm font-bold text-slate-900">2. Масса соли</h3>
-          <p>Возьмите количество соли в граммах из рецепта вашего изделия. Поле задаёт фактическую закладку, а не норму.</p>
+          <p>Введите норму соли и добавок в граммах на килограмм мяса.</p>
         </div>
         <div>
           <h3 class="mb-1 text-sm font-bold text-slate-900">3. Нитритная соль и безопасность</h3>
-          <p>Введите массу соли на всю партию и выберите её состав. Показатель NaNO₂ отражает внесение, а не остаток в продукте.</p>
+          <p>Введите норму соли на килограмм мяса и выберите её состав. Показатель NaNO₂ отражает внесение, а не остаток в продукте.</p>
         </div>
         <div>
-          <h3 class="mb-1 text-sm font-bold text-slate-900">4. Равновесный принцип</h3>
-          <p>Количество соли задаётся на всю партию. Концентрация рассола рассчитывается отдельно по массе соли и воды.</p>
+          <h3 class="mb-1 text-sm font-bold text-slate-900">4. Расчёт рассола</h3>
+          <p>Закладка соли определяется нормой на килограмм мяса. Концентрация рассола рассчитывается отдельно по массе соли и воды.</p>
         </div>
       </div>
     </div>
@@ -422,9 +414,7 @@ if(window.Chart){
         unit: 'kg',    // 'kg' | 'g'
         weight: 2.0,
         saltType: 'nitrite',
-        saltDoseMode: 'batch',
         customNitritePct: 70,
-        ascorbatePct: 0.05,
         dryForm: 'piece', // 'piece' | 'pieces'
         wetWaterPct: 45,
         injPct: 15,
@@ -437,15 +427,12 @@ if(window.Chart){
         startDate: new Date().toISOString().split('T')[0],
       };
 
-      let chartInstance = null;
 
       // DOM elements
       const el = (id) => document.getElementById(id);
       const meatWeightInput = el('meat-weight');
       const unitLabel = el('unit-label');
       const saltGramsInput = el('salt-grams');
-      const saltDoseButtons = Array.from(el('salt-dose-switch').querySelectorAll('button'));
-      const saltDoseValues = {batch: '', perKg: ''};
       const sugarGramsInput = el('sugar-grams');
       const saltTypeSelect = el('salt-type');
       const customNitriteInput = el('custom-nitrite-pct');
@@ -517,21 +504,14 @@ if(window.Chart){
         return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
       }
 
-      function syncSaltDoseMode() {
-        const perKg = state.saltDoseMode === 'perKg';
-        saltDoseButtons.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.saltDose === state.saltDoseMode)));
-        el('salt-grams-label').textContent = perKg ? 'Соль, г на 1 кг мяса' : 'Соль, г на всю партию';
-        el('salt-grams-hint').textContent = perKg ? 'Доза умножается на вес мяса. Вода в дозу не входит.' : 'Доза не меняется при изменении веса мяса.';
-      }
-
       function calculate() {
         const meatG = getMeatGrams();
         const enteredSalt = saltGramsInput.valueAsNumber;
-        const batchSalt = enteredSalt * (state.saltDoseMode === 'perKg' ? meatG / 1000 : 1);
+        const batchSalt = enteredSalt * meatG / 1000;
         const hasSalt = Number.isFinite(batchSalt) && batchSalt > 0 && Number.isFinite(meatG) && meatG > 0;
-        const sugarG = Math.max(0, sugarGramsInput.valueAsNumber || 0);
+        const sugarG = Math.max(0, sugarGramsInput.valueAsNumber || 0) * meatG / 1000;
         const share = state.saltType === 'regular' ? 0 : state.saltType === 'custom' ? state.customNitritePct / 100 : 1;
-        const ascPct = parseFloat(ascorbateSelect.value) || 0;
+        const ascDose = Math.max(0, ascorbateSelect.valueAsNumber || 0);
 
         let injWaterG = 0;
         let coverWaterG = 0;
@@ -551,7 +531,7 @@ if(window.Chart){
         const totalSaltG = hasSalt ? batchSalt : 0;
         const nitriteSaltG = totalSaltG * share;
         const regularSaltG = totalSaltG - nitriteSaltG;
-        const ascorbateG = meatG * (ascPct / 100);
+        const ascorbateG = meatG * ascDose / 1000;
         const totalMassG = systemBaseG + totalSaltG + sugarG + ascorbateG;
 
         // Nitrite ppm relative to meat weight (standard regulatory check)
@@ -600,7 +580,7 @@ if(window.Chart){
         el('res-days').textContent = durationLabel;
         el('res-ready-date').textContent = readyLabel;
 
-        el('res-sugar').textContent = `${sugarG.toFixed(1)} г`;
+        el('res-sugar').textContent = `${sugarG.toFixed(2)} г`;
         el('res-ascorbate').textContent = `${ascorbateG.toFixed(2)} г`;
         el('res-total-mass').textContent = hasSalt ? `${Math.round(totalMassG)} г` : '…';
 
@@ -609,9 +589,7 @@ if(window.Chart){
         el('nitrite-ppm').textContent = hasSalt ? `Внесено NaNO₂: ${Math.round(ppm)} мг/кг мяса` : 'Укажите массу мяса и соли';
 
         const warnings = [];
-        if (hasSalt && ppm > 150) {
-          warnings.push('Высокая расчётная закладка нитрита. Проверьте дозировку для вашего изделия.');
-        }
+
         if (state.method !== 'dry' && brineConc > 24) {
           warnings.push('Высокая концентрация рассола. Проверьте введённую массу соли и количество воды.');
         }
@@ -630,8 +608,7 @@ if(window.Chart){
           injMinH: dur.injMinH, injMaxH: dur.injMaxH
         });
 
-        // Chart
-        updateChart(dur);
+        updateNitriteCheck(hasSalt, ppm, totalSaltG, meatKg);
       }
 
       function renderSteps(d) {
@@ -647,22 +624,22 @@ if(window.Chart){
         ].filter(Boolean).join(' + ');
 
         if (state.method === 'dry') {
-          steps.push(`1. Смешайте ${saltText}${d.sugarG > 0 ? `, сахар (${d.sugarG.toFixed(1)} г)` : ''}${d.ascorbateG > 0 ? ` и аскорбат (${d.ascorbateG.toFixed(2)} г)` : ''}.`);
+          steps.push(`1. Смешайте ${saltText}${d.sugarG > 0 ? `, сахар (${d.sugarG.toFixed(2)} г)` : ''}${d.ascorbateG > 0 ? ` и аскорбат (${d.ascorbateG.toFixed(2)} г)` : ''}.`);
           if (state.dryForm === 'pieces') {
             steps.push(`2. Равномерно распределите посолочную смесь по кусочкам (${Math.round(d.meatG)} г).`);
             steps.push(d.minDays === null
               ? '3. Для кусочков меньше 3 см авторский ориентир не задан.'
-              : `3. Авторский ориентир: <strong>${d.minDays} сут.</strong> для кусочков до ${state.thicknessCm} см. Это срок для планирования, не критерий безопасности.`);
+              : `3. Авторский ориентир: <strong>${d.minDays} сут.</strong> для кусочков до ${state.thicknessCm} см. Ежедневно переворачивайте и массируйте мясо. Это срок для планирования, не критерий безопасности.`);
           } else {
             steps.push(`2. Натрите кусок (${Math.round(d.meatG)} г) со всех сторон, поместите в вакуум-пакет или плотный контейнер вместе с остатками соли.`);
-            steps.push(`3. Выдержите при +${state.tempC} °C <strong>${d.minDays}–${d.maxDays} суток</strong> (ориентир готовности: ${addDays(state.startDate, d.minDays)}), переворачивая каждые 2–3 дня.`);
+            steps.push(`3. Выдержите при +${state.tempC} °C <strong>${d.minDays}–${d.maxDays} суток</strong> (ориентир готовности: ${addDays(state.startDate, d.minDays)}), ежедневно переворачивая и массируя мясо.`);
           }
         } else if (state.method === 'wet') {
-          steps.push(`1. Полностью растворите ${saltText}${d.sugarG > 0 ? ` и сахар (${d.sugarG.toFixed(1)} г)` : ''} в <strong>${Math.round(d.totalWaterG)} мл</strong> холодной кипячёной воды (+2…+4 °C).`);
+          steps.push(`1. Полностью растворите ${saltText}${d.sugarG > 0 ? `, сахар (${d.sugarG.toFixed(2)} г)` : ''}${d.ascorbateG > 0 ? ` и аскорбат (${d.ascorbateG.toFixed(2)} г)` : ''} в <strong>${Math.round(d.totalWaterG)} мл</strong> холодной кипячёной воды (+2…+4 °C).`);
           steps.push(`2. Погрузите мясо (${Math.round(d.meatG)} г) в рассол (крепость ${d.brineConc.toFixed(1)}%) так, чтобы оно было полностью покрыто (при необходимости используйте гнёт).`);
           steps.push(`3. Выдержите при +${state.tempC} °C <strong>${d.minDays}–${d.maxDays} суток</strong> (до ${addDays(state.startDate, d.maxDays)}). После посола обсушите поверхность перед термообработкой.`);
         } else {
-          steps.push(`1. Приготовьте единый холодный рассол: растворите ${saltText}${d.sugarG > 0 ? `, сахар (${d.sugarG.toFixed(1)} г)` : ''}${d.ascorbateG > 0 ? ` и аскорбат (${d.ascorbateG.toFixed(2)} г)` : ''} в <strong>${Math.round(d.totalWaterG)} мл</strong> ледяной воды.`);
+          steps.push(`1. Приготовьте единый холодный рассол: растворите ${saltText}${d.sugarG > 0 ? `, сахар (${d.sugarG.toFixed(2)} г)` : ''}${d.ascorbateG > 0 ? ` и аскорбат (${d.ascorbateG.toFixed(2)} г)` : ''} в <strong>${Math.round(d.totalWaterG)} мл</strong> ледяной воды.`);
           steps.push(`2. Наберите в шприц <strong>${Math.round(d.injWaterG)} мл</strong> рассола и равномерно нашприцуйте кусок (${Math.round(d.meatG)} г) с шагом проколов 2–3 см вглубь волокон.`);
           if (state.injMode === 'brine') {
             steps.push(`3. Поместите нашприцованное мясо в ёмкость и залейте оставшимся рассолом (<strong>${Math.round(d.coverWaterG)} мл</strong>).`);
@@ -675,60 +652,29 @@ if(window.Chart){
         el('steps-list').innerHTML = steps.map(s => `<li class="rounded-xl bg-slate-50 px-3.5 py-2.5 border border-slate-100">${s}</li>`).join('');
       }
 
-      function updateChart(dur) {
-        if (!window.Chart) return;
-        const ctx = el('durationChart').getContext('2d');
-        const dataVals = [dur.dryMax, dur.wetMax, dur.injMax];
-        const bgColors = [
-          state.method === 'dry' ? '#a92c29' : '#cbd5e1',
-          state.method === 'wet' ? '#0284c7' : '#cbd5e1',
-          state.method === 'injection' ? '#059669' : '#cbd5e1',
-        ];
-
-        if (chartInstance) {
-          chartInstance.data.datasets[0].data = dataVals;
-          chartInstance.data.datasets[0].backgroundColor = bgColors;
-          chartInstance.update();
-          return;
+      function updateNitriteCheck(hasSalt, ppm, totalSaltG, meatKg) {
+        const fmt = n => n.toLocaleString('ru-RU', {maximumFractionDigits: 2});
+        el('check-added').textContent = hasSalt ? fmt(ppm) + ' мг/кг' : '…';
+        const residual = el('check-residual').valueAsNumber;
+        const status = el('check-status');
+        status.textContent = !Number.isFinite(residual) || residual < 0
+          ? 'Без анализа превышение остатка не определить.'
+          : residual > 50 ? 'Превышение остатка: +' + fmt(residual - 50) + ' мг/кг. Партию необходимо проверить.'
+          : 'Измеренный остаток: в пределах нормы по NaNO₂.';
+        status.style.color = Number.isFinite(residual) && residual > 50 ? '#ffc0b6' : 'var(--c-text)';
+        const target = el('check-target').valueAsNumber;
+        const mix = el('check-mix');
+        if (!hasSalt || !Number.isFinite(target) || target <= 0) {
+          mix.textContent = 'При превышении заданной технологической дозы покажем пропорцию солей.';
+        } else if (ppm <= target) {
+          mix.textContent = 'Внесение не превышает указанную технологическую дозу. Пропорцию менять не требуется по этому показателю.';
+        } else {
+          // round the nitrite mass down; preserve the total salt mass.
+          const nitrite = Math.floor(Math.min(totalSaltG, target * meatKg / 6) * 100) / 100;
+          const regular = totalSaltG - nitrite;
+          const pct = nitrite / totalSaltG * 100;
+          mix.textContent = 'Расчёт при заданной дозе: нитритная соль ' + fmt(nitrite) + ' г (' + fmt(pct) + '%), поваренная ' + fmt(regular) + ' г (' + fmt(100 - pct) + '%). Всего соли ' + fmt(totalSaltG) + ' г.';
         }
-
-        chartInstance = new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: ['Сухой посол', 'Мокрый посол', 'Шприцевание'],
-            datasets: [{
-              label: 'Рекомендуемый срок (дней)',
-              data: dataVals,
-              backgroundColor: bgColors,
-              borderRadius: 8,
-              barPercentage: 0.55,
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            indexAxis: 'y',
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                callbacks: {
-                  label: (ctx) => ` ${ctx.parsed.x} дн.`
-                }
-              }
-            },
-            scales: {
-              x: {
-                beginAtZero: true,
-                title: { display: true, text: 'Дней при +' + state.tempC + ' °C', font: { size: 11 } },
-                grid: { color: '#f1f5f9' }
-              },
-              y: {
-                grid: { display: false },
-                ticks: { font: { weight: '600', size: 12 } }
-              }
-            }
-          }
-        });
       }
 
       function syncMethodUI() {
@@ -791,15 +737,8 @@ if(window.Chart){
 
       meatWeightInput.addEventListener('input', calculate);
       saltGramsInput.addEventListener('input', calculate);
-      saltDoseButtons.forEach(btn => btn.addEventListener('click', () => {
-        const next = btn.dataset.saltDose;
-        if (next === state.saltDoseMode) return;
-        saltDoseValues[state.saltDoseMode] = saltGramsInput.value;
-        state.saltDoseMode = next;
-        saltGramsInput.value = saltDoseValues[next];
-        syncSaltDoseMode();
-        calculate();
-      }));
+      el('check-residual').addEventListener('input', calculate);
+      el('check-target').addEventListener('input', calculate);
 
       sugarGramsInput.addEventListener('input', calculate);
       function syncSaltType() {
@@ -818,7 +757,7 @@ if(window.Chart){
         syncSaltType();
         calculate();
       });
-      ascorbateSelect.addEventListener('change', calculate);
+      ascorbateSelect.addEventListener('input', calculate);
 
       document.querySelectorAll('.dryform-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -874,9 +813,6 @@ if(window.Chart){
 
       tempSelect.addEventListener('change', () => {
         state.tempC = parseInt(tempSelect.value, 10);
-        if (chartInstance) {
-          chartInstance.options.scales.x.title.text = 'Дней при +' + state.tempC + ' °C';
-        }
         calculate();
       });
 
@@ -955,15 +891,14 @@ if(window.Chart){
         meatWeightInput.step = '0.1';
         meatWeightInput.min = '0.1';
         syncUnitSwitch();
-        saltDoseValues.batch = saltDoseValues.perKg = '';
-        state.saltDoseMode = 'batch';
         saltGramsInput.value = '';
-        syncSaltDoseMode();
         sugarGramsInput.value = '';
+        el('check-residual').value = '';
+        el('check-target').value = '';
         state.saltType = saltTypeSelect.value = 'nitrite';
         state.customNitritePct = customNitriteInput.value = 70;
         syncSaltType();
-        ascorbateSelect.value = '0.05';
+        ascorbateSelect.value = '0.5';
         state.dryForm = 'piece';
         state.thicknessCm = 6;
         thicknessInput.value = 6;
