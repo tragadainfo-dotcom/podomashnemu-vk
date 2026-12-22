@@ -61,7 +61,7 @@
   </style>
 <link rel="stylesheet" href="../tool-theme.css">
 <link rel="stylesheet" href="../tool-ui.css?v=flow28">
-<link rel="stylesheet" href="./pair-theme.css?v=visible7">
+<link rel="stylesheet" href="./pair-theme.css?v=guide9">
 <script defer src="../tool-swipe.js?v=unified25"></script>
 <script src="./pair-mobile.js?v=dose5" defer></script>
 </head>
@@ -73,6 +73,14 @@
     <span id="toast-msg">Скопировано</span>
   </div>
 
+
+  <div class="posol-guide-toolbar">
+    <div class="journal-actions flex items-center gap-2">
+      <button id="btn-guide" type="button" aria-label="Справочник" title="Справочник" class="tool-action inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 transition">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
 
   <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
     <section class="curing-mobile-overview" aria-label="Краткий результат">
@@ -120,15 +128,10 @@
       <!-- Left: Inputs -->
       <div class="space-y-5 lg:col-span-5">
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div class="mb-4 flex items-center justify-between gap-2">
-            <h2 class="flex items-center gap-2 min-w-0 text-base font-bold text-slate-900">
-              <i data-lucide="sliders-horizontal" class="h-4 w-4 shrink-0 text-brand-600"></i>
-              Параметры сырья и рецепта
-            </h2>
-            <button id="btn-guide" aria-label="Справочник" title="Справочник" type="button" class="inline-flex items-center justify-center shrink-0 w-11 h-11 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
-          <i data-lucide="book-open" class="h-4 w-4 text-brand-600"></i>
-        </button>
-          </div>
+          <h2 class="mb-4 flex items-center gap-2 text-base font-bold text-slate-900">
+            <i data-lucide="sliders-horizontal" class="h-4 w-4 text-brand-600"></i>
+            Параметры сырья и рецепта
+          </h2>
 
           <div class="mb-4">
             <label id="salt-grams-label" for="salt-grams" class="mb-1.5 block text-xs font-semibold text-slate-700">Норма соли, г/кг мяса</label>
@@ -365,15 +368,18 @@
   </main>
 
   <!-- Guide Modal -->
-  <div id="guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
-    <div class="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl">
-      <div class="mb-4 flex items-center justify-between border-b border-slate-100 pb-3">
-        <h2 class="text-lg font-bold text-slate-900">Шпаргалка технолога по посолу</h2>
-        <button id="btn-close-guide" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-900/50 backdrop-blur-xs p-4" role="dialog" aria-modal="true" aria-labelledby="posol-guide-title">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-xl border border-stone-200">
+      <div class="px-5 py-4 border-b border-stone-100 flex items-center justify-between sticky top-0 bg-white z-10">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="book-open" class="w-5 h-5 shrink-0 text-rose-700"></i>
+          <h3 id="posol-guide-title" class="text-lg font-bold text-stone-900">Справочник по посолу</h3>
+        </div>
+        <button id="btn-close-guide" type="button" aria-label="Закрыть справочник" class="close-modal p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100" data-target="guide-modal">
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
       </div>
-      <div class="space-y-4 text-xs leading-relaxed text-slate-700">
+      <div class="p-5 space-y-4 text-sm text-stone-700">
         <div>
           <h3 class="mb-1 text-sm font-bold text-slate-900">1. Температурный режим</h3>
           <p>Оптимальная температура посола — <strong>+2…+4 °C</strong>. При температуре выше +6 °C резко возрастает риск развития нежелательной микрофлоры и закисания рассола, особенно при шприцевании.</p>

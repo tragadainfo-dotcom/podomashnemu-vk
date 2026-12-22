@@ -146,7 +146,16 @@ body.curing-theme>header>div{display:flex;align-items:center;justify-content:spa
  box-sizing:border-box;width:38px;height:32px;border:2px solid #fff1b8;border-radius:8px;background-color:#ffc64f;
 }
 .curing-theme :is(#thickness-badge,#custom-nitrite-val){color:#ffc64f!important;font-size:15px;font-weight:800;flex:none}
-.curing-theme #btn-guide{width:44px;min-width:44px;min-height:44px;padding:0;justify-content:center}
+.curing-theme .posol-guide-toolbar{
+ width:min(100%,var(--ui-max));margin-inline:auto;padding:12px var(--ui-gutter) 0;
+}
+.curing-theme .posol-guide-toolbar .journal-actions{width:100%;justify-content:space-between}
+.curing-theme .posol-guide-toolbar #btn-guide{min-height:44px;min-width:44px;justify-content:center;padding:7px 12px;background:var(--ui-track)!important;color:var(--ui-text)!important;border:1px solid var(--ui-border)!important}
+.curing-theme #guide-modal{background-color:rgba(0,0,0,.65)!important}
+.curing-theme #guide-modal .border-stone-100{border-color:var(--c-line)!important}
+.curing-theme #guide-modal .text-rose-700{color:var(--c-gold)!important}
+.curing-theme .posol-guide-toolbar + main{padding-top:12px}
+
 @media(forced-colors:active){
  .curing-theme input[type=range]{appearance:auto;-webkit-appearance:auto;cursor:auto}
 }
