@@ -73,29 +73,6 @@
     <span id="toast-msg">Скопировано</span>
   </div>
 
-  <!-- Header -->
-  <header class="border-b border-slate-200 bg-white/90 backdrop-blur relative">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="curing-header-icon flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-          <i data-lucide="scale" class="h-5 w-5"></i>
-        </div>
-        <div class="min-w-0">
-          <h1 class="truncate text-base font-bold text-slate-900 sm:text-lg">Посол мяса и колбас</h1>
-          <p class="truncate text-xs text-slate-500">Сухой, мокрый посол, шприцевание</p>
-        </div>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btn-guide" aria-label="Справочник" title="Справочник" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
-          <i data-lucide="book-open" class="h-4 w-4 text-brand-600"></i>
-        </button>
-        <button id="btn-copy" aria-label="Копировать расчёт" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">
-          <i data-lucide="copy" class="h-4 w-4"></i>
-          <span class="hidden sm:inline">Копировать расчёт</span>
-        </button>
-      </div>
-    </div>
-  </header>
 
   <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
     <section class="curing-mobile-overview" aria-label="Краткий результат">
@@ -143,24 +120,14 @@
       <!-- Left: Inputs -->
       <div class="space-y-5 lg:col-span-5">
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h2 class="mb-4 flex items-center gap-2 text-base font-bold text-slate-900">
-            <i data-lucide="sliders-horizontal" class="h-4 w-4 text-brand-600"></i>
-            Параметры сырья и рецепта
-          </h2>
-
-          <!-- Meat Weight -->
-          <div class="mb-4">
-            <div class="mb-1.5 flex items-center justify-between">
-              <label for="meat-weight" class="text-xs font-semibold text-slate-700">Вес мясного сырья</label>
-              <div class="tool-switch tool-switch-compact curing-unit-switch" role="group" aria-label="Единицы массы">
-                <button type="button" data-unit="kg" aria-pressed="true" class="unit-btn rounded-md bg-white px-2 py-0.5 font-semibold text-slate-900 shadow-sm">кг</button>
-                <button type="button" data-unit="g" aria-pressed="false" class="unit-btn rounded-md px-2 py-0.5 font-medium text-slate-500">г</button>
-              </div>
-            </div>
-            <div class="relative">
-              <input id="meat-weight" type="number" min="0.1" step="0.1" value="2.0" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-12 text-base font-semibold text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
-              <span id="unit-label" class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">кг</span>
-            </div>
+          <div class="mb-4 flex items-center justify-between gap-2">
+            <h2 class="flex items-center gap-2 min-w-0 text-base font-bold text-slate-900">
+              <i data-lucide="sliders-horizontal" class="h-4 w-4 shrink-0 text-brand-600"></i>
+              Параметры сырья и рецепта
+            </h2>
+            <button id="btn-guide" aria-label="Справочник" title="Справочник" type="button" class="inline-flex items-center justify-center shrink-0 w-11 h-11 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+          <i data-lucide="book-open" class="h-4 w-4 text-brand-600"></i>
+        </button>
           </div>
 
           <div class="mb-4">
@@ -195,6 +162,21 @@
             <div>
               <label for="ascorbate-toggle" class="mb-1.5 block text-xs font-semibold text-slate-700">Аскорбат натрия, г/кг</label>
               <input id="ascorbate-toggle" type="number" inputmode="decimal" min="0" step="any" value="0.5" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold" />
+            </div>
+          </div>
+
+          <!-- Meat Weight -->
+          <div class="mb-4">
+            <div class="mb-1.5 flex items-center justify-between">
+              <label for="meat-weight" class="text-xs font-semibold text-slate-700">Вес мясного сырья</label>
+              <div class="tool-switch tool-switch-compact curing-unit-switch" role="group" aria-label="Единицы массы">
+                <button type="button" data-unit="kg" aria-pressed="true" class="unit-btn rounded-md bg-white px-2 py-0.5 font-semibold text-slate-900 shadow-sm">кг</button>
+                <button type="button" data-unit="g" aria-pressed="false" class="unit-btn rounded-md px-2 py-0.5 font-medium text-slate-500">г</button>
+              </div>
+            </div>
+            <div class="relative">
+              <input id="meat-weight" type="number" min="0.1" step="0.1" value="2.0" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-12 text-base font-semibold text-slate-900 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500/20" />
+              <span id="unit-label" class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400">кг</span>
             </div>
           </div>
 
@@ -348,7 +330,12 @@
           <!-- Step-by-step Instructions -->
           <div class="mt-4">
             <p class="mb-2 text-xs text-slate-500">Расчётный срок для планирования, не критерий безопасности.</p>
-            <h3 class="mb-2.5 text-sm font-bold text-slate-900">Порядок действий и график посола</h3>
+            <div class="mb-2.5 flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900">Порядок действий и график посола</h3>
+              <button id="btn-copy" aria-label="Копировать расчёт" title="Копировать расчёт" type="button" class="inline-flex items-center justify-center shrink-0 w-11 h-11 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 transition">
+          <i data-lucide="copy" class="h-4 w-4"></i>
+        </button>
+            </div>
             <ol id="steps-list" class="space-y-2 text-xs leading-relaxed text-slate-700"></ol>
           </div>
         </div>
