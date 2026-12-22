@@ -83,29 +83,6 @@
   </div>
 
   <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-    <section class="curing-mobile-overview" aria-label="Краткий результат">
-      <div class="curing-overview-top"><strong>Оценка</strong><a href="#curing-results">Весь расчёт ↓</a></div>
-      <dl class="curing-overview-values">
-        <div><dt>Ориентир посола</dt><dd data-mirror="res-days">…</dd></div>
-        <div><dt>Нитритная соль</dt><dd data-mirror="res-nitrite">…</dd></div>
-      </dl>
-    </section>
-    <!-- Quick Presets -->
-    <section class="mb-6 curing-presets">
-      <div class="mb-2 flex items-center justify-between">
-        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Быстрые пресеты изделий</span>
-        <button id="btn-reset" type="button" class="text-xs font-medium text-brand-600 hover:underline">Сбросить</button>
-      </div>
-      <button type="button" class="curing-preset-toggle" aria-expanded="false" aria-controls="presets-container">Шаблоны изделий</button>
-      <div class="flex flex-wrap gap-2" id="presets-container">
-        <button type="button" data-preset="ham" class="preset-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-500 hover:text-brand-600 transition">Ветчина / Карбонад (шприцевание)</button>
-        <button type="button" data-preset="cooked" class="preset-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-500 hover:text-brand-600 transition">Мясо кусочками (сухой посол)</button>
-        <button type="button" data-preset="dry_cured" class="preset-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-500 hover:text-brand-600 transition">Сыровял цельномышечный</button>
-        <button type="button" data-preset="bacon" class="preset-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-500 hover:text-brand-600 transition">Грудинка / Бекон (мокрый)</button>
-        <button type="button" data-preset="knuckle" class="preset-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-brand-500 hover:text-brand-600 transition">Рулька на кости (шприцевание + рассол)</button>
-      </div>
-    </section>
-
     <!-- Method Tabs -->
     <section class="mb-6 tool-switch tool-switch-compact" role="group" aria-label="Способ посола">
       <button type="button" data-method="dry" aria-pressed="true" class="method-tab tab-active flex items-center justify-center gap-2 rounded-xl px-3 py-3 text-xs font-bold transition sm:text-sm">
@@ -155,6 +132,15 @@
             </div>
             <input id="custom-nitrite-pct" type="range" min="10" max="90" step="5" value="70" class="w-full" />
           </div>
+
+          <section class="mb-4 rounded-xl bg-slate-50 p-3" aria-label="Контроль внесения нитрита натрия">
+            <div class="text-xs font-semibold text-slate-700">Внесение нитрита натрия</div>
+            <output id="check-added" class="mt-1 block text-xl font-bold text-brand-600">…</output>
+            <p class="mt-1 text-xs text-slate-500">Ориентир: до 120 мг NaNO₂/кг мяса.</p>
+            <output id="check-status" aria-live="polite" class="mt-2 block text-sm font-semibold">Введите норму соли.</output>
+            <p id="check-mix" class="mt-2 text-sm text-slate-700" aria-live="polite"></p>
+            <p class="mt-2 text-xs text-slate-500">Сравнение по ориентиру ЕС на кг мяса. Не гарантия безопасности.</p>
+          </section>
 
           <!-- Sugar & Ascorbate -->
           <div class="mb-4 grid grid-cols-2 gap-3">
@@ -299,7 +285,7 @@
           </div>
         </div>
 
-        <!-- Secondary Ingredients & Safety Banner -->
+        <!-- Secondary Ingredients -->
         <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
             <div class="flex flex-wrap gap-4">
@@ -316,10 +302,7 @@
                 <span id="res-total-mass" class="text-base font-bold text-slate-900">…</span>
               </div>
             </div>
-            <div id="nitrite-badge" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-              <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
-              <span id="nitrite-ppm">NaNO₂: …</span>
-            </div>
+
           </div>
 
           <!-- Dynamic Warnings -->
@@ -343,25 +326,7 @@
           </div>
         </div>
 
-        <!-- Nitrite check -->
-        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" aria-label="Контроль нитрита натрия">
-          <h3 class="text-sm font-bold text-slate-900">Контроль нитрита натрия</h3>
-          <div class="mt-3 rounded-xl bg-slate-50 p-3">
-            <div class="text-xs text-slate-500">Внесено NaNO₂ на 1 кг мяса</div>
-            <output id="check-added" class="block mt-1 text-xl font-bold text-brand-600">…</output>
-            <div class="mt-2 text-xs text-slate-500">Норма остатка в готовом мясном изделии: не более 50 мг/кг.</div>
-            <label for="check-residual" class="mt-3 mb-1 block text-xs font-semibold">Остаток по анализу, мг/кг (если известен)</label>
-            <input id="check-residual" type="number" min="0" step="any" inputmode="decimal" placeholder="Нет данных" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-            <output id="check-status" aria-live="polite" class="mt-2 block text-sm font-semibold">Без анализа превышение остатка не определить.</output>
-          </div>
-          <div class="mt-3">
-            <label for="check-target" class="mb-1 block text-xs font-semibold">Допустимая закладка по технологии, мг/кг мяса</label>
-            <input id="check-target" type="number" min="0" step="any" inputmode="decimal" placeholder="Укажите норму для изделия" class="w-full rounded-xl border border-slate-300 px-3 py-2" />
-            <p id="check-mix" class="mt-2 text-sm text-slate-700" aria-live="polite">При превышении заданной закладки покажем пропорцию солей.</p>
-            <p class="mt-2 text-xs text-slate-500">Состав пересчитывается до посола по утверждённой рецептуре. Предельный остаток 50 мг/кг не является нормой внесения. Снижение нитрита без проверки технологии может нарушить микробиологическую безопасность.</p>
-            <p class="mt-2 text-xs text-slate-500">ТР ТС 029/2012, приложение 8.</p>
-          </div>
-        </section>
+
 
       </div>
     </div>
@@ -382,7 +347,7 @@
       <div class="p-5 space-y-4 text-sm text-stone-700">
         <div>
           <h3 class="mb-1 text-sm font-bold text-slate-900">1. Температурный режим</h3>
-          <p>Оптимальная температура посола — <strong>+2…+4 °C</strong>. При температуре выше +6 °C резко возрастает риск развития нежелательной микрофлоры и закисания рассола, особенно при шприцевании.</p>
+          <p>Оптимальная температура посола: <strong>+2…+4 °C</strong>. При температуре выше +6 °C резко возрастает риск развития нежелательной микрофлоры и закисания рассола, особенно при шприцевании.</p>
         </div>
         <div>
           <h3 class="mb-1 text-sm font-bold text-slate-900">2. Масса соли</h3>
@@ -390,7 +355,7 @@
         </div>
         <div>
           <h3 class="mb-1 text-sm font-bold text-slate-900">3. Нитритная соль и безопасность</h3>
-          <p>Введите норму соли на килограмм мяса и выберите её состав. Показатель NaNO₂ отражает внесение, а не остаток в продукте.</p>
+          <p>Введите норму соли на килограмм мяса и выберите её состав. Показатель NaNO₂ отражает внесение. Ориентир 120 мг NaNO₂ на кг мяса рассчитан из предела внесения для большинства мясных продуктов в ЕС (Регламент 2023/2108: 80 мг иона NO₂⁻ на кг продукта). Расчёт консервативно ведётся на кг мяса; это не универсальная норма ЕАЭС и не оценка безопасности. При мокром посоле учитывается вся закладка, а не фактическое поглощение рассола. Пропорцию солей применяйте только по проверенной рецептуре.</p>
         </div>
         <div>
           <h3 class="mb-1 text-sm font-bold text-slate-900">4. Расчёт рассола</h3>
@@ -527,7 +492,7 @@
         const ascorbateG = meatG * ascDose / 1000;
         const totalMassG = systemBaseG + totalSaltG + sugarG + ascorbateG;
 
-        // Nitrite ppm relative to meat weight (standard regulatory check)
+        // Nitrite ppm relative to meat weight (meat-only planning benchmark)
         const meatKg = meatG / 1000;
         const nano2Mg = nitriteSaltG * 0.006 * 1000; // 0.6% = 6 mg per 1 g salt
         const ppm = meatKg > 0 ? (nano2Mg / meatKg) : 0;
@@ -576,10 +541,6 @@
         el('res-sugar').textContent = `${sugarG.toFixed(2)} г`;
         el('res-ascorbate').textContent = `${ascorbateG.toFixed(2)} г`;
         el('res-total-mass').textContent = hasSalt ? `${Math.round(totalMassG)} г` : '…';
-
-        const nitriteBadge = el('nitrite-badge');
-        nitriteBadge.className = 'inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600';
-        el('nitrite-ppm').textContent = hasSalt ? `Внесено NaNO₂: ${Math.round(ppm)} мг/кг мяса` : 'Укажите массу мяса и соли';
 
         const warnings = [];
 
@@ -647,26 +608,23 @@
 
       function updateNitriteCheck(hasSalt, ppm, totalSaltG, meatKg) {
         const fmt = n => n.toLocaleString('ru-RU', {maximumFractionDigits: 2});
-        el('check-added').textContent = hasSalt ? fmt(ppm) + ' мг/кг' : '…';
-        const residual = el('check-residual').valueAsNumber;
+        const target = 80 * 69 / 46; // EU limit expressed as NO2 ion converted to NaNO2; meat-only planning benchmark
         const status = el('check-status');
-        status.textContent = !Number.isFinite(residual) || residual < 0
-          ? 'Без анализа превышение остатка не определить.'
-          : residual > 50 ? 'Превышение остатка: +' + fmt(residual - 50) + ' мг/кг. Партию необходимо проверить.'
-          : 'Измеренный остаток: в пределах нормы по NaNO₂.';
-        status.style.color = Number.isFinite(residual) && residual > 50 ? '#ffc0b6' : 'var(--c-text)';
-        const target = el('check-target').valueAsNumber;
         const mix = el('check-mix');
-        if (!hasSalt || !Number.isFinite(target) || target <= 0) {
-          mix.textContent = 'При превышении заданной технологической дозы покажем пропорцию солей.';
-        } else if (ppm <= target) {
-          mix.textContent = 'Внесение не превышает указанную технологическую дозу. Пропорцию менять не требуется по этому показателю.';
+        el('check-added').textContent = hasSalt ? fmt(ppm) + ' мг/кг мяса' : '…';
+        mix.textContent = '';
+        status.style.color = 'var(--c-text)';
+        if (!hasSalt) {
+          status.textContent = 'Введите норму соли и массу мяса.';
+        } else if (ppm <= target + 1e-9) {
+          status.textContent = ppm === 0 ? 'Нитрит не внесён.' : 'Не превышает ориентир внесения.';
         } else {
-          // round the nitrite mass down; preserve the total salt mass.
-          const nitrite = Math.floor(Math.min(totalSaltG, target * meatKg / 6) * 100) / 100;
+          status.textContent = 'Выше ориентира на ' + fmt(ppm - target) + ' мг/кг.';
+          status.style.color = '#ffc0b6';
+          const nitrite = Math.floor(Math.min(totalSaltG, target * meatKg / 6) * 100 + 1e-8) / 100;
           const regular = totalSaltG - nitrite;
           const pct = nitrite / totalSaltG * 100;
-          mix.textContent = 'Расчёт при заданной дозе: нитритная соль ' + fmt(nitrite) + ' г (' + fmt(pct) + '%), поваренная ' + fmt(regular) + ' г (' + fmt(100 - pct) + '%). Всего соли ' + fmt(totalSaltG) + ' г.';
+          mix.textContent = 'Пропорция до посола, если она допустима по рецептуре: нитритная соль 0,6%: ' + fmt(nitrite) + ' г (' + fmt(pct) + '%), поваренная: ' + fmt(regular) + ' г (' + fmt(100 - pct) + '%). Всего ' + fmt(totalSaltG) + ' г. Не уменьшайте дозу в рецепте без проверки технологии.';
         }
       }
 
@@ -730,8 +688,6 @@
 
       meatWeightInput.addEventListener('input', calculate);
       saltGramsInput.addEventListener('input', calculate);
-      el('check-residual').addEventListener('input', calculate);
-      el('check-target').addEventListener('input', calculate);
 
       sugarGramsInput.addEventListener('input', calculate);
       function syncSaltType() {
@@ -822,87 +778,6 @@
       fatLevelSelect.addEventListener('change', () => {
         state.fatLevel = fatLevelSelect.value;
         calculate();
-      });
-
-      // Presets
-      const PRESETS = {
-        ham: { method: 'injection', fatLevel: 'lean', injPct: 15, injMode: 'vacuum', thicknessCm: 8, hasBone: false },
-        cooked: { method: 'dry', dryForm: 'pieces', fatLevel: 'medium', thicknessCm: 5, hasBone: false },
-        dry_cured: { method: 'dry', dryForm: 'piece', fatLevel: 'lean', thicknessCm: 7, hasBone: false },
-        bacon: { method: 'wet', fatLevel: 'fat', wetWaterPct: 45, thicknessCm: 5, hasBone: false },
-        knuckle: { method: 'injection', fatLevel: 'medium', injPct: 20, injMode: 'brine', injCoverPct: 40, thicknessCm: 10, hasBone: true },
-      };
-
-      document.querySelectorAll('.preset-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const p = PRESETS[btn.dataset.preset];
-          if (!p) return;
-          Object.assign(state, p);
-
-          thicknessInput.value = state.thicknessCm;
-          thicknessBadge.textContent = `${state.thicknessCm} см`;
-          fatLevelSelect.value = state.fatLevel;
-          hasBoneCheck.checked = state.hasBone;
-
-          if (p.wetWaterPct) {
-            wetWaterInput.value = p.wetWaterPct;
-            wetWaterBadge.textContent = `${p.wetWaterPct}%`;
-          }
-          if (p.injPct) {
-            injPctInput.value = p.injPct;
-            injPctBadge.textContent = `${p.injPct}%`;
-          }
-          if (p.injCoverPct) {
-            injCoverInput.value = p.injCoverPct;
-            injCoverBadge.textContent = `${p.injCoverPct}%`;
-          }
-
-          document.querySelectorAll('.dryform-btn').forEach(b => {
-            const act = b.dataset.dryform === state.dryForm;
-            b.className = act
-              ? 'dryform-btn rounded-xl border border-brand-600 bg-brand-50 px-3 py-2 text-xs font-bold text-brand-700'
-              : 'dryform-btn rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600';
-          });
-          document.querySelectorAll('.injmode-btn').forEach(b => {
-            const act = b.dataset.injmode === state.injMode;
-            b.className = act
-              ? 'injmode-btn rounded-xl border border-brand-600 bg-brand-50 px-2.5 py-2 text-xs font-bold text-brand-700'
-              : 'injmode-btn rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-600';
-          });
-
-          syncMethodUI();
-          calculate();
-          showToast('Применён пресет: ' + btn.textContent.split('(')[0].trim());
-        });
-      });
-
-      el('btn-reset').addEventListener('click', () => {
-        state.method = 'dry';
-        state.unit = 'kg';
-        meatWeightInput.value = '2.0';
-        unitLabel.textContent = 'кг';
-        meatWeightInput.step = '0.1';
-        meatWeightInput.min = '0.1';
-        syncUnitSwitch();
-        saltGramsInput.value = '';
-        sugarGramsInput.value = '';
-        el('check-residual').value = '';
-        el('check-target').value = '';
-        state.saltType = saltTypeSelect.value = 'nitrite';
-        state.customNitritePct = customNitriteInput.value = 70;
-        syncSaltType();
-        ascorbateSelect.value = '0.5';
-        state.dryForm = 'piece';
-        state.thicknessCm = 6;
-        thicknessInput.value = 6;
-        thicknessBadge.textContent = '6 см';
-        state.fatLevel = 'lean';
-        fatLevelSelect.value = 'lean';
-        state.hasBone = false;
-        hasBoneCheck.checked = false;
-        syncMethodUI();
-        calculate();
-        showToast('Параметры сброшены');
       });
 
       // Modal
